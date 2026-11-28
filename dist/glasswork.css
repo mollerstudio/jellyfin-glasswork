@@ -742,17 +742,22 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
 .cardImageIcon { color: var(--gw-text-3); }
 
 /* Hover overlay: buttons stay where Jellyfin puts them (play in the middle, quick actions bottom right,
-   rating tags top left). Only the poster behind them is frosted here, or refracted by the lens add-on.
-   The play button eases in with the overlay fade (scale only, so its position is untouched). */
+   rating tags top left). The poster behind them stays sharp (no blur): the lens add-on refracts its
+   edges like the nav dock, other browsers just get a soft scrim. Everything animates in with the fade. */
 html body .card-hoverable .cardOverlayContainer {
-  background: linear-gradient(to top, rgba(var(--gw-base), .5), rgba(var(--gw-base), 0) 50%), rgba(var(--gw-base), .2);
+  background: linear-gradient(to top, rgba(var(--gw-base), .45), rgba(var(--gw-base), 0) 45%), rgba(var(--gw-base), .12);
 }
+/* The watch progress bar stays visible above the overlay */
+.card-hoverable .innerCardFooter:has(.itemProgressBar) { z-index: 3; }
 @media (hover: hover) {
-  .layout-desktop .card-hoverable:hover .cardOverlayContainer { -webkit-backdrop-filter: blur(5px) saturate(1.2); backdrop-filter: blur(5px) saturate(1.2); }
-  .card-hoverable .cardOverlayContainer > button.MuiIconButton-root { scale: .86; transition: scale var(--gw-med) var(--gw-ease), background-color var(--gw-fast), color var(--gw-fast); }
+  .card-hoverable .cardOverlayContainer > button.MuiIconButton-root { scale: .8; transition: scale var(--gw-med) var(--gw-ease), background-color var(--gw-fast), color var(--gw-fast); }
   .card-hoverable:hover .cardOverlayContainer > button.MuiIconButton-root { scale: 1; }
+  .card-hoverable .cardOverlayContainer .MuiButtonGroup-root { translate: 0 8px; transition: translate var(--gw-med) var(--gw-ease); }
+  .card-hoverable:hover .cardOverlayContainer .MuiButtonGroup-root { translate: 0 0; }
 }
-@media (prefers-reduced-motion: reduce) { .card-hoverable .cardOverlayContainer > button.MuiIconButton-root { transition: none; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .card-hoverable .cardOverlayContainer > button.MuiIconButton-root, .card-hoverable .cardOverlayContainer .MuiButtonGroup-root { transition: none; scale: 1; translate: 0 0; }
+}
 
 /* ---- src/50-pages.css ---- */
 /* ==========================================================================
