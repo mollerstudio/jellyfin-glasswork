@@ -305,3 +305,18 @@ html body :is(.MuiPopover-paper, .MuiMenu-list, .MuiPopover-paper > .MuiList-roo
 
 /* Visible keyboard focus on menu rows (a fill alone is not enough contrast) */
 html body :is(.MuiMenuItem-root, .actionSheetMenuItem):focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: -2px; }
+
+/* The view-switcher menu ("Movies") only needs to be as wide as its longest row */
+html body .MuiMenu-paper { min-width: 0; }
+/* Tooltips (header, player): small faux-glass chips */
+html body .MuiTooltip-tooltip {
+  background: linear-gradient(135deg, rgba(var(--gw-ink), .14), rgba(var(--gw-ink), .03) 45%, rgba(var(--gw-ink), .07)), rgba(var(--gw-raise), .92);
+  color: var(--gw-text); border: 1px solid var(--gw-line); border-radius: var(--gw-radius-s);
+  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .2), var(--gw-shadow-s);
+  font-size: 12px; font-weight: 500; line-height: 1.2; padding: 6px 10px; letter-spacing: 0;
+}
+
+/* Action sheet scroller: padding must not widen it past the panel (it did, clipping the right edge) */
+html body .actionSheetScroller { box-sizing: border-box; width: 100%; max-height: calc(100vh - 170px); }
+html body .actionSheetMenuItem .actionsheetListItemBody { font-weight: 500; }
+html body .actionSheetItemAsideText { color: var(--gw-text-2); font-size: 13px; margin-inline-start: 28px; text-shadow: none; }

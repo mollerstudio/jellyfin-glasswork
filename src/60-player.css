@@ -85,3 +85,22 @@ html body .videoOsdBottom {
 
 /* The plugin tints its OSD streams button Jellyfin blue when active; keep it white like its neighbours */
 html body .videoOsd-appBar .je-as-in-osd, html body .videoOsd-appBar .je-as-in-osd .je-as-icon { color: rgba(255, 255, 255, .88) !important; }
+
+/* Player menus (settings, audio, subtitles): Jellyfin anchors the sheet on the button, which makes it
+   cover the very controls it came from. Dock it above the control bar, on the right, instead. */
+body:has(#videoOsdPage:not(.hide)) .dialog.actionSheet {
+  top: auto !important; left: auto !important; bottom: 108px !important;
+  right: max(var(--gw-inset), env(safe-area-inset-right)) !important;
+  transform-origin: bottom right;
+}
+body:has(#videoOsdPage:not(.hide)) .dialog.actionSheet .actionSheetContent { min-width: 260px; }
+
+/* Slider and tooltip bubbles: a small pill, not a boxed number */
+html body .sliderBubble {
+  font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: 0; min-width: 0; padding: 5px 11px;
+  border-radius: 999px; color: #fff; font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .03) 45%, rgba(255, 255, 255, .07)), rgba(18, 18, 20, .82);
+  border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 4px 14px rgba(0, 0, 0, .4);
+}
+.sliderBubble img, .sliderBubble .chapterThumbContainer { border-radius: 8px; }

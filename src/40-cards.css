@@ -17,8 +17,7 @@
 
 @media (hover: hover) {
   .card-hoverable:hover .cardBox { transform: translateY(-3px); }
-  /* Only the hovered card pays for blur: its overlay frosts the poster and its badges turn to real glass. */
-  .layout-desktop .card-hoverable:hover .cardOverlayContainer { -webkit-backdrop-filter: blur(5px) saturate(1.2); backdrop-filter: blur(5px) saturate(1.2); background: rgba(var(--gw-base), .3); }
+  /* Only the hovered card pays for blur (its badges; the overlay buttons get the lens in the add-on). */
   .layout-desktop .card-hoverable:hover :is(.countIndicator, .playedIndicator) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   .card-hoverable:hover .cardScalable { box-shadow: 0 0 0 1px var(--gw-line-strong), 0 10px 22px rgba(0, 0, 0, .35); }
 }
@@ -80,3 +79,16 @@
    rainbow placeholder tiles: make them a neutral surface */
 [class*="defaultCardBackground"] { background-color: var(--gw-fill-2) !important; background-image: none !important; color: var(--gw-text-3); }
 .cardImageIcon { color: var(--gw-text-3); }
+
+/* Hover overlay: buttons stay where Jellyfin puts them (play in the middle, quick actions bottom right,
+   rating tags top left). Only the poster behind them is frosted here, or refracted by the lens add-on.
+   The play button eases in with the overlay fade (scale only, so its position is untouched). */
+html body .card-hoverable .cardOverlayContainer {
+  background: linear-gradient(to top, rgba(var(--gw-base), .5), rgba(var(--gw-base), 0) 50%), rgba(var(--gw-base), .2);
+}
+@media (hover: hover) {
+  .layout-desktop .card-hoverable:hover .cardOverlayContainer { -webkit-backdrop-filter: blur(5px) saturate(1.2); backdrop-filter: blur(5px) saturate(1.2); }
+  .card-hoverable .cardOverlayContainer > button.MuiIconButton-root { scale: .86; transition: scale var(--gw-med) var(--gw-ease), background-color var(--gw-fast), color var(--gw-fast); }
+  .card-hoverable:hover .cardOverlayContainer > button.MuiIconButton-root { scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .card-hoverable .cardOverlayContainer > button.MuiIconButton-root { transition: none; scale: 1; } }
