@@ -2,23 +2,65 @@
    Glasswork — 50 pages: details, settings, login, search
    ========================================================================== */
 
-/* Item details -------------------------------------------------------------- */
-.detailRibbon {
-  background: var(--gw-glass);
-  -webkit-backdrop-filter: var(--gw-backdrop);
-  backdrop-filter: var(--gw-backdrop);
-  border-block: 1px solid var(--gw-line);
+
+/* Item details --------------------------------------------------------------
+   Poster pinned left, one content column right (layout idea borrowed from
+   Abyss, built from cheap properties only: no blur, no filters, no scaling). */
+@media (min-width: 1100px) {
+  :root { --gw-poster: clamp(220px, 19vw, 340px); }
+  #itemDetailPage .detailPageWrapperContainer { padding: 18vh var(--gw-gutter) 64px calc(var(--gw-gutter) + var(--gw-poster) + 56px); position: relative; }
+  #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; height: 0; }
+  #itemDetailPage .detailImageContainer.hide-mobile .card { position: fixed; left: var(--gw-gutter); top: calc(var(--gw-header) + 12vh); width: var(--gw-poster); height: auto; }
+  #itemDetailPage .detailImageContainer .cardBox, #itemDetailPage .detailImageContainer .cardScalable { width: 100%; height: auto; aspect-ratio: 2 / 3; }
+  #itemDetailPage .detailPagePrimaryContainer, #itemDetailPage .detailPageSecondaryContainer { padding: 0; display: block; }
+  #itemDetailPage .detailRibbon { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; height: auto; }
+  #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 900px; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
+  #itemDetailPage .detailPagePrimaryContent, #itemDetailPage .detailPagePrimaryContent.padded-right,
+  #itemDetailPage .detailPageSecondaryContainer.padded-left, #itemDetailPage .detailPageSecondaryContainer .padded-right { padding: 0 !important; }
+  #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
+  #itemDetailPage .detailSection { padding: 0; margin: 0; width: auto; max-width: none; }
+  #itemDetailPage .detailLogo, #itemDetailPage .itemBackdrop { display: none; }
+  /* The page's own backdrop is the shared .backdropImage: fade it out down the page */
+  body:has(#itemDetailPage:not(.hide)) .backdropContainer { -webkit-mask-image: linear-gradient(#000 0, rgba(0,0,0,.7) 28%, transparent 62%); mask-image: linear-gradient(#000 0, rgba(0,0,0,.7) 28%, transparent 62%); }
+  /* One flat dim; the vertical mask above is the only gradient */
+  body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop { background: rgba(var(--gw-base), .5); }
+  body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
+  /* Hero fades out as the page scrolls (scroll-driven; harmless where unsupported) */
+  @supports (animation-timeline: scroll()) {
+    body:has(#itemDetailPage:not(.hide)) .backdropContainer { animation: gw-hero-out linear both; animation-timeline: scroll(root block); animation-range: 0 55vh; }
+    @keyframes gw-hero-out { to { opacity: 0; } }
+  }
 }
-.itemBackdrop { opacity: .95; }
-.detailImageContainer .cardScalable { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); }
-.nameContainer .itemName, .nameContainer h1 { letter-spacing: -.02em; }
+#itemDetailPage .detailPageWrapperContainer { background: none !important; }
+#itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); }
+#itemDetailPage .itemName { font-size: clamp(32px, 3.6vw, 54px); font-weight: 650; letter-spacing: -.025em; line-height: 1.05; margin: 0 0 10px; color: var(--gw-text); text-shadow: 0 2px 24px rgba(0,0,0,.45); }
+:root[data-theme="light"] #itemDetailPage .itemName { text-shadow: none; }
+#itemDetailPage .itemMiscInfo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; font-size: 14px; color: var(--gw-text-2); justify-content: flex-start; }
+#itemDetailPage .itemMiscInfo .mediaInfoItem { margin: 0; padding: 0; background: none; border: 0; color: inherit; }
+#itemDetailPage .mediaInfoOfficialRating { border: 1px solid var(--gw-line-strong) !important; border-radius: 6px; padding: 1px 7px !important; font-size: 12px; }
+#itemDetailPage .mainDetailButtons { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; justify-content: flex-start; }
+#itemDetailPage .detailButton { width: 44px; height: 44px; min-width: 0; margin: 0; padding: 0; border-radius: 50%; background: var(--gw-glass); box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); display: inline-flex; align-items: center; justify-content: center; font-size: inherit; transition: background-color var(--gw-fast); }
+#itemDetailPage .detailButton:hover { background: var(--gw-fill-3); }
+#itemDetailPage .detailButton .detailButton-content { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+#itemDetailPage .btnPlay.detailButton { width: 56px; height: 56px; background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+#itemDetailPage .btnPlay.detailButton:hover { background: rgba(var(--gw-ink), .88); }
+#itemDetailPage .btnPlay.detailButton .detailButton-content { width: 26px; height: 26px; }
+#itemDetailPage p.overview { font-size: 16px; line-height: 1.65; color: var(--gw-text-2); max-width: 68ch; margin: 20px 0 0; }
+#itemDetailPage .trackSelections { display: flex; gap: 10px 28px; flex-wrap: wrap; margin: 0 0 8px; }
+#itemDetailPage .trackSelections .selectContainer { width: auto; min-width: 0; margin: 0; display: inline-flex; gap: 10px; align-items: center; }
+#itemDetailPage .trackSelections .selectLabel { color: var(--gw-text-3); width: auto; margin: 0; }
+#itemDetailPage .itemTags, #itemDetailPage .itemExternalLinks { margin: 16px 0 0; font-size: 13px; color: var(--gw-text-3); }
+#itemDetailPage .itemTags, #itemDetailPage .itemExternalLinks { max-width: 80ch; }
+#itemDetailPage .itemDetailsGroup { margin-top: 28px; max-width: 860px; display: grid; gap: 12px; }
+#itemDetailPage .itemDetailsGroup > div { display: block; }
+#itemDetailPage .detailsGroupItem { display: flex; gap: 16px; align-items: baseline; font-size: 14px; line-height: 1.55; }
+#itemDetailPage .detailsGroupItem .label { flex: 0 0 104px; width: 104px; margin: 0; color: var(--gw-text-3); }
+#itemDetailPage .detailsGroupItem > div { flex: 1 1 auto; min-width: 0; display: block; }
+#itemDetailPage .detailsGroupItem a, #itemDetailPage .detailsGroupItem span { display: inline; color: var(--gw-text); }
+/* Jellyfin Enhanced review buttons: monochrome, not its own green */
+.je-review-btn, .je-review-write-btn { color: var(--gw-text) !important; border-color: var(--gw-line-strong) !important; background: var(--gw-fill-1) !important; }
+.je-review-btn:hover { background: var(--gw-fill-3) !important; }
 .detailSectionHeader, .detailSection h2 { color: var(--gw-text); }
-.detailButton { border-radius: 50%; transition: background-color var(--gw-fast); }
-.detailButton:hover { background: var(--gw-fill-2); }
-.btnPlay.detailButton { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
-.btnPlay.detailButton:hover { background: rgba(var(--gw-ink), .88); }
-.itemDetailsGroup .label, .detailsGroupLabel { color: var(--gw-text-3); }
-.layout-desktop .itemMiscInfo .mediaInfoItem { margin-inline-end: .5em; }
 .chapterCard .cardScalable, .cardImageContainer.chapterCard { border-radius: var(--gw-radius-s); }
 
 /* Settings + dashboard-style forms ---------------------------------------- */
