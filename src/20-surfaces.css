@@ -1,0 +1,133 @@
+/* ==========================================================================
+   Glasswork — 20 surfaces
+   The ONLY place backdrop-filter is used (header, drawer, dialogs, menus).
+   Keeping this list short is what keeps the theme smooth on TVs and phones.
+   ========================================================================== */
+
+/* Header: no bar. A soft scrim keeps icons legible over artwork, and the
+   navigation floats as two glass pills (tabs centre, actions right).
+   That is two blur layers in total, never one per button. ----------------- */
+.skinHeader.skinHeader-withBackground,
+.skinHeader.skinHeader-blurred {
+  background: transparent; border: 0; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.MuiAppBar-root, .MuiAppBar-root.MuiPaper-root {
+  background: linear-gradient(to bottom, rgba(var(--gw-base), .62), rgba(var(--gw-base), 0));
+  box-shadow: none; color: var(--gw-text);
+}
+.MuiPaper-root { background-image: none; }
+:root[data-theme="light"] .MuiAppBar-root.MuiPaper-root {
+  background: linear-gradient(to bottom, rgba(var(--gw-base), .38), rgba(var(--gw-base), 0));
+}
+
+/* Jellyfin 12 header = .MuiToolbar-root > [ .MuiStack-root (logo + nav links),
+   .MuiBox-root (actions), .MuiBox-root (user) ]. Structural selectors only:
+   the css-xxxxx emotion classes change every build.
+   The nav Stack becomes a floating glass dock, centred on wide screens. ---- */
+.MuiToolbar-root > .MuiStack-root {
+  align-self: center; flex: 0 0 auto; align-items: center; gap: 2px; padding: 3px;
+  border-radius: 999px;
+  /* "lens cues": diagonal sheen + bright top rim + dark bottom rim + soft inner glow */
+  background:
+    linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06)),
+    var(--gw-glass);
+  -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
+  border: 1px solid var(--gw-line);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--gw-ink), .24),
+    inset 0 -1px 0 rgba(0, 0, 0, .22),
+    inset 0 0 14px rgba(var(--gw-ink), .04),
+    var(--gw-shadow-s);
+}
+.MuiToolbar-root > .MuiStack-root > a.MuiButton-root {
+  min-height: 36px; padding: 0 1.1em; border-radius: 999px;
+  color: var(--gw-text-2); font-weight: 500; text-transform: none; letter-spacing: 0;
+  transition: background-color var(--gw-fast), color var(--gw-fast);
+}
+.MuiToolbar-root > .MuiStack-root > a.MuiButton-root:hover { background: var(--gw-fill-2); color: var(--gw-text); }
+.MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { color: var(--gw-text); font-weight: 600; }
+.MuiToolbar-root > .MuiStack-root > a.MuiButton-root.Mui-selected,
+.MuiToolbar-root > .MuiStack-root > a.MuiButton-root[aria-current="page"] {
+  background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); font-weight: 600;
+}
+@media (min-width: 1100px) {
+  .MuiToolbar-root { position: relative; }
+  .MuiToolbar-root > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+}
+
+/* Action buttons: glass discs, but only the dock above is blurred */
+.MuiToolbar-root .MuiIconButton-root,
+.MuiToolbar-root .headerButton {
+  border-radius: 50%; color: var(--gw-text-2);
+  background: var(--gw-glass); box-shadow: inset 0 0 0 1px var(--gw-line);
+  margin-inline: 2px; width: 38px; height: 38px; padding: 0;
+  transition: background-color var(--gw-fast), color var(--gw-fast);
+}
+.MuiToolbar-root .MuiIconButton-root:hover,
+.MuiToolbar-root .headerButton:hover { background: var(--gw-fill-3); color: var(--gw-text); }
+.MuiToolbar-root .MuiAvatar-root { box-shadow: 0 0 0 1px var(--gw-line-strong); }
+
+/* Secondary tab rows inside library pages (Movies / Suggestions / Genres) */
+.headerTabs { display: flex; justify-content: center; padding: 0; }
+.emby-tabs-slider {
+  display: inline-flex; gap: 2px; padding: 5px; border-radius: 999px;
+  background: var(--gw-glass);
+  -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
+  border: 1px solid var(--gw-line);
+  box-shadow: var(--gw-edge), var(--gw-shadow-s);
+}
+.emby-tab-button {
+  border: 0; border-radius: 999px; padding: .5em 1.25em;
+  color: var(--gw-text-2); font-weight: 500; background: transparent;
+  transition: background-color var(--gw-fast), color var(--gw-fast);
+}
+.emby-tab-button:hover { background: var(--gw-fill-2); color: var(--gw-text); }
+.emby-tab-button-active, .emby-tab-button-active:hover {
+  background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); font-weight: 600;
+}
+.emby-tab-button-active::after, .emby-tab-button-active:after { display: none; }
+
+.headerButton .material-icons { color: inherit; }
+
+/* Drawer + floating panels ------------------------------------------------- */
+.mainDrawer,
+.dialog,
+.actionSheetContent,
+.MuiPopover-paper,
+.MuiDialog-paper,
+.MuiDrawer-paper {
+  background-color: var(--gw-glass-strong);
+  -webkit-backdrop-filter: var(--gw-backdrop);
+  backdrop-filter: var(--gw-backdrop);
+  border: 1px solid var(--gw-line);
+  box-shadow: var(--gw-edge), var(--gw-shadow);
+  color: var(--gw-text);
+}
+.mainDrawer { border-width: 0 1px 0 0; border-radius: 0; box-shadow: none; }
+.dialog, .actionSheetContent, .MuiPopover-paper, .MuiDialog-paper { border-radius: var(--gw-radius-l); }
+.dialogBackdrop, .dialogBackdropOpened { background: rgba(var(--gw-base), .55); }
+
+.navMenuOption { color: var(--gw-text-2); border-radius: var(--gw-radius-s); transition: background-color var(--gw-fast), color var(--gw-fast); }
+.navMenuOption:hover { background: var(--gw-fill-2); color: var(--gw-text); }
+.navMenuOption-selected, .navMenuOption-selected:hover { background: var(--gw-fill-3); color: var(--gw-text); }
+.drawerContent .navMenuOption { margin: 2px 8px; }
+.navMenuDivider, .actionSheetDivider { border-color: var(--gw-line); background: var(--gw-line); }
+.sidebarHeader, .adminDrawerLogo { color: var(--gw-text-3); }
+
+/* Menu / action-sheet rows */
+.actionSheetMenuItem, .MuiMenuItem-root { border-radius: var(--gw-radius-s); color: var(--gw-text); }
+.actionSheetMenuItem:hover, .MuiMenuItem-root:hover, .MuiMenuItem-root.Mui-selected { background: var(--gw-fill-2); }
+
+/* Toasts */
+.toast, .MuiSnackbarContent-root {
+  background: var(--gw-glass-strong); color: var(--gw-text);
+  border: 1px solid var(--gw-line); border-radius: var(--gw-radius);
+  box-shadow: var(--gw-edge), var(--gw-shadow);
+}
+
+/* Dialog flavour: status banners use the three allowed colours */
+.MuiAlert-standardSuccess { background: rgba(var(--gw-ok), .12);   color: rgb(var(--gw-ok)); }
+.MuiAlert-standardWarning { background: rgba(var(--gw-warn), .12); color: rgb(var(--gw-warn)); }
+.MuiAlert-standardError   { background: rgba(var(--gw-err), .12);  color: rgb(var(--gw-err)); }
+.MuiAlert-standardInfo    { background: var(--gw-fill-2);          color: var(--gw-text); }

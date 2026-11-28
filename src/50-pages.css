@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Glasswork — 50 pages: details, settings, login, search
+   ========================================================================== */
+
+/* Item details -------------------------------------------------------------- */
+.detailRibbon {
+  background: var(--gw-glass);
+  -webkit-backdrop-filter: var(--gw-backdrop);
+  backdrop-filter: var(--gw-backdrop);
+  border-block: 1px solid var(--gw-line);
+}
+.itemBackdrop { opacity: .95; }
+.detailImageContainer .cardScalable { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); }
+.nameContainer .itemName, .nameContainer h1 { letter-spacing: -.02em; }
+.detailSectionHeader, .detailSection h2 { color: var(--gw-text); }
+.detailButton { border-radius: 50%; transition: background-color var(--gw-fast); }
+.detailButton:hover { background: var(--gw-fill-2); }
+.btnPlay.detailButton { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+.btnPlay.detailButton:hover { background: rgba(var(--gw-ink), .88); }
+.itemDetailsGroup .label, .detailsGroupLabel { color: var(--gw-text-3); }
+.layout-desktop .itemMiscInfo .mediaInfoItem { margin-inline-end: .5em; }
+.chapterCard .cardScalable, .cardImageContainer.chapterCard { border-radius: var(--gw-radius-s); }
+
+/* Settings + dashboard-style forms ---------------------------------------- */
+.verticalSection .sectionTitle + .fieldDescription { margin-top: .25em; }
+.paperList, .MuiList-root { background: transparent; }
+.MuiListItemButton-root { border-radius: var(--gw-radius-s); }
+.MuiListItemButton-root:hover { background: var(--gw-fill-2); }
+.MuiListItemButton-root.Mui-selected { background: var(--gw-fill-3); }
+
+/* Login + standalone pages ------------------------------------------------- */
+.standalonePage .readOnlyContent, #loginPage .readOnlyContent, .manualLoginForm {
+  background: var(--gw-glass-strong);
+  -webkit-backdrop-filter: var(--gw-backdrop);
+  backdrop-filter: var(--gw-backdrop);
+  border: 1px solid var(--gw-line);
+  border-radius: var(--gw-radius-l);
+  box-shadow: var(--gw-edge), var(--gw-shadow);
+  padding: 1.5em;
+}
+#loginPage .cardBox, .loginPage .cardBox { box-shadow: none; }
+.loginPage .cardScalable, #loginPage .cardScalable { border-radius: 50%; }
+
+/* Search ------------------------------------------------------------------- */
+.searchFields, .searchfields-container { background: transparent; }
+.searchfields-txtSearch, #txtSearch {
+  background: var(--gw-fill-2); border-radius: 999px; border: 1px solid var(--gw-line); color: var(--gw-text);
+}
+
+/* Alphabet picker, filters, chips ----------------------------------------- */
+.alphaPickerButton { color: var(--gw-text-2); border-radius: 6px; }
+.alphaPickerButton:hover, .alphaPickerButton-selected { color: var(--gw-text); background: var(--gw-fill-2); }
+.alphaPickerButton-tv:focus { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+.MuiChip-root { background: var(--gw-fill-2); color: var(--gw-text); border-radius: 999px; }

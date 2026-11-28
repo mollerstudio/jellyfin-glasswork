@@ -1,0 +1,66 @@
+/* ==========================================================================
+   Glasswork — 40 cards
+   Hundreds of cards can be on screen, so: NO backdrop-filter, no filters,
+   no animated shadows. Glass is faked with a tinted fill, a hairline ring
+   and an inner top highlight. Hover only moves transform + opacity.
+   ========================================================================== */
+
+.cardScalable {
+  border-radius: var(--gw-radius);
+  overflow: hidden;
+  background: var(--gw-fill-1);
+  box-shadow: 0 0 0 1px var(--gw-line), var(--gw-shadow-s);
+  isolation: isolate;
+}
+.cardImageContainer { border-radius: var(--gw-radius); }
+.cardBox { transition: transform var(--gw-med) var(--gw-ease); }
+
+@media (hover: hover) {
+  .card-hoverable:hover .cardBox { transform: translateY(-3px); }
+  .card-hoverable:hover .cardScalable { box-shadow: 0 0 0 1px var(--gw-line-strong), 0 10px 22px rgba(0, 0, 0, .35); }
+}
+
+/* Focus (keyboard / D-pad): ring instead of blue box */
+.card:focus .cardBox.visualCardBox,
+.card:focus .cardBox:not(.visualCardBox) .cardScalable {
+  box-shadow: 0 0 0 3px rgba(var(--gw-ink), .95), var(--gw-shadow);
+  background: var(--gw-fill-2);
+}
+
+/* Text under the poster */
+.cardText { color: var(--gw-text-2); }
+.cardText-first, .cardText-first a, .cardText-first bdi { color: var(--gw-text); font-weight: 500; }
+.cardText-secondary { color: var(--gw-text-3); }
+
+/* Hover overlay + its buttons */
+.cardOverlayContainer { background: rgba(0, 0, 0, .5); }
+.cardOverlayFab-primary, .cardOverlayButton-br .cardOverlayFab-primary {
+  background: rgb(var(--gw-ink)); color: rgb(var(--gw-base));
+}
+.cardOverlayButton { color: #fff; }
+
+/* Indicators: solid, tiny, no blur */
+.cardIndicators { gap: 4px; }
+.countIndicator, .fullSyncIndicator, .mediaSourceIndicator, .playedIndicator {
+  background: rgb(var(--gw-ink)); color: rgb(var(--gw-base));
+  font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+}
+.playedIndicator { box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+
+/* Progress under the card */
+.itemProgressBar { background: rgba(255, 255, 255, .22); height: 3px; border-radius: 3px; overflow: hidden; }
+.itemProgressBarForeground { background: rgb(255, 255, 255); border-radius: 3px; }
+
+/* Rows: keep the horizontal scrollers fast */
+.itemsContainer.scrollSlider { contain: layout style; }
+.emby-scrollbuttons .emby-scrollbutton, .emby-scrollbutton {
+  background: var(--gw-fill-2); color: var(--gw-text); border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--gw-line);
+}
+.emby-scrollbutton:hover:not(:disabled) { background: var(--gw-fill-3); }
+.emby-scrollbutton:disabled { opacity: .3; }
+
+/* Rating chips */
+.starIcon, .mediaInfoIcon.starIcon { color: rgb(var(--gw-ink)); }
+.mediaInfoItem, .mediaInfoText { color: var(--gw-text-2); }
+.mediaInfoItem { border: 1px solid var(--gw-line-strong); border-radius: 6px; background: var(--gw-fill-1); }

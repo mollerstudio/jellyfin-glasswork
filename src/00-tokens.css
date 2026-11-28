@@ -1,0 +1,165 @@
+/* ==========================================================================
+   Glasswork — 00 tokens
+   One source of truth. Everything else reads these variables.
+
+   Colours are stored as bare channels so any alpha can be derived:
+     --gw-ink     comma form  -> rgba(var(--gw-ink), .5)   (old TV browsers)
+     --gw-ink-sp  space form  -> consumed by Jellyfin 12 / MUI channel tokens
+   Light theme is the dark theme with ink and base swapped.
+   ========================================================================== */
+
+:root {
+  /* palette ---------------------------------------------------------------- */
+  --gw-ink: 255, 255, 255;      --gw-ink-sp: 255 255 255;   /* text, lines   */
+  --gw-base: 9, 9, 11;          --gw-base-sp: 9 9 11;       /* page          */
+  --gw-raise: 24, 24, 28;       --gw-raise-sp: 24 24 28;    /* glass tint    */
+
+  /* status — the only chroma in the theme */
+  --gw-ok: 74, 222, 128;        --gw-ok-sp: 74 222 128;
+  --gw-warn: 250, 204, 21;      --gw-warn-sp: 250 204 21;
+  --gw-err: 248, 113, 113;      --gw-err-sp: 248 113 113;
+  --gw-on-status: 12, 12, 14;
+
+  /* derived text / lines / fills ------------------------------------------- */
+  --gw-text: rgba(var(--gw-ink), .94);
+  --gw-text-2: rgba(var(--gw-ink), .66);
+  --gw-text-3: rgba(var(--gw-ink), .42);
+  --gw-line: rgba(var(--gw-ink), .10);
+  --gw-line-strong: rgba(var(--gw-ink), .20);
+  --gw-fill-1: rgba(var(--gw-ink), .045);
+  --gw-fill-2: rgba(var(--gw-ink), .08);
+  --gw-fill-3: rgba(var(--gw-ink), .14);
+
+  /* glass ------------------------------------------------------------------ */
+  --gw-glass: rgba(var(--gw-raise), .58);
+  --gw-glass-strong: rgba(var(--gw-raise), .80);
+  --gw-solid: rgb(var(--gw-raise));
+  --gw-edge: inset 0 1px 0 rgba(var(--gw-ink), .09);
+  --gw-shadow: 0 12px 32px rgba(0, 0, 0, .38);
+  --gw-shadow-s: 0 4px 14px rgba(0, 0, 0, .28);
+
+  /* blur budget: only header, drawer, dialogs, menus and the detail ribbon
+     ever use this. Cards never do. Set --gw-backdrop: none to disable.     */
+  --gw-blur: 22px;
+  --gw-saturate: 1.35;
+  --gw-backdrop: blur(var(--gw-blur)) saturate(var(--gw-saturate));
+
+  /* shape + motion ---------------------------------------------------------- */
+  --gw-radius-s: 8px;
+  --gw-radius: 12px;
+  --gw-radius-l: 18px;
+  --gw-ease: cubic-bezier(.2, .8, .2, 1);
+  --gw-fast: .15s;
+  --gw-med: .25s;
+
+  --gw-font: "Inter var", Inter, system-ui, -apple-system, "Segoe UI", "Noto Sans", Roboto, sans-serif;
+}
+
+/* Light = dark inverted ---------------------------------------------------- */
+:root[data-theme="light"] {
+  --gw-ink: 10, 10, 12;         --gw-ink-sp: 10 10 12;
+  --gw-base: 240, 240, 244;     --gw-base-sp: 240 240 244;
+  --gw-raise: 255, 255, 255;    --gw-raise-sp: 255 255 255;
+
+  --gw-ok: 21, 128, 61;         --gw-ok-sp: 21 128 61;
+  --gw-warn: 161, 98, 7;        --gw-warn-sp: 161 98 7;
+  --gw-err: 200, 36, 36;        --gw-err-sp: 200 36 36;
+  --gw-on-status: 255, 255, 255;
+
+  --gw-glass: rgba(var(--gw-raise), .62);
+  --gw-glass-strong: rgba(var(--gw-raise), .84);
+  --gw-edge: inset 0 1px 0 rgba(255, 255, 255, .7);
+  --gw-shadow: 0 12px 32px rgba(30, 30, 50, .16);
+  --gw-shadow-s: 0 4px 14px rgba(30, 30, 50, .12);
+}
+
+/* ==========================================================================
+   Map onto Jellyfin 12's own design tokens.
+   Doing this once recolours every MUI component and every legacy rule that
+   falls back to var(--jf-palette-primary-main, #00a4dc).
+   html:root[data-theme] out-ranks Jellyfin's own :root / [data-theme] blocks.
+   ========================================================================== */
+html:root[data-theme] {
+  --jf-shape-borderRadius: 10px;
+
+  /* accent -> ink (monochrome) */
+  --jf-palette-primary-main: rgb(var(--gw-ink));
+  --jf-palette-primary-light: rgba(var(--gw-ink), .85);
+  --jf-palette-primary-dark: rgba(var(--gw-ink), .70);
+  --jf-palette-primary-contrastText: rgb(var(--gw-base));
+  --jf-palette-primary-mainChannel: var(--gw-ink-sp);
+  --jf-palette-primary-lightChannel: var(--gw-ink-sp);
+  --jf-palette-primary-darkChannel: var(--gw-ink-sp);
+  --jf-palette-primary-contrastTextChannel: var(--gw-base-sp);
+
+  --jf-palette-secondary-main: rgb(var(--gw-ink));
+  --jf-palette-secondary-light: rgba(var(--gw-ink), .85);
+  --jf-palette-secondary-dark: rgba(var(--gw-ink), .70);
+  --jf-palette-secondary-contrastText: rgb(var(--gw-base));
+  --jf-palette-secondary-mainChannel: var(--gw-ink-sp);
+  --jf-palette-secondary-lightChannel: var(--gw-ink-sp);
+  --jf-palette-secondary-darkChannel: var(--gw-ink-sp);
+  --jf-palette-secondary-contrastTextChannel: var(--gw-base-sp);
+
+  --jf-palette-info-main: rgb(var(--gw-ink));
+  --jf-palette-info-light: rgba(var(--gw-ink), .85);
+  --jf-palette-info-dark: rgba(var(--gw-ink), .70);
+  --jf-palette-info-contrastText: rgb(var(--gw-base));
+  --jf-palette-info-mainChannel: var(--gw-ink-sp);
+  --jf-palette-info-lightChannel: var(--gw-ink-sp);
+  --jf-palette-info-darkChannel: var(--gw-ink-sp);
+  --jf-palette-info-contrastTextChannel: var(--gw-base-sp);
+
+  /* status */
+  --jf-palette-success-main: rgb(var(--gw-ok));
+  --jf-palette-success-light: rgb(var(--gw-ok));
+  --jf-palette-success-dark: rgb(var(--gw-ok));
+  --jf-palette-success-contrastText: rgb(var(--gw-on-status));
+  --jf-palette-success-mainChannel: var(--gw-ok-sp);
+  --jf-palette-success-lightChannel: var(--gw-ok-sp);
+  --jf-palette-success-darkChannel: var(--gw-ok-sp);
+  --jf-palette-success-contrastTextChannel: var(--gw-base-sp);
+
+  --jf-palette-warning-main: rgb(var(--gw-warn));
+  --jf-palette-warning-light: rgb(var(--gw-warn));
+  --jf-palette-warning-dark: rgb(var(--gw-warn));
+  --jf-palette-warning-contrastText: rgb(var(--gw-on-status));
+  --jf-palette-warning-mainChannel: var(--gw-warn-sp);
+  --jf-palette-warning-lightChannel: var(--gw-warn-sp);
+  --jf-palette-warning-darkChannel: var(--gw-warn-sp);
+  --jf-palette-warning-contrastTextChannel: var(--gw-base-sp);
+
+  --jf-palette-error-main: rgb(var(--gw-err));
+  --jf-palette-error-light: rgb(var(--gw-err));
+  --jf-palette-error-dark: rgb(var(--gw-err));
+  --jf-palette-error-contrastText: rgb(var(--gw-on-status));
+  --jf-palette-error-mainChannel: var(--gw-err-sp);
+  --jf-palette-error-lightChannel: var(--gw-err-sp);
+  --jf-palette-error-darkChannel: var(--gw-err-sp);
+  --jf-palette-error-contrastTextChannel: var(--gw-base-sp);
+
+  /* surfaces + text */
+  --jf-palette-background-default: rgb(var(--gw-base));
+  --jf-palette-background-defaultChannel: var(--gw-base-sp);
+  --jf-palette-background-paper: var(--gw-glass-strong);
+  --jf-palette-background-paperChannel: var(--gw-raise-sp);
+  --jf-palette-text-primary: var(--gw-text);
+  --jf-palette-text-secondary: var(--gw-text-2);
+  --jf-palette-text-disabled: var(--gw-text-3);
+  --jf-palette-text-icon: var(--gw-text-2);
+  --jf-palette-text-primaryChannel: var(--gw-ink-sp);
+  --jf-palette-text-secondaryChannel: var(--gw-ink-sp);
+  --jf-palette-divider: var(--gw-line);
+  --jf-palette-action-active: var(--gw-text);
+  --jf-palette-action-hover: var(--gw-fill-2);
+  --jf-palette-action-selected: var(--gw-fill-3);
+  --jf-palette-action-focus: var(--gw-fill-3);
+  --jf-palette-action-disabled: var(--gw-text-3);
+  --jf-palette-action-disabledBackground: var(--gw-fill-2);
+  --jf-palette-starIcon-main: rgb(var(--gw-ink));
+  --jf-palette-starIcon-mainChannel: var(--gw-ink-sp);
+  --jf-palette-AppBar-defaultBg: transparent;
+  --jf-palette-AppBar-darkBg: transparent;
+  --jf-palette-SnackbarContent-bg: var(--gw-glass-strong);
+  --jf-palette-SnackbarContent-color: var(--gw-text);
+}

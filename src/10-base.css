@@ -1,0 +1,64 @@
+/* ==========================================================================
+   Glasswork — 10 base: page, type, links, scrollbars, focus
+   ========================================================================== */
+
+html { color-scheme: dark; background: rgb(var(--gw-base)); }
+:root[data-theme="light"] { color-scheme: light; }
+
+body {
+  font-family: var(--gw-font);
+  color: var(--gw-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+button, input, select, textarea, .MuiTypography-root { font-family: inherit; }
+
+::selection { background: rgba(var(--gw-ink), .25); color: inherit; }
+
+/* Page canvas: a static, monochrome light-wash so the glass has something to
+   refract. Two gradients, zero animation, composited once. */
+.backgroundContainer {
+  background:
+    radial-gradient(90% 60% at 12% -8%, rgba(var(--gw-ink), .075), transparent 62%),
+    radial-gradient(70% 50% at 100% 105%, rgba(var(--gw-ink), .05), transparent 60%),
+    rgb(var(--gw-base));
+}
+.backgroundContainer.withBackdrop { background: rgba(var(--gw-base), .80); }
+.backdropImage { opacity: .9; }
+
+/* Links are monochrome; affordance comes from underline, not hue */
+a, .button-link { color: var(--gw-text); text-underline-offset: 3px; }
+a:hover { text-decoration: underline; }
+
+/* Headings */
+.sectionTitle, .sectionTitle-cards, h1, h2, h3 { color: var(--gw-text); letter-spacing: -.01em; }
+.secondaryText, .fieldDescription, .listItemBodyText-secondary, .itemMiscInfo { color: var(--gw-text-2); }
+.fieldDescription { font-size: .86em; }
+
+/* Scrollbars (thin, quiet) */
+html, .scrollY, .scrollX, .emby-scroller, .mainDrawer-scrollContainer {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--gw-ink), .22) transparent;
+}
+html::-webkit-scrollbar, .scrollY::-webkit-scrollbar, .mainDrawer-scrollContainer::-webkit-scrollbar { width: 10px; height: 10px; }
+html::-webkit-scrollbar-thumb, .scrollY::-webkit-scrollbar-thumb, .mainDrawer-scrollContainer::-webkit-scrollbar-thumb {
+  background: rgba(var(--gw-ink), .2); border-radius: 10px; border: 3px solid transparent; background-clip: content-box;
+}
+html::-webkit-scrollbar-thumb:hover { background: rgba(var(--gw-ink), .35); background-clip: content-box; }
+html::-webkit-scrollbar-track, .scrollY::-webkit-scrollbar-track { background: transparent; }
+
+/* Focus: one consistent, high-contrast ring (keyboard + D-pad) */
+:focus { outline: none; }
+:focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: 2px; }
+.emby-button.show-focus:focus,
+.paper-icon-button-light.show-focus:focus,
+.emby-tab-button.show-focus:focus {
+  background: var(--gw-fill-3);
+  box-shadow: 0 0 0 2px rgba(var(--gw-ink), .9);
+}
+
+/* Status helpers other CSS can reuse */
+.gw-ok { color: rgb(var(--gw-ok)); }
+.gw-warn { color: rgb(var(--gw-warn)); }
+.gw-err { color: rgb(var(--gw-err)); }

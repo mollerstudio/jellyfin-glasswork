@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Glasswork — 30 controls: buttons, inputs, checkboxes, sliders, progress
+   No backdrop-filter in here — fills and hairlines only.
+   ========================================================================== */
+
+/* Buttons ------------------------------------------------------------------ */
+.button-flat, .raised, .emby-button { border-radius: var(--gw-radius-s); }
+.button-flat:hover, .button-link { color: var(--gw-text); }
+.button-flat:hover { background: var(--gw-fill-2); }
+.raised:not(.button-submit):not(.button-accent) {
+  background: var(--gw-fill-2); color: var(--gw-text);
+  box-shadow: inset 0 0 0 1px var(--gw-line);
+}
+.raised:not(.button-submit):not(.button-accent):hover { background: var(--gw-fill-3); }
+
+/* Primary action = solid ink pill */
+.button-submit, .raised.button-submit, .button-accent {
+  background: rgb(var(--gw-ink)); color: rgb(var(--gw-base));
+  border-radius: 999px; font-weight: 600; box-shadow: var(--gw-shadow-s);
+  transition: transform var(--gw-fast) var(--gw-ease), opacity var(--gw-fast);
+}
+.button-submit:hover, .button-accent:hover { opacity: .9; }
+.button-submit:active, .button-accent:active { transform: scale(.98); }
+.button-accent-flat { color: var(--gw-text); }
+.button-destructive { color: rgb(var(--gw-err)); }
+
+.paper-icon-button-light { color: var(--gw-text-2); transition: background-color var(--gw-fast), color var(--gw-fast); }
+.paper-icon-button-light:hover:not(:disabled),
+.paper-icon-button-light:active:not(:disabled) { color: var(--gw-text); background: var(--gw-fill-2); }
+.buttonActive { color: var(--gw-text); }
+
+/* Text inputs -------------------------------------------------------------- */
+.emby-input, .emby-textarea, .emby-select-withcolor {
+  background: var(--gw-fill-1); color: var(--gw-text);
+  border: 1px solid var(--gw-line); border-radius: var(--gw-radius-s);
+  transition: background-color var(--gw-fast), border-color var(--gw-fast);
+}
+.emby-input:hover, .emby-textarea:hover, .emby-select-withcolor:hover { background: var(--gw-fill-2); }
+.emby-input:focus, .emby-textarea:focus, .emby-select-withcolor:focus {
+  background: var(--gw-fill-2); border-color: rgba(var(--gw-ink), .55); box-shadow: 0 0 0 3px rgba(var(--gw-ink), .08);
+}
+.inputLabel, .selectLabel, .textareaLabel { color: var(--gw-text-2); }
+.inputLabelFocused, .selectLabelFocused, .textareaLabelFocused { color: var(--gw-text); }
+.emby-select-withcolor > option { background: rgb(var(--gw-raise)); color: var(--gw-text); }
+.emby-input::placeholder, .emby-textarea::placeholder { color: var(--gw-text-3); }
+
+/* MUI filled fields (settings pages) */
+.MuiFilledInput-root, .MuiOutlinedInput-root { background: var(--gw-fill-1); border-radius: var(--gw-radius-s); }
+.MuiFilledInput-root:hover { background: var(--gw-fill-2); }
+.MuiFilledInput-root.Mui-focused { background: var(--gw-fill-2); }
+.MuiFilledInput-root::before { border-bottom-color: var(--gw-line-strong); }
+.MuiFilledInput-root::after { border-bottom-color: rgb(var(--gw-ink)); }
+.MuiInputLabel-root.Mui-focused { color: var(--gw-text); }
+
+/* Checkboxes + radios ------------------------------------------------------ */
+.checkboxOutline { border-color: var(--gw-line-strong); border-radius: 6px; }
+.emby-checkbox:checked + span + .checkboxOutline { background: rgb(var(--gw-ink)); border-color: rgb(var(--gw-ink)); }
+.emby-checkbox:checked + span + .checkboxOutline .checkboxIcon-checked { color: rgb(var(--gw-base)); }
+.emby-checkbox:focus:not(:checked) + span + .checkboxOutline { border-color: rgb(var(--gw-ink)); }
+.MuiSwitch-track { background: var(--gw-fill-3); opacity: 1; }
+.MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track { background: rgb(var(--gw-ink)); opacity: .9; }
+
+/* Sliders + progress (hard-coded blue in Jellyfin; overridden here) -------- */
+.mdl-slider { color: rgb(var(--gw-ink)); }
+.mdl-slider::-webkit-slider-thumb { background-color: rgb(var(--gw-ink)); }
+.mdl-slider::-moz-range-thumb { background-color: rgb(var(--gw-ink)); }
+.mdl-slider-background-lower { background-color: rgb(var(--gw-ink)); }
+.mdl-slider-background-upper { background-color: var(--gw-fill-3); }
+.sliderMarker.watched { background-color: var(--gw-text-3); }
+
+progress::-webkit-progress-value, progress[aria-valuenow]::before,
+.playbackProgress > div, .iconOsdProgressInner { background-color: rgb(var(--gw-ink)); }
+progress { background: var(--gw-fill-3); border-radius: 99px; }
+
+.mdl-spinner__layer-1, .mdl-spinner__layer-2, .mdl-spinner__layer-3, .mdl-spinner__layer-4 {
+  border-top-color: rgb(var(--gw-ink)); border-right-color: rgb(var(--gw-ink));
+  border-bottom-color: rgb(var(--gw-ink)); border-left-color: rgb(var(--gw-ink));
+}
+
+/* List rows (settings, dashboard) ------------------------------------------ */
+.listItem { border-radius: var(--gw-radius-s); }
+.listItem-border { border-color: var(--gw-line); }
+.listItemIcon:not(.listItemIcon-transparent) { background-color: var(--gw-fill-3); color: var(--gw-text); }
+.listItemImageButton:hover { background-color: var(--gw-fill-2); color: var(--gw-text); }
+.itemSelectionPanel, .selectionCommandsPanel {
+  background: var(--gw-glass-strong); color: var(--gw-text); border: 1px solid var(--gw-line);
+}
+.upNextDialog-countdownText { color: var(--gw-text); }
