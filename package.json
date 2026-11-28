@@ -1,6 +1,6 @@
 {
   "name": "jellyfin-glasswork",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Monochrome glassmorphism theme for Jellyfin 12+ (Modern layout), built for desktop, mobile and TV.",
   "type": "module",
   "scripts": {

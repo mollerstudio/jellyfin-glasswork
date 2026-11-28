@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5
+
+- Card hover: the poster behind the buttons gets the same lens as the navigation dock (frosted blur elsewhere). Play button, quick actions and rating tags stay where they were; the rating tags are lifted above the overlay so they are never behind the effect. The play button eases in.
+- Menus use the dock's full lens with a small blur, so the bending is actually visible (a heavy blur hid it). The tint carries legibility.
+- The view menu ("Movies") is only as wide as its content.
+- Player: the settings, audio and subtitle menus dock above the control bar instead of covering it; rows are properly padded and the right edge is no longer clipped (the sheet scroller was wider than its panel). Slider bubbles are small pills. Tooltips are small glass chips everywhere. The back disc and the actions pill at the top get the lens.
+
 ## 0.1.4
 
 - Fix: the view button ("Movies") is the same size and weight as the count chip, and chip, Play pill and view button share one centre line (the Play pill sat 4px low).
