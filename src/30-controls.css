@@ -32,7 +32,7 @@
 /* Text inputs -------------------------------------------------------------- */
 .emby-input, .emby-textarea, .emby-select-withcolor {
   background: var(--gw-fill-1); color: var(--gw-text);
-  border: 1px solid var(--gw-line); border-radius: var(--gw-radius-s);
+  border: 1px solid var(--gw-line); border-radius: var(--gw-radius);
   transition: background-color var(--gw-fast), border-color var(--gw-fast);
 }
 .emby-input:hover, .emby-textarea:hover, .emby-select-withcolor:hover { background: var(--gw-fill-2); }
@@ -86,3 +86,8 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
   background: var(--gw-glass-strong); color: var(--gw-text); border: 1px solid var(--gw-line);
 }
 .upNextDialog-countdownText { color: var(--gw-text); }
+
+/* Field rhythm: selects and inputs share height and label gap */
+.emby-select-withcolor, .emby-input:not(.searchfields-txtSearch) { min-height: 44px; padding-inline: 14px; }
+.selectContainer, .inputContainer { margin-bottom: 20px; }
+.selectLabel, .inputLabel { margin-bottom: 6px; font-size: 13px; }

@@ -244,3 +244,23 @@ body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) header.MuiA
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 76px); z-index: -1; pointer-events: none;
   background: linear-gradient(rgba(var(--gw-base), .97) 0, rgba(var(--gw-base), .95) 68%, rgba(var(--gw-base), 0));
 }
+
+/* Action sheets (item "more" menu, legacy): one glass panel, same rhythm as MUI menus.
+   Specificity is raised because the legacy sheet ships rules with em-based padding/radius. */
+html body .dialog.actionSheet { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
+html body .actionSheetContent { border-radius: var(--gw-radius-l); padding: 0; min-width: 220px; background-color: rgba(var(--gw-raise), .9); -webkit-backdrop-filter: blur(var(--gw-blur)); backdrop-filter: blur(var(--gw-blur)); }
+html body .actionSheetScroller { padding: 8px; }
+html body .actionSheetContent .actionSheetMenuItem { min-height: 40px; padding: 9px 14px; margin: 1px 0; border-radius: 10px; gap: 12px; font-size: 14px; }
+html body .actionSheetContent .actionSheetMenuItem .actionsheetMenuItemIcon { width: 20px; min-width: 20px; margin: 0 !important; font-size: 20px; color: var(--gw-text-2); }
+html body .actionSheetContent .actionSheetMenuItem .listItemBody { padding: 0 !important; margin: 0 !important; }
+html body .actionSheetContent .actionSheetMenuItem .listItemBodyText { padding: 0 !important; font-weight: 500; }
+html body .actionSheetContent .actionSheetMenuItem[data-id="delete"], html body .actionSheetContent .actionSheetMenuItem[data-id="delete"] .actionsheetMenuItemIcon { color: rgb(var(--gw-err)); }
+html body .actionSheetContent .actionSheetDivider { margin: 6px 8px; height: 1px; border: 0; }
+
+/* Form dialogs: one clipped glass panel; header and footer are quiet bands, not slabs */
+html body .dialog { overflow: hidden; }
+html body .formDialogHeader, html body .formDialogFooter { background: transparent; }
+html body .formDialogHeader { border-bottom: 1px solid var(--gw-line); padding: 10px 14px; }
+html body .formDialogFooter { border-top: 1px solid var(--gw-line); padding: 14px 20px; }
+html body .formDialogHeaderTitle { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+html body .dialog-fixedSize.dialog-small { width: min(560px, 92vw); height: auto; max-height: 86vh; }

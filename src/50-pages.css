@@ -110,7 +110,8 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 .userPreferencesPage .readOnlyContent a.listItem-border { display: block; border: 0; border-radius: var(--gw-radius); margin: 2px 0; transition: background-color var(--gw-fast); }
 .userPreferencesPage .readOnlyContent .listItem { padding: 13px 14px; min-height: 0; align-items: center; height: auto; }
 .userPreferencesPage .readOnlyContent .listItemBody { padding: 0; min-height: 0; display: flex; align-items: center; }
-.userPreferencesPage .readOnlyContent .listItemBodyText { margin: 0; line-height: 1.3; }
+.userPreferencesPage .readOnlyContent .listItemBody { align-items: flex-start; justify-content: center; text-align: start; padding-inline-start: 16px; }
+.userPreferencesPage .readOnlyContent .listItemBodyText { margin: 0; line-height: 1.3; text-align: start; }
 .userPreferencesPage .readOnlyContent a.listItem-border:hover, .userPreferencesPage .readOnlyContent a.listItem-border:focus-visible { background: var(--gw-fill-2); }
 .userPreferencesPage .readOnlyContent .listItemIcon { color: var(--gw-text-2); }
 @media (max-width: 1099px) { .userPreferencesPage .readOnlyContent { margin-inline: 0; max-width: none; } .userPreferencesPage .readOnlyContent .listItem { padding-block: 16px; } }
@@ -128,3 +129,34 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 
 /* Long titles wrap instead of truncating */
 #itemDetailPage .itemName, #itemDetailPage .nameContainer { white-space: normal; overflow: visible; text-overflow: clip; max-width: 100%; }
+
+/* Standalone forms on preference-style pages (Quick Connect etc.): centred column, matches Display settings */
+.userPreferencesPage > .padded-bottom-page > form { max-width: 656px; margin-inline: auto; }
+.userPreferencesPage > .padded-bottom-page > form .verticalSection { margin-inline: 0; }
+
+/* Search: pill field, suggestions as soft chips */
+.searchFieldsInner { max-width: 720px; margin: 8px auto 0; gap: 12px; }
+.searchFieldsInner .searchfields-icon { color: var(--gw-text-2); }
+.searchfields-txtSearch.emby-input { height: 48px; padding: 0 20px; border: 0 !important; border-radius: 999px; background: var(--gw-fill-2); box-shadow: inset 0 0 0 1px var(--gw-line); font-size: 16px; transition: box-shadow var(--gw-fast), background-color var(--gw-fast); }
+.searchfields-txtSearch.emby-input:focus { background: var(--gw-fill-3); box-shadow: inset 0 0 0 1px var(--gw-line-strong); outline: 0; }
+.searchSuggestions .sectionTitle { text-align: center; color: var(--gw-text-2); font-size: 14px; font-weight: 600; margin: 28px 0 14px; }
+.searchSuggestionsList { max-width: 880px; margin-inline: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.searchSuggestionsList > div { margin: 0 !important; padding: 0 !important; }
+.searchSuggestionsList .emby-button.button-link { display: block; padding: 8px 16px; margin: 0; border-radius: 999px; background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color var(--gw-fast); }
+.searchSuggestionsList .emby-button.button-link:hover, .searchSuggestionsList .emby-button.button-link:focus-visible { background: var(--gw-fill-3); }
+
+/* Episode/season titles: no inherited indent, aligned with the series link above */
+.nameContainer .itemName, .nameContainer h3.itemName { padding-left: 0 !important; margin-left: 0 !important; text-indent: 0; }
+/* Long select values (audio tracks) truncate instead of running under the chevron */
+.detailsGroupItem select, .selectContainer select, select.emby-select { text-overflow: ellipsis; padding-inline-end: 36px; }
+
+/* Login: one primary (ink pill), secondary pills, centred wordmark */
+html body #loginPage .button-submit { height: 46px; margin-top: 8px; border-radius: 999px !important; background: rgb(var(--gw-ink)) !important; color: rgb(var(--gw-base)) !important; font-weight: 650; border: 0 !important; box-shadow: none !important; }
+html body #loginPage .button-submit:hover, #loginPage .button-submit:focus-visible { background: rgba(var(--gw-ink), .88); }
+html body #loginPage .btnQuick { height: 44px; border-radius: 999px !important; background: var(--gw-fill-2) !important; color: var(--gw-text); border: 0 !important; box-shadow: none !important; }
+html body #loginPage .btnQuick:hover, #loginPage .btnQuick:focus-visible { background: var(--gw-fill-3); }
+html body #loginPage .btnForgotPassword { height: 40px; border-radius: 999px !important; background: transparent !important; color: var(--gw-text-2); border: 0 !important; box-shadow: none !important; }
+html body #loginPage .btnForgotPassword:hover, #loginPage .btnForgotPassword:focus-visible { background: var(--gw-fill-1); color: var(--gw-text); }
+#loginPage .checkboxContainer { margin: 4px 0 12px; }
+body:has(#loginPage:not(.hide)) .skinHeader .headerTop { justify-content: center; }
+body:has(#loginPage:not(.hide)) .skinHeader .headerLeft { margin: 0 auto; }

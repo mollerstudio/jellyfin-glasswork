@@ -62,3 +62,9 @@ html::-webkit-scrollbar-track, .scrollY::-webkit-scrollbar-track { background: t
 .gw-ok { color: rgb(var(--gw-ok)); }
 .gw-warn { color: rgb(var(--gw-warn)); }
 .gw-err { color: rgb(var(--gw-err)); }
+
+/* No underlines on interactive elements (hover/focus use fills); only inline prose links keep a quiet one */
+a, a:hover, a:focus, a:active, a:visited, .listItem-border, .listItem-border:hover, .listItemBodyText, .emby-button, .button-link, .button-link:hover,
+.listItem-border *, a:hover * { text-decoration: none !important; }
+.fieldDescription a, .overview a, .itemOverview a, p a { text-decoration: underline !important; text-decoration-color: var(--gw-line-strong); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.fieldDescription a:hover, .overview a:hover, .itemOverview a:hover, p a:hover { text-decoration-color: currentColor; }
