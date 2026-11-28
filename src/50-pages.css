@@ -20,16 +20,24 @@
   #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
   #itemDetailPage .detailSection { padding: 0; margin: 0; width: auto; max-width: none; }
   #itemDetailPage .detailLogo, #itemDetailPage .itemBackdrop { display: none; }
-  /* The page's own backdrop is the shared .backdropImage: fade it out down the page */
-  body:has(#itemDetailPage:not(.hide)) .backdropContainer { -webkit-mask-image: linear-gradient(#000 0, rgba(0,0,0,.7) 28%, transparent 62%); mask-image: linear-gradient(#000 0, rgba(0,0,0,.7) 28%, transparent 62%); }
-  /* One flat dim; the vertical mask above is the only gradient */
-  body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop { background: rgba(var(--gw-base), .5); }
-  body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
-  /* Hero fades out as the page scrolls (scroll-driven; harmless where unsupported) */
-  @supports (animation-timeline: scroll()) {
-    body:has(#itemDetailPage:not(.hide)) .backdropContainer { animation: gw-hero-out linear both; animation-timeline: scroll(root block); animation-range: 0 55vh; }
-    @keyframes gw-hero-out { to { opacity: 0; } }
-  }
+}
+/* Hero: the shared .backdropImage is faded by one vertical mask and one flat dim,
+   then fades out entirely as the page scrolls (scroll-driven; harmless where unsupported). */
+body:has(#itemDetailPage:not(.hide)) .backdropContainer { -webkit-mask-image: linear-gradient(#000 0, rgba(0,0,0,.7) 28%, transparent 62%); mask-image: linear-gradient(#000 0, rgba(0,0,0,.7) 28%, transparent 62%); }
+body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop { background: rgba(var(--gw-base), .5); }
+body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
+@supports (animation-timeline: scroll()) {
+  body:has(#itemDetailPage:not(.hide)) .backdropContainer { animation: gw-hero-out linear both; animation-timeline: scroll(root block); animation-range: 0 55vh; }
+  @keyframes gw-hero-out { to { opacity: 0; } }
+}
+/* Phones and tablets: transparent ribbon over the hero, everything left-aligned */
+@media (max-width: 1099px) {
+  #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; }
+  #itemDetailPage .infoWrapper, #itemDetailPage .nameContainer, #itemDetailPage .itemMiscInfo, #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
+  #itemDetailPage .itemName { font-size: clamp(26px, 7vw, 36px); text-align: left; }
+  #itemDetailPage .detailLogo { display: none; }
+  #itemDetailPage .itemBackdrop { display: none; }
+  #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius); }
 }
 #itemDetailPage .detailPageWrapperContainer { background: none !important; }
 #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); }
