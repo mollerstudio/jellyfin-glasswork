@@ -72,7 +72,11 @@
 .layout-tv { --gw-b: 52px; --gw-i: 26px; --gw-inset: 32px; --gw-gutter: 64px; }
 
 header.MuiAppBar-root { height: var(--gw-header); }
-header.MuiAppBar-root .MuiToolbar-root { min-height: var(--gw-header); height: var(--gw-header); padding-inline: var(--gw-inset); align-items: center; gap: 10px; }
+header.MuiAppBar-root > .MuiToolbar-root:first-child { min-height: var(--gw-header); height: var(--gw-header); padding-inline: var(--gw-inset); align-items: center; gap: 10px; }
+/* Library pages add a second, slimmer toolbar (title, count, Play All / filter / sort) */
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; height: 56px; padding-inline: var(--gw-gutter); margin-top: 0; align-items: center; }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 72px; }
 .MuiToolbar-root > .MuiBox-root, .je-header-buttons-tray { display: flex; align-items: center; }
 
 /* Centre dock (logo + library links) */
