@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6
+- Card hover: the poster stays sharp, only its edges refract (thin-rim lens), no blur. The progress bar stays visible above the overlay. Buttons ease in (play scales up, quick actions slide up).
+- Menus and dropdowns use the same thin-rim lens, so the refraction is visible at the edges instead of a smeared frosted look.
+
 ## 0.1.5
 
 - Card hover: the poster behind the buttons gets the same lens as the navigation dock (frosted blur elsewhere). Play button, quick actions and rating tags stay where they were; the rating tags are lifted above the overlay so they are never behind the effect. The play button eases in.
