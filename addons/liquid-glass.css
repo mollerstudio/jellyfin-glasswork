@@ -18,17 +18,26 @@
   }
   /* Header: dock and actions pill refract strongly; the avatar disc stays frosted. */
   .layout-desktop header .MuiToolbar-root > .MuiStack-root,
-  .layout-desktop header .MuiToolbar-root > .je-header-actions-host {
+  .layout-desktop header .MuiToolbar-root > .je-header-actions-host,
+  .layout-desktop header .MuiToolbar-root:not(:first-child) .MuiChip-root,
+  .layout-desktop header .MuiToolbar-root:not(:first-child) > button.MuiButton-root {
     -webkit-backdrop-filter: var(--gw-lens) blur(2px) saturate(1.4);
     backdrop-filter: var(--gw-lens) blur(2px) saturate(1.4);
   }
   /* Menus and action sheets: a gentler lens so rows stay perfectly legible. */
   .layout-desktop .MuiMenu-paper,
   .layout-desktop .MuiPopover-paper,
+  html body.layout-desktop .je-as-panel-open,
   html body.layout-desktop .actionSheetContent,
   .layout-desktop .actionSheetContent {
     -webkit-backdrop-filter: var(--gw-lens-s) blur(10px) saturate(1.2);
     backdrop-filter: var(--gw-lens-s) blur(10px) saturate(1.2);
+  }
+  /* Cards: only the hovered card refracts, so cost stays at one element. */
+  .layout-desktop .card-hoverable:hover .cardOverlayContainer {
+    -webkit-backdrop-filter: var(--gw-lens-s) blur(2px) saturate(1.2);
+    backdrop-filter: var(--gw-lens-s) blur(2px) saturate(1.2);
+    background: rgba(var(--gw-base), .22);
   }
 }
 }
