@@ -30,7 +30,7 @@ const css = `/*! Glasswork add-on: Liquid Glass (optional) ---------------------
   .layout-desktop {
     --gw-lens: ${url(38)};
     --gw-lens-s: ${url(22)};
-    --gw-lens-card: ${url(34, cmap)};
+    --gw-lens-card: ${url(34, cmap)}; /* thin-rim map, used by menus */
   }
   /* Header: dock and actions pill refract strongly; the avatar disc stays frosted. */
   .layout-desktop header .MuiToolbar-root > .MuiStack-root,
@@ -54,10 +54,6 @@ const css = `/*! Glasswork add-on: Liquid Glass (optional) ---------------------
     backdrop-filter: var(--gw-lens-card) blur(1px) saturate(1.3) !important;
   }
   .layout-desktop :is(.MuiMenuItem-root, .actionSheetMenuItem) { text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
-  /* Hovered card: the poster behind the (unchanged) buttons gets a thin-rim lens, sharp in the middle. Only one card at a time. */
-  .layout-desktop .card-hoverable:hover .cardOverlayContainer {
-    -webkit-backdrop-filter: var(--gw-lens-card) saturate(1.15); backdrop-filter: var(--gw-lens-card) saturate(1.15);
-  }
   /* Player top bar: the back disc and the cast / SyncPlay / streams pill. Two small elements over video. */
   .layout-desktop .videoOsd-appBar > button.MuiIconButton-root:first-child,
   .layout-desktop .videoOsd-appBar > .MuiBox-root {
