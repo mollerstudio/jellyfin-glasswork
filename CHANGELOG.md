@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7
+- Card hover reworked: crisp poster under a soft scrim, no blur or lens (a poster fills its own box, so a lens only ghosts its edges). The play button is a clear glass disc that scales in, the quick actions slide up, and the progress bar stays visible.
+- Fixed the hover selectors: cards use Jellyfin's legacy `cardOverlayFab-primary` and `cardOverlayButton-br`, so the earlier animation rules never matched.
+
 ## 0.1.6
 - Card hover: the poster stays sharp, only its edges refract (thin-rim lens), no blur. The progress bar stays visible above the overlay. Buttons ease in (play scales up, quick actions slide up).
 - Menus and dropdowns use the same thin-rim lens, so the refraction is visible at the edges instead of a smeared frosted look.
