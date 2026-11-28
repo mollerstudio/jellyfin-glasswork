@@ -24,14 +24,17 @@
     -webkit-backdrop-filter: var(--gw-lens) blur(2px) saturate(1.4);
     backdrop-filter: var(--gw-lens) blur(2px) saturate(1.4);
   }
-  /* Menus and action sheets: a gentler lens so rows stay perfectly legible. */
-  .layout-desktop .MuiMenu-paper,
-  .layout-desktop .MuiPopover-paper,
-  html body.layout-desktop .je-as-panel-open,
-  html body.layout-desktop .actionSheetContent,
-  .layout-desktop .actionSheetContent {
-    -webkit-backdrop-filter: var(--gw-lens-s) blur(10px) saturate(1.2);
-    backdrop-filter: var(--gw-lens-s) blur(10px) saturate(1.2);
+  /* Menus, popovers, action sheets and the login cards: a gentler lens so rows stay legible.
+     The tint is lighter than the frosted fallback (62% instead of 90%): a lens can only
+     bend what shows through, so an opaque panel would hide the effect entirely. */
+  .layout-desktop :is(.MuiMenu-paper, .MuiPopover-paper, .MuiAutocomplete-paper, .actionSheetContent),
+  html.layout-desktop body .je-as-panel-open,
+  html.layout-desktop body:has(#loginPage:not(.hide)) :is(.manualLoginForm, #loginPage .readOnlyContent) {
+    background:
+      linear-gradient(135deg, rgba(var(--gw-ink), .10), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .05)),
+      rgba(var(--gw-raise), .62) !important;
+    -webkit-backdrop-filter: var(--gw-lens-s) blur(14px) saturate(1.2) !important;
+    backdrop-filter: var(--gw-lens-s) blur(14px) saturate(1.2) !important;
   }
   /* Cards: only the hovered card refracts, so cost stays at one element. */
   .layout-desktop .card-hoverable:hover .cardOverlayContainer {
