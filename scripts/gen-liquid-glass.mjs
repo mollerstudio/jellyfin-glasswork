@@ -8,8 +8,10 @@ import { dirname, join } from "node:path";
 // Displacement map: flat in the middle (128,128), bending only near the rim.
 const map = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='100' preserveAspectRatio='none'><defs><linearGradient id='h' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='rgb(255,0,0)'/><stop offset='.06' stop-color='rgb(128,0,0)'/><stop offset='.94' stop-color='rgb(128,0,0)'/><stop offset='1' stop-color='rgb(0,0,0)'/></linearGradient><linearGradient id='v' x1='0' x2='0' y1='0' y2='1'><stop offset='0' stop-color='rgb(0,255,0)'/><stop offset='.3' stop-color='rgb(0,128,0)'/><stop offset='.7' stop-color='rgb(0,128,0)'/><stop offset='1' stop-color='rgb(0,0,0)'/></linearGradient></defs><rect width='400' height='100' fill='rgb(0,0,128)'/><rect width='400' height='100' fill='url(%23h)' style='mix-blend-mode:plus-lighter'/><rect width='400' height='100' fill='url(%23v)' style='mix-blend-mode:plus-lighter'/></svg>`;
 
-const filter = (scale) => `<svg xmlns='http://www.w3.org/2000/svg'><filter id='l' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feImage href="data:image/svg+xml,${encodeURIComponent(map).replace(/"/g, "%22")}" x='0' y='0' width='100%' height='100%' preserveAspectRatio='none' result='m'/><feDisplacementMap in='SourceGraphic' in2='m' scale='${scale}' xChannelSelector='R' yChannelSelector='G'/></filter></svg>`;
-const url = (scale) => `url("data:image/svg+xml,${encodeURIComponent(filter(scale))}#l")`;
+// Card map: poster proportions (2:3) with a thin rim, so only the edges bend like the dock.
+const cmap = `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='300' preserveAspectRatio='none'><defs><linearGradient id='h' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='rgb(255,0,0)'/><stop offset='.1' stop-color='rgb(128,0,0)'/><stop offset='.9' stop-color='rgb(128,0,0)'/><stop offset='1' stop-color='rgb(0,0,0)'/></linearGradient><linearGradient id='v' x1='0' x2='0' y1='0' y2='1'><stop offset='0' stop-color='rgb(0,255,0)'/><stop offset='.07' stop-color='rgb(0,128,0)'/><stop offset='.93' stop-color='rgb(0,128,0)'/><stop offset='1' stop-color='rgb(0,0,0)'/></linearGradient></defs><rect width='200' height='300' fill='rgb(0,0,128)'/><rect width='200' height='300' fill='url(%23h)' style='mix-blend-mode:plus-lighter'/><rect width='200' height='300' fill='url(%23v)' style='mix-blend-mode:plus-lighter'/></svg>`;
+const filter = (scale, m = map) => `<svg xmlns='http://www.w3.org/2000/svg'><filter id='l' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feImage href="data:image/svg+xml,${encodeURIComponent(m).replace(/"/g, "%22")}" x='0' y='0' width='100%' height='100%' preserveAspectRatio='none' result='m'/><feDisplacementMap in='SourceGraphic' in2='m' scale='${scale}' xChannelSelector='R' yChannelSelector='G'/></filter></svg>`;
+const url = (scale, m) => `url("data:image/svg+xml,${encodeURIComponent(filter(scale, m))}#l")`;
 
 const css = `/*! Glasswork add-on: Liquid Glass (optional) ------------------------------
    Real refraction behind the navigation dock and action buttons: the page
@@ -28,20 +30,38 @@ const css = `/*! Glasswork add-on: Liquid Glass (optional) ---------------------
   .layout-desktop {
     --gw-lens: ${url(38)};
     --gw-lens-s: ${url(22)};
+    --gw-lens-card: ${url(34, cmap)};
   }
   /* Header: dock and actions pill refract strongly; the avatar disc stays frosted. */
   .layout-desktop header .MuiToolbar-root > .MuiStack-root,
-  .layout-desktop header .MuiToolbar-root > .je-header-actions-host {
+  .layout-desktop header .MuiToolbar-root > .je-header-actions-host,
+  .layout-desktop header .MuiToolbar-root:not(:first-child) .MuiChip-root,
+  .layout-desktop header .MuiToolbar-root:not(:first-child) > button.MuiButton-root {
     -webkit-backdrop-filter: var(--gw-lens) blur(2px) saturate(1.4);
     backdrop-filter: var(--gw-lens) blur(2px) saturate(1.4);
   }
-  /* Menus and action sheets: a gentler lens so rows stay perfectly legible. */
-  .layout-desktop .MuiMenu-paper,
-  .layout-desktop .MuiPopover-paper,
-  html body.layout-desktop .actionSheetContent,
-  .layout-desktop .actionSheetContent {
-    -webkit-backdrop-filter: var(--gw-lens-s) blur(10px) saturate(1.2);
-    backdrop-filter: var(--gw-lens-s) blur(10px) saturate(1.2);
+  /* Menus, popovers, action sheets, login cards, streams panel: the SAME lens as the dock.
+     A displacement is only visible if the pixels it moves are sharp, so the blur is small
+     (3px) and the tint carries legibility (66% raise) instead of the blur. The frosted
+     fallback stays 90% tint with 22px blur. */
+  .layout-desktop :is(.MuiMenu-paper, .MuiPopover-paper, .MuiAutocomplete-paper, .actionSheetContent),
+  html.layout-desktop body .je-as-panel-open,
+  html.layout-desktop body:has(#loginPage:not(.hide)) :is(.manualLoginForm, #loginPage .readOnlyContent) {
+    background:
+      linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06)),
+      rgba(var(--gw-raise), .6) !important;
+    -webkit-backdrop-filter: var(--gw-lens-card) blur(1px) saturate(1.3) !important;
+    backdrop-filter: var(--gw-lens-card) blur(1px) saturate(1.3) !important;
+  }
+  .layout-desktop :is(.MuiMenuItem-root, .actionSheetMenuItem) { text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+  /* Hovered card: the poster behind the (unchanged) buttons gets a thin-rim lens, sharp in the middle. Only one card at a time. */
+  .layout-desktop .card-hoverable:hover .cardOverlayContainer {
+    -webkit-backdrop-filter: var(--gw-lens-card) saturate(1.15); backdrop-filter: var(--gw-lens-card) saturate(1.15);
+  }
+  /* Player top bar: the back disc and the cast / SyncPlay / streams pill. Two small elements over video. */
+  .layout-desktop .videoOsd-appBar > button.MuiIconButton-root:first-child,
+  .layout-desktop .videoOsd-appBar > .MuiBox-root {
+    -webkit-backdrop-filter: var(--gw-lens) blur(2px) saturate(1.3); backdrop-filter: var(--gw-lens) blur(2px) saturate(1.3);
   }
 }
 }
