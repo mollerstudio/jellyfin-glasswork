@@ -172,3 +172,21 @@ html body .sectionTitleTextButton * { background: transparent !important; box-sh
 .sectionTitleTextButton .material-icons { transition: transform var(--gw-fast); }
 .sectionTitleTextButton:hover .material-icons, .sectionTitleTextButton:focus-visible .material-icons { transform: translateX(3px); }
 .sectionTitleTextButton:focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: 4px; }
+
+/* Login: a calm, slow glow behind the glass cards. Two soft radial lights drift on
+   transform only (compositor work, no repaint, no filters). Off for reduced motion
+   and on TV, where it stays a still glow. */
+body:has(#loginPage:not(.hide))::before,
+body:has(#loginPage:not(.hide))::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%;
+  width: 80vmax; height: 80vmax; will-change: transform;
+  background: radial-gradient(closest-side, rgba(var(--gw-ink), .26), rgba(var(--gw-ink), .09) 55%, transparent);
+}
+body:has(#loginPage:not(.hide))::before { top: -35vmax; left: -25vmax; animation: gw-drift-a 52s ease-in-out infinite alternate; }
+body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animation: gw-drift-b 68s ease-in-out infinite alternate; }
+@keyframes gw-drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(22vmax, 14vmax, 0) scale(1.18); } }
+@keyframes gw-drift-b { from { transform: translate3d(0, 0, 0) scale(1.1); } to { transform: translate3d(-20vmax, -12vmax, 0) scale(.92); } }
+@media (prefers-reduced-motion: reduce) {
+  body:has(#loginPage:not(.hide))::before, body:has(#loginPage:not(.hide))::after { animation: none; }
+}
+.layout-tv body:has(#loginPage:not(.hide))::before, .layout-tv body:has(#loginPage:not(.hide))::after { animation: none; }
