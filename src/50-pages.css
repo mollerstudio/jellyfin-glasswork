@@ -160,3 +160,15 @@ html body #loginPage .btnForgotPassword:hover, #loginPage .btnForgotPassword:foc
 #loginPage .checkboxContainer { margin: 4px 0 12px; }
 body:has(#loginPage:not(.hide)) .skinHeader .headerTop { justify-content: center; }
 body:has(#loginPage:not(.hide)) .skinHeader .headerLeft { margin: 0 auto; }
+
+/* Section titles ("Movies >"): no box on hover, the text brightens and the chevron nudges */
+html body .sectionTitleTextButton,
+html body .sectionTitleTextButton:hover,
+html body .sectionTitleTextButton:focus,
+html body .sectionTitleTextButton:active,
+html body .sectionTitleTextButton * { background: transparent !important; box-shadow: none; }
+.sectionTitleTextButton { color: rgba(var(--gw-ink), .84); border-radius: var(--gw-radius-s); transition: color var(--gw-fast); }
+.sectionTitleTextButton:hover, .sectionTitleTextButton:focus-visible { color: rgb(var(--gw-ink)); }
+.sectionTitleTextButton .material-icons { transition: transform var(--gw-fast); }
+.sectionTitleTextButton:hover .material-icons, .sectionTitleTextButton:focus-visible .material-icons { transform: translateX(3px); }
+.sectionTitleTextButton:focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: 4px; }

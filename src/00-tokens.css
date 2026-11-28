@@ -23,7 +23,7 @@
   /* derived text / lines / fills ------------------------------------------- */
   --gw-text: rgba(var(--gw-ink), .94);
   --gw-text-2: rgba(var(--gw-ink), .66);
-  --gw-text-3: rgba(var(--gw-ink), .42);
+  --gw-text-3: rgba(var(--gw-ink), .54);
   --gw-line: rgba(var(--gw-ink), .10);
   --gw-line-strong: rgba(var(--gw-ink), .20);
   --gw-fill-1: rgba(var(--gw-ink), .045);
@@ -61,6 +61,7 @@
   --gw-base: 240, 240, 244;     --gw-base-sp: 240 240 244;
   --gw-raise: 255, 255, 255;    --gw-raise-sp: 255 255 255;
 
+  --gw-text-3: rgba(var(--gw-ink), .6);
   --gw-ok: 21, 128, 61;         --gw-ok-sp: 21 128 61;
   --gw-warn: 161, 98, 7;        --gw-warn-sp: 161 98 7;
   --gw-err: 200, 36, 36;        --gw-err-sp: 200 36 36;

@@ -283,3 +283,20 @@ html body .dialog-fixedSize.dialog-small { width: min(560px, 92vw); height: auto
 .MuiPopover-paper, .MuiMenu-paper { scrollbar-width: thin; scrollbar-color: var(--gw-fill-3) transparent; }
 .MuiPopover-paper::-webkit-scrollbar { width: 8px; }
 .MuiPopover-paper::-webkit-scrollbar-thumb { background: var(--gw-fill-3); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* Menu rhythm (final word; beats Jellyfin's own list resets).
+   Two menu flavours exist: <Menu> (account, view switcher; paper has .MuiMenu-paper,
+   list has .MuiMenu-list) and a bare <Popover> + <MenuList> (sort; the list is a
+   plain .MuiList-root). Both get the same inner padding and row gaps.
+   Popovers anchored to a button inside a toolbar pill sit 12px away, because the
+   pill adds 4px of its own; the account menu hangs 8px under the avatar disc, so
+   the visible gap is the same everywhere. */
+html body :is(.MuiMenu-paper .MuiMenu-list, .MuiPopover-paper > .MuiList-root) { padding: 8px !important; }
+html body .MuiPopover-paper .MuiMenuItem-root { margin: 2px 0; padding: 9px 14px; min-height: 40px; }
+html body .MuiPopover-paper { margin-top: 12px; }
+html body .MuiPopover-paper.MuiMenu-paper { margin-top: 8px; }
+/* Menu panels are focus targets for the keyboard; the rows carry the visible focus state, so the panel needs no ring */
+html body :is(.MuiPopover-paper, .MuiMenu-list, .MuiPopover-paper > .MuiList-root):is(:focus, :focus-visible) { outline: 0; }
+
+/* Visible keyboard focus on menu rows (a fill alone is not enough contrast) */
+html body :is(.MuiMenuItem-root, .actionSheetMenuItem):focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: -2px; }
