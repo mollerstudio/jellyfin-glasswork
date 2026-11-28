@@ -16,7 +16,7 @@ A monochrome glassmorphism theme for **Jellyfin 12+** (the new *Auto* / Modern i
 Jellyfin → **Dashboard → Branding → Custom CSS code**, paste:
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/YOUR_USER/jellyfin-glasswork@v0.1.0/dist/glasswork.min.css");
+@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.0/dist/glasswork.min.css");
 ```
 
 Pin a release tag (`@v0.1.0`) for predictable updates. jsDelivr caches `@main` for a while.
@@ -28,16 +28,16 @@ Per-user instead of server-wide: **Settings → Display → Custom CSS code**, a
 Add after the main import. Only import what you run:
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/YOUR_USER/jellyfin-glasswork@v0.1.0/dist/mediabar.min.css");
-@import url("https://cdn.jsdelivr.net/gh/YOUR_USER/jellyfin-glasswork@v0.1.0/dist/enhanced.min.css");
-@import url("https://cdn.jsdelivr.net/gh/YOUR_USER/jellyfin-glasswork@v0.1.0/dist/liquid-glass.min.css");
+@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.0/dist/mediabar.min.css");
+@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.0/dist/enhanced.min.css");
+@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.0/dist/liquid-glass.min.css");
 ```
 
 | File | For |
 | --- | --- |
 | `mediabar.min.css` | [Media Bar](https://github.com/IAmParadox27/jellyfin-plugin-media-bar), marquee layout |
 | `enhanced.min.css` | [Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced) panels and card tags |
-| `liquid-glass.min.css` | Real refraction behind the nav (desktop + Chromium only) |
+| `liquid-glass.min.css` | Real refraction on the dock, actions pill and menus (desktop + Chromium only; others keep the frosted glass) |
 
 ## Performance
 
