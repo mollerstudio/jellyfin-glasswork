@@ -406,9 +406,41 @@ header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .Mu
 .navMenuDivider, .actionSheetDivider { border-color: var(--gw-line); background: var(--gw-line); }
 .sidebarHeader, .adminDrawerLogo { color: var(--gw-text-3); }
 
-/* Menu / action-sheet rows */
-.actionSheetMenuItem, .MuiMenuItem-root { border-radius: var(--gw-radius-s); color: var(--gw-text); }
-.actionSheetMenuItem:hover, .MuiMenuItem-root:hover, .MuiMenuItem-root.Mui-selected { background: var(--gw-fill-2); }
+/* Menus (account, library view, sort) and action sheets.
+   The panel keeps its blur but drops the saturation boost, so artwork behind it
+   frosts to neutral grey instead of a muddy colour wash. */
+.MuiPopover-paper.MuiMenu-paper, .MuiMenu-paper {
+  background-color: rgba(var(--gw-raise), .9);
+  -webkit-backdrop-filter: blur(var(--gw-blur)); backdrop-filter: blur(var(--gw-blur));
+  min-width: 200px;
+}
+.MuiMenu-list { padding: 6px !important; }
+.MuiMenuItem-root, .actionSheetMenuItem {
+  min-height: 40px; padding: 8px 12px; margin: 1px 0; gap: 12px;
+  border-radius: 10px; color: var(--gw-text); font-size: 14px; line-height: 1.3;
+  transition: background-color var(--gw-fast);
+}
+.MuiMenuItem-root:hover, .MuiMenuItem-root:focus-visible, .MuiMenuItem-root.Mui-focusVisible,
+.actionSheetMenuItem:hover, .actionSheetMenuItem:focus-visible { background: var(--gw-fill-2); }
+.MuiMenuItem-root.Mui-selected, .MuiMenuItem-root.Mui-selected:hover { background: var(--gw-fill-3); }
+.MuiMenuItem-root .MuiListItemIcon-root { min-width: 0; color: var(--gw-text-2); }
+.MuiMenuItem-root .MuiListItemIcon-root svg { width: 20px; height: 20px; }
+.MuiMenuItem-root > :is(.material-icons, i, .MuiListItemIcon-root, svg:first-child) { width: 20px; min-width: 20px; height: 20px; font-size: 20px; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
+.MuiMenu-list .MuiDivider-root { margin: 6px 8px; border-color: var(--gw-line); }
+
+/* Library page second toolbar: count, controls, view title */
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) {
+  background: linear-gradient(rgba(var(--gw-base), .96), rgba(var(--gw-base), .9) 65%, rgba(var(--gw-base), 0));
+}
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root {
+  height: 32px; padding: 0 4px; background: var(--gw-fill-2); color: var(--gw-text-2);
+  border: 1px solid var(--gw-line); font-size: 13px; font-weight: 500;
+}
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root {
+  height: 40px; padding: 0 16px; border-radius: 999px; background: var(--gw-fill-1);
+  box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); font-size: 15px; font-weight: 600; text-transform: none;
+}
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root:hover { background: var(--gw-fill-2); }
 
 /* Toasts */
 .toast, .MuiSnackbarContent-root {
@@ -581,6 +613,12 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
 .mediaInfoItem, .mediaInfoText { color: var(--gw-text-2); }
 .mediaInfoItem { border: 1px solid var(--gw-line-strong); border-radius: 6px; background: var(--gw-fill-1); }
 
+/* Watched check: inset from the rounded corner so it is never clipped */
+.cardIndicators .indicator { margin: 6px; }
+/* Card titles: never underlined, hover is a colour change */
+.cardText a, .cardText a:hover, .cardText a:focus, a.itemAction.textActionButton, a.itemAction.textActionButton:hover { text-decoration: none; }
+.cardText a:hover, a.itemAction.textActionButton:hover { color: var(--gw-text); opacity: .8; }
+
 /* ---- src/50-pages.css ---- */
 /* ==========================================================================
    Glasswork — 50 pages: details, settings, login, search
@@ -608,7 +646,7 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
 /* Hero: the shared .backdropImage is faded by one vertical mask and one flat dim,
    then fades out entirely as the page scrolls (scroll-driven; harmless where unsupported). */
 body:has(#itemDetailPage:not(.hide)) .backdropContainer { -webkit-mask-image: linear-gradient(#000 0, rgba(0,0,0,.7) 28%, transparent 62%); mask-image: linear-gradient(#000 0, rgba(0,0,0,.7) 28%, transparent 62%); }
-body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop { background: rgba(var(--gw-base), .5); }
+body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop { background: rgba(var(--gw-base), .62); }
 body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 @supports (animation-timeline: scroll()) {
   body:has(#itemDetailPage:not(.hide)) .backdropContainer { animation: gw-hero-out linear both; animation-timeline: scroll(root block); animation-range: 0 55vh; }
@@ -698,6 +736,20 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 .userPreferencesPage .readOnlyContent a.listItem-border:hover, .userPreferencesPage .readOnlyContent a.listItem-border:focus-visible { background: var(--gw-fill-2); }
 .userPreferencesPage .readOnlyContent .listItemIcon { color: var(--gw-text-2); }
 @media (max-width: 1099px) { .userPreferencesPage .readOnlyContent { margin-inline: 0; max-width: none; } .userPreferencesPage .readOnlyContent .listItem { padding-block: 16px; } }
+
+/* Details, wide screens: story on the left, facts on the right ------------------- */
+@media (min-width: 1100px) {
+  #itemDetailPage .detailPagePrimaryContent .detailSection { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); column-gap: 64px; align-items: start; max-width: 1280px; }
+  #itemDetailPage .detailSection > :not(.trackSelections):not(.detailSectionContent):not(.itemDetailsGroup) { grid-column: 1 / -1; }
+  #itemDetailPage .detailSection > .detailSectionContent { grid-column: 1; grid-row: 1 / span 6; }
+  #itemDetailPage .detailSection > .trackSelections { grid-column: 2; grid-row: 1; flex-direction: column; flex-wrap: nowrap; gap: 10px; margin: 0; }
+  #itemDetailPage .detailSection > .trackSelections .selectContainer { width: 100%; display: flex; }
+  #itemDetailPage .detailSection > .trackSelections .selectLabel { flex: 0 0 104px; width: 104px; font-size: 14px; }
+  #itemDetailPage .detailSection > .itemDetailsGroup { grid-column: 2; grid-row: 2; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--gw-line); max-width: none; }
+}
+
+/* Long titles wrap instead of truncating */
+#itemDetailPage .itemName, #itemDetailPage .nameContainer { white-space: normal; overflow: visible; text-overflow: clip; max-width: 100%; }
 
 /* ---- src/60-player.css ---- */
 /* ==========================================================================
