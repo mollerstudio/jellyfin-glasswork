@@ -1,4 +1,4 @@
-/*! Glasswork v0.1.6 — monochrome glass theme for Jellyfin 12+ · MIT */
+/*! Glasswork v0.1.7 — monochrome glass theme for Jellyfin 12+ · MIT */
 /* ---- src/00-tokens.css ---- */
 /* ==========================================================================
    Glasswork — 00 tokens
@@ -1122,3 +1122,15 @@ html body .sliderBubble {
 
 /* Lite mode — add `:root { --gw-backdrop: none; }` to Custom CSS to turn blur
    off everywhere while keeping the rest of the look. */
+
+/* Touch devices: no desktop-only scroll arrows, no hover-only affordances */
+@media (hover: none), (pointer: coarse) {
+  .emby-scrollbuttons, .emby-scrollbutton { display: none !important; }
+}
+
+/* TV / remote: a large, unmistakable focus ring on whatever the D-pad selects */
+.layout-tv :is(.card, .emby-button, .MuiButtonBase-root, .listItem, .navMenuOption, .paper-icon-button-light, .detailButton):focus-visible {
+  outline: 3px solid rgba(var(--gw-ink), .95) !important;
+  outline-offset: 3px;
+}
+.layout-tv .card:focus-visible .cardScalable { box-shadow: 0 0 0 3px rgba(var(--gw-ink), .95), 0 12px 32px rgba(0, 0, 0, .5); }
