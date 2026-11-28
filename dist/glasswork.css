@@ -1,4 +1,4 @@
-/*! Glasswork v0.1.3 — monochrome glass theme for Jellyfin 12+ · MIT */
+/*! Glasswork v0.1.4 — monochrome glass theme for Jellyfin 12+ · MIT */
 /* ---- src/00-tokens.css ---- */
 /* ==========================================================================
    Glasswork — 00 tokens
@@ -444,13 +444,18 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root {
   font-size: 13px; font-weight: 500;
 }
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root {
-  height: 40px; padding: 0 16px; border-radius: 999px;
+  /* same size and weight as the count chip on the other side of the Play pill */
+  height: 32px; min-height: 32px; padding: 0 10px 0 14px; border-radius: 999px;
   background: linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06)), var(--gw-glass);
   -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
   border: 1px solid var(--gw-line);
   box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .24), inset 0 -1px 0 rgba(0,0,0,.22), var(--gw-shadow-s);
-  color: var(--gw-text); font-size: 15px; font-weight: 600; text-transform: none;
+  color: var(--gw-text-2); font-size: 13px; font-weight: 500; line-height: 1; text-transform: none;
 }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root .MuiTypography-root { font-size: inherit; font-weight: inherit; line-height: inherit; letter-spacing: 0; }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root .MuiSvgIcon-root { width: 18px; height: 18px; }
+/* One centre line for chip, Play pill and view button (the pill was nudged 4px down by an inherited margin) */
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { margin: 0 !important; }
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root:hover { background-color: var(--gw-fill-2); }
 
 /* Toasts */
@@ -897,6 +902,24 @@ html body .sectionTitleTextButton * { background: transparent !important; box-sh
 .sectionTitleTextButton .material-icons { transition: transform var(--gw-fast); }
 .sectionTitleTextButton:hover .material-icons, .sectionTitleTextButton:focus-visible .material-icons { transform: translateX(3px); }
 .sectionTitleTextButton:focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: 4px; }
+
+/* Login: a calm, slow glow behind the glass cards. Two soft radial lights drift on
+   transform only (compositor work, no repaint, no filters). Off for reduced motion
+   and on TV, where it stays a still glow. */
+body:has(#loginPage:not(.hide))::before,
+body:has(#loginPage:not(.hide))::after {
+  content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%;
+  width: 80vmax; height: 80vmax; will-change: transform;
+  background: radial-gradient(closest-side, rgba(var(--gw-ink), .26), rgba(var(--gw-ink), .09) 55%, transparent);
+}
+body:has(#loginPage:not(.hide))::before { top: -35vmax; left: -25vmax; animation: gw-drift-a 52s ease-in-out infinite alternate; }
+body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animation: gw-drift-b 68s ease-in-out infinite alternate; }
+@keyframes gw-drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(22vmax, 14vmax, 0) scale(1.18); } }
+@keyframes gw-drift-b { from { transform: translate3d(0, 0, 0) scale(1.1); } to { transform: translate3d(-20vmax, -12vmax, 0) scale(.92); } }
+@media (prefers-reduced-motion: reduce) {
+  body:has(#loginPage:not(.hide))::before, body:has(#loginPage:not(.hide))::after { animation: none; }
+}
+.layout-tv body:has(#loginPage:not(.hide))::before, .layout-tv body:has(#loginPage:not(.hide))::after { animation: none; }
 
 /* ---- src/60-player.css ---- */
 /* ==========================================================================
