@@ -80,20 +80,29 @@
 [class*="defaultCardBackground"] { background-color: var(--gw-fill-2) !important; background-image: none !important; color: var(--gw-text-3); }
 .cardImageIcon { color: var(--gw-text-3); }
 
-/* Hover overlay: buttons stay where Jellyfin puts them (play in the middle, quick actions bottom right,
-   rating tags top left). The poster behind them stays sharp (no blur): the lens add-on refracts its
-   edges like the nav dock, other browsers just get a soft scrim. Everything animates in with the fade. */
+/* Hover overlay: a crisp poster under a soft scrim. Buttons stay where Jellyfin puts them
+   (play centred, quick actions bottom right, rating tags top left) and ease in with the fade.
+   No blur and no lens here: the poster fills its own box, so there is nothing to refract. */
 html body .card-hoverable .cardOverlayContainer {
-  background: linear-gradient(to top, rgba(var(--gw-base), .45), rgba(var(--gw-base), 0) 45%), rgba(var(--gw-base), .12);
+  background: linear-gradient(to top, rgba(0, 0, 0, .62), rgba(0, 0, 0, 0) 55%), rgba(0, 0, 0, .28);
 }
+html body .card-hoverable .cardOverlayFab-primary {
+  background: rgba(0, 0, 0, .5); color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34), inset 0 1px 0 rgba(255, 255, 255, .45), 0 6px 20px rgba(0, 0, 0, .45);
+}
+html body .card-hoverable .cardOverlayFab-primary .cardOverlayButtonIcon { color: #fff; }
+html body .card-hoverable .cardOverlayFab-primary:hover { background: rgb(var(--gw-ink)); box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
+html body .card-hoverable .cardOverlayFab-primary:hover .cardOverlayButtonIcon { color: rgb(var(--gw-base)); }
+html body .card-hoverable .cardOverlayButton-br .cardOverlayButton { color: rgba(255, 255, 255, .88); transition: color var(--gw-fast), background-color var(--gw-fast); }
+html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color: #fff; background: rgba(255, 255, 255, .16); }
 /* The watch progress bar stays visible above the overlay */
 .card-hoverable .innerCardFooter:has(.itemProgressBar) { z-index: 3; }
 @media (hover: hover) {
-  .card-hoverable .cardOverlayContainer > button.MuiIconButton-root { scale: .8; transition: scale var(--gw-med) var(--gw-ease), background-color var(--gw-fast), color var(--gw-fast); }
-  .card-hoverable:hover .cardOverlayContainer > button.MuiIconButton-root { scale: 1; }
-  .card-hoverable .cardOverlayContainer .MuiButtonGroup-root { translate: 0 8px; transition: translate var(--gw-med) var(--gw-ease); }
-  .card-hoverable:hover .cardOverlayContainer .MuiButtonGroup-root { translate: 0 0; }
+  .card-hoverable .cardOverlayFab-primary { scale: .78; transition: scale var(--gw-med) var(--gw-ease), background-color var(--gw-fast), color var(--gw-fast); }
+  .card-hoverable:hover .cardOverlayFab-primary { scale: 1; }
+  .card-hoverable .cardOverlayButton-br { translate: 0 8px; transition: translate var(--gw-med) var(--gw-ease); }
+  .card-hoverable:hover .cardOverlayButton-br { translate: 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card-hoverable .cardOverlayContainer > button.MuiIconButton-root, .card-hoverable .cardOverlayContainer .MuiButtonGroup-root { transition: none; scale: 1; translate: 0 0; }
+  .card-hoverable .cardOverlayFab-primary, .card-hoverable .cardOverlayButton-br { transition: none; scale: 1; translate: 0 0; }
 }
