@@ -171,9 +171,41 @@ header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .Mu
 .navMenuDivider, .actionSheetDivider { border-color: var(--gw-line); background: var(--gw-line); }
 .sidebarHeader, .adminDrawerLogo { color: var(--gw-text-3); }
 
-/* Menu / action-sheet rows */
-.actionSheetMenuItem, .MuiMenuItem-root { border-radius: var(--gw-radius-s); color: var(--gw-text); }
-.actionSheetMenuItem:hover, .MuiMenuItem-root:hover, .MuiMenuItem-root.Mui-selected { background: var(--gw-fill-2); }
+/* Menus (account, library view, sort) and action sheets.
+   The panel keeps its blur but drops the saturation boost, so artwork behind it
+   frosts to neutral grey instead of a muddy colour wash. */
+.MuiPopover-paper.MuiMenu-paper, .MuiMenu-paper {
+  background-color: rgba(var(--gw-raise), .9);
+  -webkit-backdrop-filter: blur(var(--gw-blur)); backdrop-filter: blur(var(--gw-blur));
+  min-width: 200px;
+}
+.MuiMenu-list { padding: 6px !important; }
+.MuiMenuItem-root, .actionSheetMenuItem {
+  min-height: 40px; padding: 8px 12px; margin: 1px 0; gap: 12px;
+  border-radius: 10px; color: var(--gw-text); font-size: 14px; line-height: 1.3;
+  transition: background-color var(--gw-fast);
+}
+.MuiMenuItem-root:hover, .MuiMenuItem-root:focus-visible, .MuiMenuItem-root.Mui-focusVisible,
+.actionSheetMenuItem:hover, .actionSheetMenuItem:focus-visible { background: var(--gw-fill-2); }
+.MuiMenuItem-root.Mui-selected, .MuiMenuItem-root.Mui-selected:hover { background: var(--gw-fill-3); }
+.MuiMenuItem-root .MuiListItemIcon-root { min-width: 0; color: var(--gw-text-2); }
+.MuiMenuItem-root .MuiListItemIcon-root svg { width: 20px; height: 20px; }
+.MuiMenuItem-root > :is(.material-icons, i, .MuiListItemIcon-root, svg:first-child) { width: 20px; min-width: 20px; height: 20px; font-size: 20px; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
+.MuiMenu-list .MuiDivider-root { margin: 6px 8px; border-color: var(--gw-line); }
+
+/* Library page second toolbar: count, controls, view title */
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) {
+  background: linear-gradient(rgba(var(--gw-base), .96), rgba(var(--gw-base), .9) 65%, rgba(var(--gw-base), 0));
+}
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root {
+  height: 32px; padding: 0 4px; background: var(--gw-fill-2); color: var(--gw-text-2);
+  border: 1px solid var(--gw-line); font-size: 13px; font-weight: 500;
+}
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root {
+  height: 40px; padding: 0 16px; border-radius: 999px; background: var(--gw-fill-1);
+  box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); font-size: 15px; font-weight: 600; text-transform: none;
+}
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root:hover { background: var(--gw-fill-2); }
 
 /* Toasts */
 .toast, .MuiSnackbarContent-root {

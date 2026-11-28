@@ -64,3 +64,9 @@
 .starIcon, .mediaInfoIcon.starIcon { color: rgb(var(--gw-ink)); }
 .mediaInfoItem, .mediaInfoText { color: var(--gw-text-2); }
 .mediaInfoItem { border: 1px solid var(--gw-line-strong); border-radius: 6px; background: var(--gw-fill-1); }
+
+/* Watched check: inset from the rounded corner so it is never clipped */
+.cardIndicators .indicator { margin: 6px; }
+/* Card titles: never underlined, hover is a colour change */
+.cardText a, .cardText a:hover, .cardText a:focus, a.itemAction.textActionButton, a.itemAction.textActionButton:hover { text-decoration: none; }
+.cardText a:hover, a.itemAction.textActionButton:hover { color: var(--gw-text); opacity: .8; }
