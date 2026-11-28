@@ -104,3 +104,7 @@ MIT
 ## Contributing
 
 Read [DESIGN.md](DESIGN.md) before changing any CSS: it defines the colour rules, the blur budget, spacing and interaction rules. Agent instructions are in [CLAUDE.md](CLAUDE.md).
+
+## Credits
+
+Designed and directed by [Moller Studio](https://github.com/mollerstudio). Built with the help of [Claude](https://claude.ai) (Anthropic), which wrote the code under Moller Studio's direction.
