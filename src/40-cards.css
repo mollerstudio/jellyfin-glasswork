@@ -70,3 +70,8 @@
 /* Card titles: never underlined, hover is a colour change */
 .cardText a, .cardText a:hover, .cardText a:focus, a.itemAction.textActionButton, a.itemAction.textActionButton:hover { text-decoration: none; }
 .cardText a:hover, a.itemAction.textActionButton:hover { color: var(--gw-text); opacity: .8; }
+
+/* Items without artwork (cast with no photo, empty collections) get Jellyfin's
+   rainbow placeholder tiles: make them a neutral surface */
+[class*="defaultCardBackground"] { background-color: var(--gw-fill-2) !important; background-image: none !important; color: var(--gw-text-3); }
+.cardImageIcon { color: var(--gw-text-3); }
