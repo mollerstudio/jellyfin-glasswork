@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.8
+- Phone and TV: the Media Bar slide card no longer runs a live 20px backdrop blur over its animated backdrop (the main cause of jank on mobile GPUs); it uses a solid scrim. The meta line wraps cleanly instead of overlapping.
+- Touch devices hide the desktop scroll arrows.
+- TV: 3px high-contrast focus ring on whatever the remote selects, plus a lifted card shadow.
+
 ## 0.1.7
 - Card hover reworked: crisp poster under a soft scrim, no blur or lens (a poster fills its own box, so a lens only ghosts its edges). The play button is a clear glass disc that scales in, the quick actions slide up, and the progress bar stays visible.
 - Fixed the hover selectors: cards use Jellyfin's legacy `cardOverlayFab-primary` and `cardOverlayButton-br`, so the earlier animation rules never matched.
