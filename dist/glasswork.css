@@ -436,14 +436,21 @@ header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .Mu
 
 /* Library page second toolbar: count, controls, view title */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root {
-  height: 32px; padding: 0 4px; background: var(--gw-fill-2); color: var(--gw-text-2);
-  border: 1px solid var(--gw-line); font-size: 13px; font-weight: 500;
+  height: 32px; padding: 0 4px; color: var(--gw-text-2);
+  background: linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06)), var(--gw-glass);
+  -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
+  border: 1px solid var(--gw-line); box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .24), inset 0 -1px 0 rgba(0,0,0,.22), var(--gw-shadow-s);
+  font-size: 13px; font-weight: 500;
 }
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root {
-  height: 40px; padding: 0 16px; border-radius: 999px; background: var(--gw-fill-1);
-  box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); font-size: 15px; font-weight: 600; text-transform: none;
+  height: 40px; padding: 0 16px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06)), var(--gw-glass);
+  -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
+  border: 1px solid var(--gw-line);
+  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .24), inset 0 -1px 0 rgba(0,0,0,.22), var(--gw-shadow-s);
+  color: var(--gw-text); font-size: 15px; font-weight: 600; text-transform: none;
 }
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root:hover { background: var(--gw-fill-2); }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root:hover { background-color: var(--gw-fill-2); }
 
 /* Toasts */
 .toast, .MuiSnackbarContent-root {
@@ -478,13 +485,8 @@ header .MuiToolbar-root:not(:first-child) > .MuiStack-root { gap: 6px; }
 /* Menus sit 8px clear of the control that opened them */
 .MuiMenu-paper { margin-top: 8px; }
 
-/* Library pages: content scrolls under the header, so it gets one continuous
-   fade behind both rows (instead of a separate band on the second row). */
-body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) header.MuiAppBar-root { background: none; }
-body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) header.MuiAppBar-root::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 76px); z-index: -1; pointer-events: none;
-  background: linear-gradient(rgba(var(--gw-base), .97) 0, rgba(var(--gw-base), .95) 68%, rgba(var(--gw-base), 0));
-}
+/* Library pages use the same soft header fade as the home page: no extra scrim,
+   so artwork stays visible and the two pill rows simply float over it. */
 
 /* Action sheets (item "more" menu, legacy): one glass panel, same rhythm as MUI menus.
    Specificity is raised because the legacy sheet ships rules with em-based padding/radius. */
@@ -505,6 +507,23 @@ html body .formDialogHeader { border-bottom: 1px solid var(--gw-line); padding: 
 html body .formDialogFooter { border-top: 1px solid var(--gw-line); padding: 14px 20px; }
 html body .formDialogHeaderTitle { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
 html body .dialog-fixedSize.dialog-small { width: min(560px, 92vw); height: auto; max-height: 86vh; }
+
+/* Popovers (filter, SyncPlay, streams anchor): sit clear of their pill, like menus */
+.MuiPopover-paper { margin-top: 8px; }
+.MuiPopover-paper:has(> .MuiAccordion-root) { padding: 8px; }
+.MuiPopover-paper > .MuiAccordion-root { background: transparent; box-shadow: none; border-radius: 10px; margin: 1px 0; transition: background-color var(--gw-fast); }
+.MuiPopover-paper > .MuiAccordion-root::before { display: none; }
+.MuiPopover-paper > .MuiAccordion-root.Mui-expanded { background: var(--gw-fill-1); margin: 1px 0; }
+.MuiPopover-paper .MuiAccordionSummary-root { min-height: 44px; padding: 0 12px 0 14px; border-radius: 10px; background: transparent; transition: background-color var(--gw-fast); }
+.MuiPopover-paper .MuiAccordionSummary-root:hover, .MuiPopover-paper .MuiAccordionSummary-root.Mui-focusVisible { background: var(--gw-fill-2); }
+.MuiPopover-paper .MuiAccordionSummary-content { margin: 0 !important; font-size: 14px; }
+.MuiPopover-paper .MuiAccordionSummary-content .MuiTypography-root { font-size: 14px; font-weight: 500; }
+.MuiPopover-paper .MuiAccordionDetails-root { padding: 2px 8px 10px 14px; }
+.MuiPopover-paper .MuiAccordionSummary-expandIconWrapper { color: var(--gw-text-3); }
+.MuiPopover-paper > .MuiAccordion-root, .MuiPopover-paper > .MuiAccordion-root.Mui-expanded { border: 0; outline: 0; }
+.MuiPopover-paper, .MuiMenu-paper { scrollbar-width: thin; scrollbar-color: var(--gw-fill-3) transparent; }
+.MuiPopover-paper::-webkit-scrollbar { width: 8px; }
+.MuiPopover-paper::-webkit-scrollbar-thumb { background: var(--gw-fill-3); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
 
 /* ---- src/30-controls.css ---- */
 /* ==========================================================================
@@ -621,6 +640,9 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
 
 @media (hover: hover) {
   .card-hoverable:hover .cardBox { transform: translateY(-3px); }
+  /* Only the hovered card pays for blur: its overlay frosts the poster and its badges turn to real glass. */
+  .layout-desktop .card-hoverable:hover .cardOverlayContainer { -webkit-backdrop-filter: blur(5px) saturate(1.2); backdrop-filter: blur(5px) saturate(1.2); background: rgba(var(--gw-base), .3); }
+  .layout-desktop .card-hoverable:hover :is(.countIndicator, .playedIndicator) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   .card-hoverable:hover .cardScalable { box-shadow: 0 0 0 1px var(--gw-line-strong), 0 10px 22px rgba(0, 0, 0, .35); }
 }
 
@@ -643,13 +665,15 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
 }
 .cardOverlayButton { color: #fff; }
 
-/* Indicators: solid, tiny, no blur */
+/* Indicators: glass look without blur (hundreds can be on screen), so a tint,
+   a bright top rim and a hairline instead of backdrop-filter. */
 .cardIndicators { gap: 4px; }
 .countIndicator, .fullSyncIndicator, .mediaSourceIndicator, .playedIndicator {
-  background: rgb(var(--gw-ink)); color: rgb(var(--gw-base));
-  font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+  background: linear-gradient(145deg, rgba(var(--gw-ink), .34), rgba(var(--gw-ink), .08)), rgba(var(--gw-base), .38);
+  color: var(--gw-text); font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .38), inset 0 0 0 1px rgba(var(--gw-ink), .16), 0 2px 8px rgba(0, 0, 0, .35);
 }
-.playedIndicator { box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.playedIndicator .check, .playedIndicator .material-icons, .playedIndicator svg { color: var(--gw-text); }
 
 /* Progress under the card */
 .itemProgressBar { background: rgba(255, 255, 255, .22); height: 3px; border-radius: 3px; overflow: hidden; }
