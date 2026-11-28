@@ -54,3 +54,14 @@ html:root.sspure-marquee {
 @media (prefers-reduced-motion: reduce) {
   #slides-container .play-button, #slides-container .dot { transition: none; }
 }
+
+/* Phone and TV: the plugin's slide card blurs the animated backdrop behind it (20px).
+   That is the main source of jank on mobile GPUs and is invisible on TV, so use a
+   solid scrim instead and keep the meta line from wrapping over itself. */
+.layout-mobile #slides-container .slide-content,
+.layout-tv #slides-container .slide-content {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  background: linear-gradient(to top, rgba(var(--gw-base), .86), rgba(var(--gw-base), .5)) !important;
+}
+.layout-mobile #slides-container .spec-line { flex-wrap: wrap; row-gap: 4px; }
+.layout-mobile #slides-container .spec-item { white-space: nowrap; }
