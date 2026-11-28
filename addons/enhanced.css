@@ -74,3 +74,6 @@ html body .je-as-progress-fill { background: rgb(var(--gw-ink)) !important; bord
 html body .je-as-badge { border-radius: 999px !important; font-weight: 600; }
 html body .je-as-badge-neutral { background: var(--gw-fill-2) !important; color: var(--gw-text-2) !important; }
 html body .je-as-badge-direct { background: rgba(var(--gw-ok), .16) !important; color: rgb(var(--gw-ok)) !important; }
+
+/* Header / OSD "active streams" badge: monochrome, no plugin blue */
+html body .je-as-sup { background: rgb(var(--gw-ink)) !important; color: rgb(var(--gw-base)) !important; font-weight: 700; }
