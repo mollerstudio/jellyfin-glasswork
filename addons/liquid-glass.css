@@ -24,23 +24,28 @@
     -webkit-backdrop-filter: var(--gw-lens) blur(2px) saturate(1.4);
     backdrop-filter: var(--gw-lens) blur(2px) saturate(1.4);
   }
-  /* Menus, popovers, action sheets and the login cards: a gentler lens so rows stay legible.
-     The tint is lighter than the frosted fallback (62% instead of 90%): a lens can only
-     bend what shows through, so an opaque panel would hide the effect entirely. */
+  /* Menus, popovers, action sheets, login cards, streams panel: the SAME lens as the dock.
+     A displacement is only visible if the pixels it moves are sharp, so the blur is small
+     (3px) and the tint carries legibility (66% raise) instead of the blur. The frosted
+     fallback stays 90% tint with 22px blur. */
   .layout-desktop :is(.MuiMenu-paper, .MuiPopover-paper, .MuiAutocomplete-paper, .actionSheetContent),
   html.layout-desktop body .je-as-panel-open,
   html.layout-desktop body:has(#loginPage:not(.hide)) :is(.manualLoginForm, #loginPage .readOnlyContent) {
     background:
-      linear-gradient(135deg, rgba(var(--gw-ink), .10), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .05)),
-      rgba(var(--gw-raise), .62) !important;
-    -webkit-backdrop-filter: var(--gw-lens-s) blur(14px) saturate(1.2) !important;
-    backdrop-filter: var(--gw-lens-s) blur(14px) saturate(1.2) !important;
+      linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06)),
+      rgba(var(--gw-raise), .66) !important;
+    -webkit-backdrop-filter: var(--gw-lens) blur(3px) saturate(1.3) !important;
+    backdrop-filter: var(--gw-lens) blur(3px) saturate(1.3) !important;
   }
-  /* Cards: only the hovered card refracts, so cost stays at one element. */
+  .layout-desktop :is(.MuiMenuItem-root, .actionSheetMenuItem) { text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+  /* Hovered card: the poster behind the (unchanged) buttons gets the dock's lens. Only one card at a time. */
   .layout-desktop .card-hoverable:hover .cardOverlayContainer {
-    -webkit-backdrop-filter: var(--gw-lens-s) blur(2px) saturate(1.2);
-    backdrop-filter: var(--gw-lens-s) blur(2px) saturate(1.2);
-    background: rgba(var(--gw-base), .22);
+    -webkit-backdrop-filter: var(--gw-lens) blur(2px) saturate(1.25); backdrop-filter: var(--gw-lens) blur(2px) saturate(1.25);
+  }
+  /* Player top bar: the back disc and the cast / SyncPlay / streams pill. Two small elements over video. */
+  .layout-desktop .videoOsd-appBar > button.MuiIconButton-root:first-child,
+  .layout-desktop .videoOsd-appBar > .MuiBox-root {
+    -webkit-backdrop-filter: var(--gw-lens) blur(2px) saturate(1.3); backdrop-filter: var(--gw-lens) blur(2px) saturate(1.3);
   }
 }
 }

@@ -77,3 +77,6 @@ html body .je-as-badge-direct { background: rgba(var(--gw-ok), .16) !important; 
 
 /* Header / OSD "active streams" badge: monochrome, no plugin blue */
 html body .je-as-sup { background: rgb(var(--gw-ink)) !important; color: rgb(var(--gw-base)) !important; font-weight: 700; }
+
+/* Card rating tags (critic / TMDb) stay above the hover overlay: only the poster sits behind the effect */
+html body .card-hoverable .je-tag-host { z-index: 2; pointer-events: none; }
