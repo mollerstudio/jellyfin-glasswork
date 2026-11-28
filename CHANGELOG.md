@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3
+
+- Fix: menu spacing. Sort and other popover menus now have 8px inner padding, 2px row gaps and the same visible gap under their trigger as the account menu.
+- Fix: video player top bar sat one header-height down. It is now at the top: back disc, title, and one glass pill for streams, SyncPlay and cast, with a proper scrim. Bottom controls get round hover buttons and a thin white slider.
+- Fix: section titles ("Movies >") no longer get a square hover box; the text brightens and the chevron nudges.
+- Fix: Jellyfin Enhanced streams badge is monochrome (no plugin blue).
+- A11y: `--gw-text-3` raised to pass 4.5:1; stronger keyboard focus rings on menu rows and section titles; no focus ring on menu panels.
+- Docs: added `DESIGN.md` (design guide) and `CLAUDE.md` (agent rules).
+
 ## 0.1.2
 
 - Library pages: removed the heavy top scrim; the header uses the same soft fade as the home page.
