@@ -1,0 +1,102 @@
+# Glasswork
+
+A monochrome glassmorphism theme for **Jellyfin 12+** (the new *Auto* / Modern interface), built to stay smooth on desktop, phone and TV from a single line of CSS.
+
+- **Monochrome.** Black-and-white glass. The only colour is status: green for success, yellow for warning, red for error.
+- **Dark by default, light derived.** Light is the dark palette with ink and base swapped. It follows Jellyfin's own *Theme* setting.
+- **Floating glass navigation.** The header is a transparent scrim plus a centred glass dock for the tabs and glass discs for actions. There is no header bar.
+- **Built for performance.** A hard budget on blurred layers, tiered by device (see below).
+- **Optional plugin skins** for Media Bar and Jellyfin Enhanced.
+- **Optional real refraction** (Liquid Glass add-on) for desktop Chromium.
+
+> Working name. Rename freely (search/replace `glasswork` and the `--gw-*` prefix).
+
+## Install
+
+Jellyfin → **Dashboard → Branding → Custom CSS code**, paste:
+
+```css
+@import url("https://cdn.jsdelivr.net/gh/YOUR_USER/jellyfin-glasswork@v0.1.0/dist/glasswork.min.css");
+```
+
+Pin a release tag (`@v0.1.0`) for predictable updates. jsDelivr caches `@main` for a while.
+
+Per-user instead of server-wide: **Settings → Display → Custom CSS code**, and tick *Disable server-provided custom CSS code* if the server already has a theme.
+
+### Plugin add-ons (optional)
+
+Add after the main import. Only import what you run:
+
+```css
+@import url("https://cdn.jsdelivr.net/gh/YOUR_USER/jellyfin-glasswork@v0.1.0/dist/mediabar.min.css");
+@import url("https://cdn.jsdelivr.net/gh/YOUR_USER/jellyfin-glasswork@v0.1.0/dist/enhanced.min.css");
+@import url("https://cdn.jsdelivr.net/gh/YOUR_USER/jellyfin-glasswork@v0.1.0/dist/liquid-glass.min.css");
+```
+
+| File | For |
+| --- | --- |
+| `mediabar.min.css` | [Media Bar](https://github.com/IAmParadox27/jellyfin-plugin-media-bar), marquee layout |
+| `enhanced.min.css` | [Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced) panels and card tags |
+| `liquid-glass.min.css` | Real refraction behind the nav (desktop + Chromium only) |
+
+## Performance
+
+`backdrop-filter` is what makes glass lag on weak GPUs, so it is rationed:
+
+| Where | Blur |
+| --- | --- |
+| Nav dock, drawer, dialogs and menus, details ribbon, login card, music bar | Yes (the only blurred surfaces) |
+| Cards, rows, buttons, badges, video controls, plugin overlays | **Never**. Tinted fill, hairline ring and inner highlight instead |
+
+Tiers are automatic, using the layout class Jellyfin puts on `<html>`:
+
+| Device | Behaviour |
+| --- | --- |
+| Desktop | Full blur and saturation |
+| Mobile | 12px blur, no saturation boost, no card hover motion |
+| TV | **No `backdrop-filter` at all**, near-opaque surfaces, focus-scale instead of hover |
+| No `backdrop-filter` support, or *reduce transparency* / *reduce motion* | Opaque fallback / no transitions |
+
+To turn blur off everywhere, add `:root { --gw-backdrop: none; }` to Custom CSS.
+
+Animation is limited to `transform`, `opacity` and short colour fades. There are no animated filters and no animated shadows.
+
+## Customising
+
+Everything reads `--gw-*` variables defined in `src/00-tokens.css`, which are also mapped onto Jellyfin 12's `--jf-palette-*` tokens, so MUI components follow automatically. Override in Custom CSS after the import:
+
+```css
+:root {
+  --gw-blur: 16px;       /* frost strength */
+  --gw-radius: 8px;      /* card corner radius */
+  --gw-ok: 120, 220, 140; /* status colours: comma-separated RGB */
+}
+```
+
+Colours are stored as bare channels in both comma form (for older TV browsers) and space form (for Jellyfin 12 / MUI).
+
+## Known limits
+
+- **Admin dashboard:** Jellyfin 12 does not load Custom CSS there, so the dashboard keeps its stock look. The only workaround is reverse-proxy subfiltering.
+- **Non-web clients:** Custom CSS only applies to clients built on Jellyfin Web (browsers, webOS/Tizen, Jellyfin Desktop). Native apps are unaffected.
+- **Legacy layouts:** targets *Auto* (Modern). *Desktop (Legacy)* and *Mobile (Legacy)* are not a goal.
+- Liquid Glass relies on an SVG filter inside `backdrop-filter`, which only Chromium supports. Other browsers keep the standard frosted glass.
+
+## Compatibility and testing
+
+Developed against Jellyfin 12.x. Spot-checked in Chrome (desktop): home, details, settings, menus, dark theme. The mobile and TV tiers are written but **not yet verified on real devices**. Reports welcome.
+
+## Development
+
+```sh
+node build.mjs                      # src/*.css -> dist/glasswork(.min).css, addons -> dist/*.min.css
+node scripts/gen-liquid-glass.mjs   # regenerates addons/liquid-glass.css
+```
+
+No dependencies. Sources are numbered so cascade order is explicit: `00` tokens, `10` base, `20` surfaces, `30` controls, `40` cards, `50` pages, `60` player, `90` adaptive tiers.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how theming and plugins interact.
+
+## License
+
+MIT
