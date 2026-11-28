@@ -17,6 +17,9 @@
 
 @media (hover: hover) {
   .card-hoverable:hover .cardBox { transform: translateY(-3px); }
+  /* Only the hovered card pays for blur: its overlay frosts the poster and its badges turn to real glass. */
+  .layout-desktop .card-hoverable:hover .cardOverlayContainer { -webkit-backdrop-filter: blur(5px) saturate(1.2); backdrop-filter: blur(5px) saturate(1.2); background: rgba(var(--gw-base), .3); }
+  .layout-desktop .card-hoverable:hover :is(.countIndicator, .playedIndicator) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   .card-hoverable:hover .cardScalable { box-shadow: 0 0 0 1px var(--gw-line-strong), 0 10px 22px rgba(0, 0, 0, .35); }
 }
 
@@ -39,13 +42,15 @@
 }
 .cardOverlayButton { color: #fff; }
 
-/* Indicators: solid, tiny, no blur */
+/* Indicators: glass look without blur (hundreds can be on screen), so a tint,
+   a bright top rim and a hairline instead of backdrop-filter. */
 .cardIndicators { gap: 4px; }
 .countIndicator, .fullSyncIndicator, .mediaSourceIndicator, .playedIndicator {
-  background: rgb(var(--gw-ink)); color: rgb(var(--gw-base));
-  font-weight: 700; box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+  background: linear-gradient(145deg, rgba(var(--gw-ink), .34), rgba(var(--gw-ink), .08)), rgba(var(--gw-base), .38);
+  color: var(--gw-text); font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .38), inset 0 0 0 1px rgba(var(--gw-ink), .16), 0 2px 8px rgba(0, 0, 0, .35);
 }
-.playedIndicator { box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.playedIndicator .check, .playedIndicator .material-icons, .playedIndicator svg { color: var(--gw-text); }
 
 /* Progress under the card */
 .itemProgressBar { background: rgba(255, 255, 255, .22); height: 3px; border-radius: 3px; overflow: hidden; }
