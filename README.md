@@ -16,10 +16,10 @@ A monochrome glassmorphism theme for **Jellyfin 12+** (the new *Auto* / Modern i
 Jellyfin → **Dashboard → Branding → Custom CSS code**, paste:
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.0/dist/glasswork.min.css");
+@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.3/dist/glasswork.min.css");
 ```
 
-Pin a release tag (`@v0.1.0`) for predictable updates. jsDelivr caches `@main` for a while.
+Pin a release tag (`@v0.1.3`) for predictable updates. jsDelivr caches `@main` for a while.
 
 Per-user instead of server-wide: **Settings → Display → Custom CSS code**, and tick *Disable server-provided custom CSS code* if the server already has a theme.
 
@@ -28,9 +28,9 @@ Per-user instead of server-wide: **Settings → Display → Custom CSS code**, a
 Add after the main import. Only import what you run:
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.0/dist/mediabar.min.css");
-@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.0/dist/enhanced.min.css");
-@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.0/dist/liquid-glass.min.css");
+@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.3/dist/mediabar.min.css");
+@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.3/dist/enhanced.min.css");
+@import url("https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.3/dist/liquid-glass.min.css");
 ```
 
 | File | For |
@@ -100,3 +100,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how theming and plugins int
 ## License
 
 MIT
+
+## Contributing
+
+Read [DESIGN.md](DESIGN.md) before changing any CSS: it defines the colour rules, the blur budget, spacing and interaction rules. Agent instructions are in [CLAUDE.md](CLAUDE.md).
