@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2
+
+- Library pages: removed the heavy top scrim; the header uses the same soft fade as the home page.
+- Library toolbar pills (count, Movies/Shows) are glass; filter menu rows get padding, gaps, rounded hover and a clear gap below the pill.
+- Cards: watched check and count badges are glass; only the hovered card gets a frosted (or refracting) overlay.
+- Active-streams panel restyled to match (monochrome progress and state chip, glass panel).
+- Liquid Glass add-on now covers the library pills, all popovers, the streams panel and the hovered card.
+
 ## 0.1.1
 
 - Polish sweep: no underlines on interactive elements, left-aligned settings menu, centred Quick Connect form, pill search with chip suggestions, unified field sizes, rounded action sheets and dialogs, destructive actions in the error colour, aligned episode titles.
