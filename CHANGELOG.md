@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+- Fix: the view button ("Movies") is the same size and weight as the count chip, and chip, Play pill and view button share one centre line (the Play pill sat 4px low).
+- Fix: glass distortion is now visible on every menu, popover, action sheet and the streams panel. The lens was already applied, but a 90% opaque tint hid it; lens mode uses a lighter tint.
+- New: login page has a calm drifting glow behind the cards (transform-only, off for reduced motion and on TV) and the same glass distortion on the cards.
+
 ## 0.1.3
 
 - Fix: menu spacing. Sort and other popover menus now have 8px inner padding, 2px row gaps and the same visible gap under their trigger as the account menu.
