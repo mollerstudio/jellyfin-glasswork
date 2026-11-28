@@ -414,9 +414,9 @@ header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .Mu
   -webkit-backdrop-filter: blur(var(--gw-blur)); backdrop-filter: blur(var(--gw-blur));
   min-width: 200px;
 }
-.MuiMenu-list { padding: 6px !important; }
+.MuiMenu-list { padding: 8px !important; }
 .MuiMenuItem-root, .actionSheetMenuItem {
-  min-height: 40px; padding: 8px 12px; margin: 1px 0; gap: 12px;
+  min-height: 40px; padding: 9px 14px; margin: 1px 0; gap: 12px;
   border-radius: 10px; color: var(--gw-text); font-size: 14px; line-height: 1.3;
   transition: background-color var(--gw-fast);
 }
@@ -429,9 +429,6 @@ header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .Mu
 .MuiMenu-list .MuiDivider-root { margin: 6px 8px; border-color: var(--gw-line); }
 
 /* Library page second toolbar: count, controls, view title */
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) {
-  background: linear-gradient(rgba(var(--gw-base), .96), rgba(var(--gw-base), .9) 65%, rgba(var(--gw-base), 0));
-}
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root {
   height: 32px; padding: 0 4px; background: var(--gw-fill-2); color: var(--gw-text-2);
   border: 1px solid var(--gw-line); font-size: 13px; font-weight: 500;
@@ -454,6 +451,34 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-ro
 .MuiAlert-standardWarning { background: rgba(var(--gw-warn), .12); color: rgb(var(--gw-warn)); }
 .MuiAlert-standardError   { background: rgba(var(--gw-err), .12);  color: rgb(var(--gw-err)); }
 .MuiAlert-standardInfo    { background: var(--gw-fill-2);          color: var(--gw-text); }
+
+/* Library controls: Material's joined button groups (square inner edges, 1px
+   dividers) become separate round buttons inside the pill. */
+.MuiButtonGroup-root { gap: 2px; border-radius: 999px; box-shadow: none; }
+.MuiButtonGroup-root .MuiButtonGroup-grouped {
+  min-width: 0; height: 36px; margin: 0 !important; border: 0 !important; border-radius: 999px !important;
+  text-transform: none; font-size: 14px; font-weight: 600; box-shadow: none;
+}
+.MuiButtonGroup-text .MuiButtonGroup-grouped { width: 36px; padding: 0; color: var(--gw-text-2); background: transparent; }
+.MuiButtonGroup-text .MuiButtonGroup-grouped:hover { background: var(--gw-fill-2); color: var(--gw-text); }
+.MuiButtonGroup-text .MuiButtonGroup-grouped.Mui-disabled { color: var(--gw-text-3); opacity: .5; }
+.MuiButtonGroup-text .MuiButtonGroup-grouped svg { width: 20px; height: 20px; }
+.MuiButtonGroup-contained .MuiButtonGroup-grouped:first-of-type { padding: 0 16px; background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+.MuiButtonGroup-contained .MuiButtonGroup-grouped:first-of-type:hover { background: rgba(var(--gw-ink), .88); }
+.MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: 36px; padding: 0; background: var(--gw-fill-2); color: var(--gw-text); }
+.MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type):hover { background: var(--gw-fill-3); }
+header .MuiToolbar-root:not(:first-child) > .MuiStack-root { gap: 6px; }
+
+/* Menus sit 8px clear of the control that opened them */
+.MuiMenu-paper { margin-top: 8px; }
+
+/* Library pages: content scrolls under the header, so it gets one continuous
+   fade behind both rows (instead of a separate band on the second row). */
+body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) header.MuiAppBar-root { background: none; }
+body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) header.MuiAppBar-root::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 76px); z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(var(--gw-base), .97) 0, rgba(var(--gw-base), .95) 68%, rgba(var(--gw-base), 0));
+}
 
 /* ---- src/30-controls.css ---- */
 /* ==========================================================================
@@ -618,6 +643,11 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
 /* Card titles: never underlined, hover is a colour change */
 .cardText a, .cardText a:hover, .cardText a:focus, a.itemAction.textActionButton, a.itemAction.textActionButton:hover { text-decoration: none; }
 .cardText a:hover, a.itemAction.textActionButton:hover { color: var(--gw-text); opacity: .8; }
+
+/* Items without artwork (cast with no photo, empty collections) get Jellyfin's
+   rainbow placeholder tiles: make them a neutral surface */
+[class*="defaultCardBackground"] { background-color: var(--gw-fill-2) !important; background-image: none !important; color: var(--gw-text-3); }
+.cardImageIcon { color: var(--gw-text-3); }
 
 /* ---- src/50-pages.css ---- */
 /* ==========================================================================
