@@ -232,6 +232,12 @@ html::-webkit-scrollbar-track, .scrollY::-webkit-scrollbar-track { background: t
 .gw-warn { color: rgb(var(--gw-warn)); }
 .gw-err { color: rgb(var(--gw-err)); }
 
+/* No underlines on interactive elements (hover/focus use fills); only inline prose links keep a quiet one */
+a, a:hover, a:focus, a:active, a:visited, .listItem-border, .listItem-border:hover, .listItemBodyText, .emby-button, .button-link, .button-link:hover,
+.listItem-border *, a:hover * { text-decoration: none !important; }
+.fieldDescription a, .overview a, .itemOverview a, p a { text-decoration: underline !important; text-decoration-color: var(--gw-line-strong); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.fieldDescription a:hover, .overview a:hover, .itemOverview a:hover, p a:hover { text-decoration-color: currentColor; }
+
 /* ---- src/20-surfaces.css ---- */
 /* ==========================================================================
    Glasswork — 20 surfaces
@@ -480,6 +486,26 @@ body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) header.MuiA
   background: linear-gradient(rgba(var(--gw-base), .97) 0, rgba(var(--gw-base), .95) 68%, rgba(var(--gw-base), 0));
 }
 
+/* Action sheets (item "more" menu, legacy): one glass panel, same rhythm as MUI menus.
+   Specificity is raised because the legacy sheet ships rules with em-based padding/radius. */
+html body .dialog.actionSheet { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
+html body .actionSheetContent { border-radius: var(--gw-radius-l); padding: 0; min-width: 220px; background-color: rgba(var(--gw-raise), .9); -webkit-backdrop-filter: blur(var(--gw-blur)); backdrop-filter: blur(var(--gw-blur)); }
+html body .actionSheetScroller { padding: 8px; }
+html body .actionSheetContent .actionSheetMenuItem { min-height: 40px; padding: 9px 14px; margin: 1px 0; border-radius: 10px; gap: 12px; font-size: 14px; }
+html body .actionSheetContent .actionSheetMenuItem .actionsheetMenuItemIcon { width: 20px; min-width: 20px; margin: 0 !important; font-size: 20px; color: var(--gw-text-2); }
+html body .actionSheetContent .actionSheetMenuItem .listItemBody { padding: 0 !important; margin: 0 !important; }
+html body .actionSheetContent .actionSheetMenuItem .listItemBodyText { padding: 0 !important; font-weight: 500; }
+html body .actionSheetContent .actionSheetMenuItem[data-id="delete"], html body .actionSheetContent .actionSheetMenuItem[data-id="delete"] .actionsheetMenuItemIcon { color: rgb(var(--gw-err)); }
+html body .actionSheetContent .actionSheetDivider { margin: 6px 8px; height: 1px; border: 0; }
+
+/* Form dialogs: one clipped glass panel; header and footer are quiet bands, not slabs */
+html body .dialog { overflow: hidden; }
+html body .formDialogHeader, html body .formDialogFooter { background: transparent; }
+html body .formDialogHeader { border-bottom: 1px solid var(--gw-line); padding: 10px 14px; }
+html body .formDialogFooter { border-top: 1px solid var(--gw-line); padding: 14px 20px; }
+html body .formDialogHeaderTitle { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+html body .dialog-fixedSize.dialog-small { width: min(560px, 92vw); height: auto; max-height: 86vh; }
+
 /* ---- src/30-controls.css ---- */
 /* ==========================================================================
    Glasswork — 30 controls: buttons, inputs, checkboxes, sliders, progress
@@ -515,7 +541,7 @@ body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) header.MuiA
 /* Text inputs -------------------------------------------------------------- */
 .emby-input, .emby-textarea, .emby-select-withcolor {
   background: var(--gw-fill-1); color: var(--gw-text);
-  border: 1px solid var(--gw-line); border-radius: var(--gw-radius-s);
+  border: 1px solid var(--gw-line); border-radius: var(--gw-radius);
   transition: background-color var(--gw-fast), border-color var(--gw-fast);
 }
 .emby-input:hover, .emby-textarea:hover, .emby-select-withcolor:hover { background: var(--gw-fill-2); }
@@ -569,6 +595,11 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
   background: var(--gw-glass-strong); color: var(--gw-text); border: 1px solid var(--gw-line);
 }
 .upNextDialog-countdownText { color: var(--gw-text); }
+
+/* Field rhythm: selects and inputs share height and label gap */
+.emby-select-withcolor, .emby-input:not(.searchfields-txtSearch) { min-height: 44px; padding-inline: 14px; }
+.selectContainer, .inputContainer { margin-bottom: 20px; }
+.selectLabel, .inputLabel { margin-bottom: 6px; font-size: 13px; }
 
 /* ---- src/40-cards.css ---- */
 /* ==========================================================================
@@ -762,7 +793,8 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 .userPreferencesPage .readOnlyContent a.listItem-border { display: block; border: 0; border-radius: var(--gw-radius); margin: 2px 0; transition: background-color var(--gw-fast); }
 .userPreferencesPage .readOnlyContent .listItem { padding: 13px 14px; min-height: 0; align-items: center; height: auto; }
 .userPreferencesPage .readOnlyContent .listItemBody { padding: 0; min-height: 0; display: flex; align-items: center; }
-.userPreferencesPage .readOnlyContent .listItemBodyText { margin: 0; line-height: 1.3; }
+.userPreferencesPage .readOnlyContent .listItemBody { align-items: flex-start; justify-content: center; text-align: start; padding-inline-start: 16px; }
+.userPreferencesPage .readOnlyContent .listItemBodyText { margin: 0; line-height: 1.3; text-align: start; }
 .userPreferencesPage .readOnlyContent a.listItem-border:hover, .userPreferencesPage .readOnlyContent a.listItem-border:focus-visible { background: var(--gw-fill-2); }
 .userPreferencesPage .readOnlyContent .listItemIcon { color: var(--gw-text-2); }
 @media (max-width: 1099px) { .userPreferencesPage .readOnlyContent { margin-inline: 0; max-width: none; } .userPreferencesPage .readOnlyContent .listItem { padding-block: 16px; } }
@@ -780,6 +812,37 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 
 /* Long titles wrap instead of truncating */
 #itemDetailPage .itemName, #itemDetailPage .nameContainer { white-space: normal; overflow: visible; text-overflow: clip; max-width: 100%; }
+
+/* Standalone forms on preference-style pages (Quick Connect etc.): centred column, matches Display settings */
+.userPreferencesPage > .padded-bottom-page > form { max-width: 656px; margin-inline: auto; }
+.userPreferencesPage > .padded-bottom-page > form .verticalSection { margin-inline: 0; }
+
+/* Search: pill field, suggestions as soft chips */
+.searchFieldsInner { max-width: 720px; margin: 8px auto 0; gap: 12px; }
+.searchFieldsInner .searchfields-icon { color: var(--gw-text-2); }
+.searchfields-txtSearch.emby-input { height: 48px; padding: 0 20px; border: 0 !important; border-radius: 999px; background: var(--gw-fill-2); box-shadow: inset 0 0 0 1px var(--gw-line); font-size: 16px; transition: box-shadow var(--gw-fast), background-color var(--gw-fast); }
+.searchfields-txtSearch.emby-input:focus { background: var(--gw-fill-3); box-shadow: inset 0 0 0 1px var(--gw-line-strong); outline: 0; }
+.searchSuggestions .sectionTitle { text-align: center; color: var(--gw-text-2); font-size: 14px; font-weight: 600; margin: 28px 0 14px; }
+.searchSuggestionsList { max-width: 880px; margin-inline: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.searchSuggestionsList > div { margin: 0 !important; padding: 0 !important; }
+.searchSuggestionsList .emby-button.button-link { display: block; padding: 8px 16px; margin: 0; border-radius: 999px; background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color var(--gw-fast); }
+.searchSuggestionsList .emby-button.button-link:hover, .searchSuggestionsList .emby-button.button-link:focus-visible { background: var(--gw-fill-3); }
+
+/* Episode/season titles: no inherited indent, aligned with the series link above */
+.nameContainer .itemName, .nameContainer h3.itemName { padding-left: 0 !important; margin-left: 0 !important; text-indent: 0; }
+/* Long select values (audio tracks) truncate instead of running under the chevron */
+.detailsGroupItem select, .selectContainer select, select.emby-select { text-overflow: ellipsis; padding-inline-end: 36px; }
+
+/* Login: one primary (ink pill), secondary pills, centred wordmark */
+html body #loginPage .button-submit { height: 46px; margin-top: 8px; border-radius: 999px !important; background: rgb(var(--gw-ink)) !important; color: rgb(var(--gw-base)) !important; font-weight: 650; border: 0 !important; box-shadow: none !important; }
+html body #loginPage .button-submit:hover, #loginPage .button-submit:focus-visible { background: rgba(var(--gw-ink), .88); }
+html body #loginPage .btnQuick { height: 44px; border-radius: 999px !important; background: var(--gw-fill-2) !important; color: var(--gw-text); border: 0 !important; box-shadow: none !important; }
+html body #loginPage .btnQuick:hover, #loginPage .btnQuick:focus-visible { background: var(--gw-fill-3); }
+html body #loginPage .btnForgotPassword { height: 40px; border-radius: 999px !important; background: transparent !important; color: var(--gw-text-2); border: 0 !important; box-shadow: none !important; }
+html body #loginPage .btnForgotPassword:hover, #loginPage .btnForgotPassword:focus-visible { background: var(--gw-fill-1); color: var(--gw-text); }
+#loginPage .checkboxContainer { margin: 4px 0 12px; }
+body:has(#loginPage:not(.hide)) .skinHeader .headerTop { justify-content: center; }
+body:has(#loginPage:not(.hide)) .skinHeader .headerLeft { margin: 0 auto; }
 
 /* ---- src/60-player.css ---- */
 /* ==========================================================================
