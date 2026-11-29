@@ -184,4 +184,3 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 @media (prefers-reduced-motion: reduce) {
   body:has(#loginPage:not(.hide))::before, body:has(#loginPage:not(.hide))::after { animation: none; }
 }
-.layout-tv body:has(#loginPage:not(.hide))::before, .layout-tv body:has(#loginPage:not(.hide))::after { animation: none; }

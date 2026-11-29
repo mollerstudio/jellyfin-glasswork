@@ -699,9 +699,9 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
   .card-hoverable:hover .cardScalable { box-shadow: 0 0 0 1px var(--gw-line-strong), 0 10px 22px rgba(var(--gw-scrim), .35); }
 }
 
-/* Focus (keyboard / D-pad): ring instead of blue box */
-.card:focus .cardBox.visualCardBox,
-.card:focus .cardBox:not(.visualCardBox) .cardScalable {
+/* Focus (keyboard): ring instead of blue box. TV has its own in 80-tv.css. */
+html:not(.layout-tv) .card:focus .cardBox.visualCardBox,
+html:not(.layout-tv) .card:focus .cardBox:not(.visualCardBox) .cardScalable {
   box-shadow: 0 0 0 3px rgba(var(--gw-ink), .95), var(--gw-shadow);
   background: var(--gw-fill-2);
 }
@@ -969,7 +969,6 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 @media (prefers-reduced-motion: reduce) {
   body:has(#loginPage:not(.hide))::before, body:has(#loginPage:not(.hide))::after { animation: none; }
 }
-.layout-tv body:has(#loginPage:not(.hide))::before, .layout-tv body:has(#loginPage:not(.hide))::after { animation: none; }
 
 /* ---- src/60-player.css ---- */
 /* ==========================================================================
@@ -1212,6 +1211,143 @@ html body .dialog-fullscreen { padding: env(safe-area-inset-top, 0px) env(safe-a
   #itemDetailPage #castContent .card.overflowPortraitCard { width: 18vw; max-width: 150px; }
 }
 
+/* ---- src/80-tv.css ---- */
+/* ==========================================================================
+   Glasswork — 80 TV (layout-tv: webOS, Tizen, Android TV, D-pad / remote)
+
+   HARD RULE (DESIGN.md "TV focus"): moving focus causes no layout shift and
+   no expensive repaint. Focus may only change transform, opacity, outline or
+   box-shadow, never border, padding, margin or size. Transitions name their
+   property. Cards transition transform only (<= 150ms); nothing else on a
+   card animates. No will-change, no filter, no blurred shadow on focus.
+   ========================================================================== */
+
+.layout-tv {
+  --gw-tap: 52px;
+  --gw-b: 52px; --gw-i: 26px; --gw-pp: 4px;
+  /* Overscan: many TVs crop 3-5% of the picture. Gutters and the header keep
+     to a 5% / 4% title-safe area. */
+  --gw-tv-x: 5vw; --gw-tv-y: 4vh;
+  --gw-inset: var(--gw-tv-y);
+  --gw-gutter: var(--gw-tv-x);
+  --gw-ring: 0 0 0 3px rgba(var(--gw-ink), .95);
+  --gw-ring-halo: 0 0 0 6px rgba(var(--gw-base), .55);
+}
+
+/* 10-foot type scale --------------------------------------------------------- */
+.layout-tv body { font-size: 20px; }
+.layout-tv :is(.sectionTitle, .sectionTitle-cards) { font-size: 28px; }
+.layout-tv .cardText { font-size: 18px; line-height: 1.35; }
+.layout-tv .cardText-secondary { font-size: 16px; }
+.layout-tv :is(.MuiMenuItem-root, .actionSheetMenuItem, .navMenuOption, .listItemBodyText, .emby-tab-button) { font-size: 20px; }
+html.layout-tv body .actionSheetContent .actionSheetMenuItem { font-size: 20px; }
+.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 19px; padding-inline: 22px; }
+.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { font-size: 17px; }
+.layout-tv :is(.fieldDescription, .secondaryText, .listItemBodyText-secondary) { font-size: 17px; }
+.layout-tv :is(.inputLabel, .selectLabel) { font-size: 17px; }
+html.layout-tv body .MuiTooltip-tooltip { font-size: 16px; padding: 8px 14px; }
+
+/* Header: title-safe insets on both sides */
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:first-child { padding-inline: var(--gw-tv-x); }
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { padding-inline: var(--gw-tv-x); }
+
+/* Page gutters: Jellyfin's own padded-* helpers move to the safe area */
+.layout-tv .padded-left { padding-left: var(--gw-tv-x); }
+.layout-tv .padded-right { padding-right: var(--gw-tv-x); }
+.layout-tv .padded-bottom-page { padding-bottom: var(--gw-tv-y); }
+
+/* Controls: 52px minimum ------------------------------------------------------ */
+.layout-tv :is(.emby-button, .raised, .button-flat, .button-submit, .paper-icon-button-light, .emby-tab-button) { min-height: var(--gw-tap); }
+.layout-tv .paper-icon-button-light { min-width: var(--gw-tap); }
+.layout-tv :is(.emby-input, .emby-select-withcolor, .MuiInputBase-root) { min-height: var(--gw-tap); font-size: 20px; }
+.layout-tv .alphaPickerButton { min-width: 40px; min-height: 40px; font-size: 17px; }
+.layout-tv #itemDetailPage .detailButton { width: 60px; height: 60px; }
+.layout-tv #itemDetailPage .detailButton .detailButton-content { width: 28px; height: 28px; }
+.layout-tv #itemDetailPage .btnPlay.detailButton { width: 72px; height: 72px; }
+.layout-tv #itemDetailPage .btnPlay.detailButton .detailButton-content { width: 34px; height: 34px; }
+
+/* Focus ---------------------------------------------------------------------
+   Jellyfin's TV focus manager moves real DOM focus and adds .show-focus; it
+   does not trigger :focus-visible everywhere. So rings key off :focus on TV
+   and .show-focus:focus anywhere. The ring is a box-shadow (follows the radius
+   on old webOS / Tizen Chromium, where outline is square) plus a dark halo so
+   it reads over bright artwork. Only box-shadow and background change. */
+html.layout-tv :is(.emby-button, .emby-tab-button, .headerButton, .detailButton, .paper-icon-button-light,
+  .MuiButtonBase-root:not(.MuiMenuItem-root):not(.MuiListItemButton-root), .alphaPickerButton, .sectionTitleTextButton,
+  .emby-input, .emby-select-withcolor, .emby-textarea, .MuiInputBase-root, .button-submit):focus,
+html :is(.emby-button, .emby-tab-button, .headerButton, .detailButton, .paper-icon-button-light, .alphaPickerButton).show-focus:focus { outline: none; box-shadow: var(--gw-ring, 0 0 0 3px rgba(var(--gw-ink), .95)), var(--gw-ring-halo, 0 0 0 6px rgba(var(--gw-base), .55)); }
+
+/* Rows (menus, sheets, lists, drawer): inset ring plus the selected fill */
+html.layout-tv :is(.actionSheetMenuItem, .MuiMenuItem-root, .MuiListItemButton-root, .listItem, .navMenuOption):focus,
+html :is(.actionSheetMenuItem, .listItem, .navMenuOption).show-focus:focus { outline: none; background: var(--gw-fill-3); box-shadow: inset 0 0 0 3px rgba(var(--gw-ink), .95); }
+
+/* Primary ink buttons keep an ink ring offset by a base gap so it is visible */
+.layout-tv :is(.button-submit, #itemDetailPage .btnPlay.detailButton):focus { box-shadow: 0 0 0 3px rgb(var(--gw-base)), 0 0 0 6px rgba(var(--gw-ink), .95); }
+
+/* Cards: the card itself gets no ring (that doubled the ring); the poster box
+   scales 4% and carries one ring. Transform + box-shadow only. */
+html.layout-tv .card:focus { outline: none; box-shadow: none; }
+html.layout-tv .card, html.layout-tv .card * { transition: none !important; animation: none !important; }
+html.layout-tv .card .cardBox { transition: transform 120ms linear !important; }
+html.layout-tv .card:focus .cardBox { transform: scale(1.04); }
+html.layout-tv .card .cardScalable { box-shadow: var(--gw-hairline); }
+html.layout-tv .card:focus .cardScalable { box-shadow: var(--gw-ring), var(--gw-ring-halo); }
+html.layout-tv .card:focus .cardBox.visualCardBox { box-shadow: none; background: var(--gw-fill-2); }
+html.layout-tv .card:focus .cardText-first { color: rgb(var(--gw-ink)); }
+
+/* Card focus affordance without hover: a bottom scrim and, on playable items,
+   a play disc. Drawn as pseudo-elements on the poster (no DOM, no transition). */
+html.layout-tv .card:focus .cardScalable::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(to top, rgba(var(--gw-scrim), .55), rgba(var(--gw-scrim), 0) 45%);
+}
+html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([data-type="CollectionFolder"]):focus .cardScalable::after {
+  content: ""; position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none;
+  width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+  background: rgb(var(--gw-on-art));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath fill-rule='evenodd' d='M28 0a28 28 0 1 1 0 56a28 28 0 1 1 0-56zM23 18v20l16-10z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath fill-rule='evenodd' d='M28 0a28 28 0 1 1 0 56a28 28 0 1 1 0-56zM23 18v20l16-10z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* The ring would be clipped by the row scroller: give rows room to show it */
+.layout-tv .emby-scroller { padding-block: 10px; }
+
+/* Details page on TV: a stable two-column layout. The poster scrolls with the
+   page (absolute, not fixed: no per-frame repaint) and is capped by height so
+   it never runs off a 16:9 screen. */
+@media (min-width: 1100px) {
+  .layout-tv { --gw-poster: min(18vw, 30vh); }
+  html.layout-tv #itemDetailPage .detailPageWrapperContainer {
+    padding: 8vh var(--gw-tv-x) var(--gw-tv-y) calc(var(--gw-tv-x) + var(--gw-poster) + 48px);
+  }
+  html.layout-tv #itemDetailPage .detailImageContainer.hide-mobile .card {
+    position: absolute; left: var(--gw-tv-x); top: 8vh; width: var(--gw-poster);
+  }
+}
+.layout-tv #itemDetailPage .itemName { font-size: 52px; text-shadow: none; }
+.layout-tv #itemDetailPage .itemMiscInfo { font-size: 19px; gap: 8px 20px; }
+.layout-tv #itemDetailPage .mediaInfoOfficialRating { font-size: 16px; }
+.layout-tv #itemDetailPage p.overview { font-size: 21px; line-height: 1.55; max-width: 60ch; }
+.layout-tv #itemDetailPage .detailsGroupItem { font-size: 18px; }
+.layout-tv #itemDetailPage .detailsGroupItem .label { flex-basis: 140px; width: 140px; }
+.layout-tv #itemDetailPage .trackSelections .selectLabel { font-size: 18px; }
+.layout-tv #itemDetailPage .mainDetailButtons { gap: 14px; }
+.layout-tv #itemDetailPage :is(.itemTags, .itemExternalLinks) { font-size: 17px; }
+
+/* Library pages: the second toolbar does not float over the posters. The app
+   bar gets a near-opaque top band and the grid starts below both toolbars. */
+html.layout-tv header.MuiAppBar-root:has(> .MuiToolbar-root:not(:first-child)) {
+  background: linear-gradient(to bottom, rgba(var(--gw-base), .97) 78%, rgba(var(--gw-base), 0));
+}
+html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap {
+  padding-top: calc(var(--gw-tap) + 48px);
+}
+
+/* No ambient motion on TV */
+.layout-tv body:has(#loginPage:not(.hide))::before,
+.layout-tv body:has(#loginPage:not(.hide))::after { animation: none; will-change: auto; }
+
 /* ---- src/90-adaptive.css ---- */
 /* ==========================================================================
    Glasswork — 90 adaptive performance tiers
@@ -1219,6 +1355,7 @@ html body .dialog-fullscreen { padding: env(safe-area-inset-top, 0px) env(safe-a
    desktop : full glass
    mobile  : lighter blur (smaller radius, no saturate) — phone GPUs
    tv      : no backdrop-filter at all; opaque tinted surfaces instead
+             (focus, sizes and layout for TV live in 80-tv.css)
    Same file, same install line for every device.
    ========================================================================== */
 
@@ -1238,9 +1375,6 @@ html body .dialog-fullscreen { padding: env(safe-area-inset-top, 0px) env(safe-a
   --gw-glass-strong: rgba(var(--gw-raise), .96);
   --gw-radius: 10px;
 }
-.layout-tv .cardBox { transition: transform var(--gw-fast) linear; }
-.layout-tv .card:focus .cardBox { transform: scale(1.04); }
-.layout-tv .cardScalable { box-shadow: 0 0 0 1px var(--gw-line); }
 
 /* Browsers without backdrop-filter get the same opaque fallback */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -1271,9 +1405,3 @@ html body .dialog-fullscreen { padding: env(safe-area-inset-top, 0px) env(safe-a
   .emby-scrollbuttons, .emby-scrollbutton { display: none !important; }
 }
 
-/* TV / remote: a large, unmistakable focus ring on whatever the D-pad selects */
-.layout-tv :is(.card, .emby-button, .MuiButtonBase-root, .listItem, .navMenuOption, .paper-icon-button-light, .detailButton):focus-visible {
-  outline: 3px solid rgba(var(--gw-ink), .95) !important;
-  outline-offset: 3px;
-}
-.layout-tv .card:focus-visible .cardScalable { box-shadow: 0 0 0 3px rgba(var(--gw-ink), .95), 0 12px 32px rgba(0, 0, 0, .5); }

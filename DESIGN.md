@@ -75,6 +75,19 @@ The critic / TMDb tags on posters are part of the card: they stay in place and a
 - Phone header below 480px: library links collapse to icons and the dock scrolls sideways; Jellyfin Enhanced's random, streams and SyncPlay buttons are hidden from the header (they remain in the launcher / player).
 - Viewport units: `dvh` for max-heights (with a `vh` fallback line first), `svh` for layout offsets (stable while the address bar moves). Bars, sheets, header and drawer pad with `env(safe-area-inset-*)`.
 
+## TV focus (hard rule)
+
+Reported on real TVs: themes that animate focus lag on every D-pad step (Abyss uses `transition: all .5s` on cards, full-viewport `filter: blur()` backdrops and staggered section animations). On `layout-tv`:
+
+- Moving focus causes **no layout shift and no expensive repaint**. Focus may change only `transform`, `opacity`, `outline` or `box-shadow`. Never `border`, `padding`, `margin`, `width`/`height` or `font-size` on focus.
+- Every transition names its properties. `transition: all` is banned everywhere.
+- Cards transition `transform` only, 120ms linear; everything else inside a card has no transition and no animation.
+- No `will-change` sprinkled on repeated elements, no `filter`, no blurred shadow on focus, no animations.
+- One focus ring per element. Cards: the poster box scales 4% and carries the ring; the card element itself has none. The ring is a `box-shadow` (3px ink + 6px base halo), because old webOS / Tizen Chromium draws `outline` square.
+- Jellyfin's TV focus manager uses real `:focus` plus `.show-focus`, not always `:focus-visible`, so TV rings key off `.layout-tv …:focus` and `.show-focus:focus`.
+- Without hover, a focused card shows a bottom scrim and, on playable items, a play disc (pseudo-elements, no DOM).
+- 10-foot sizes: controls ≥52px (`--gw-tap`), body 20px, meta ≥17px, section titles 28px. Gutters and header respect a 5% / 4% overscan safe area (`--gw-tv-x`, `--gw-tv-y`).
+
 ## Motion on the login page
 
 The only ambient animation in the theme: two soft radial lights drifting very slowly (52s and 68s, alternating) behind the glass cards. It animates `transform` only, so it runs on the compositor. It is disabled for `prefers-reduced-motion` and on TV, and it never appears on any other page.

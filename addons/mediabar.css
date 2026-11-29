@@ -57,12 +57,36 @@ html:root.sspure-marquee {
 
 /* Phone and TV: the plugin's slide card blurs the animated backdrop behind it (20px).
    That is the main source of jank on mobile GPUs and is invisible on TV, so use a
-   solid scrim instead and keep the meta line from wrapping over itself. */
+   scrim instead and keep the meta line from wrapping over itself. */
 .layout-mobile #slides-container .slide-content,
 .layout-tv #slides-container .slide-content {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  background: linear-gradient(to top, rgba(var(--gw-base), .86), rgba(var(--gw-base), .5)) !important;
 }
+.layout-mobile #slides-container .slide-content {
+  background: linear-gradient(to top, rgba(var(--gw-scrim), .82), rgba(var(--gw-scrim), .45)) !important;
+}
+/* TV: no box at all. A soft radial scrim from the bottom-left corner fades out on
+   every side, so the text reads without a hard grey rectangle over the artwork. */
+.layout-tv #slides-container .slide-content {
+  background: radial-gradient(120% 110% at 0% 100%, rgba(var(--gw-scrim), .78), rgba(var(--gw-scrim), .5) 45%, rgba(var(--gw-scrim), 0) 78%) !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  padding-left: var(--gw-tv-x, 5vw) !important;
+}
+.layout-tv #slides-container :is(.plot, .tagline, .spec-item, .spec-line) { text-shadow: 0 1px 3px rgba(var(--gw-scrim), .6); }
+.layout-tv #slides-container .plot { font-size: 20px; line-height: 1.5; }
+.layout-tv #slides-container .spec-item, .layout-tv #slides-container .spec-line { font-size: 18px; }
+/* TV controls: 52px, ring on focus (box-shadow only), no transitions */
+.layout-tv #slides-container :is(.play-button, .detail-button, .favorite-button, .arrow, .ss-chrome) { min-height: var(--gw-tap); transition: none; }
+.layout-tv #slides-container :is(.detail-button, .favorite-button, .arrow, .ss-chrome) { min-width: var(--gw-tap); }
+.layout-tv #slides-container :is(.play-button, .detail-button, .favorite-button, .arrow, .ss-chrome, .dot):focus {
+  outline: none; box-shadow: 0 0 0 3px rgb(var(--gw-scrim)), 0 0 0 6px rgb(var(--gw-on-art));
+}
+/* Dots: visible at 10 feet, 52px tall hit area, and the slideshow keeps clear of
+   the next section's heading. */
+.layout-tv #slides-container .dot { position: relative; height: 12px; min-width: 12px; transition: none; }
+.layout-tv #slides-container .dot.active { min-width: 32px; }
+.layout-tv #slides-container .dot::after { content: ""; position: absolute; inset: -20px -6px; }
+.layout-tv #slides-container { margin-bottom: 56px; }
 .layout-mobile #slides-container .spec-line { flex-wrap: wrap; row-gap: 4px; }
 .layout-mobile #slides-container .spec-item { white-space: nowrap; }
 

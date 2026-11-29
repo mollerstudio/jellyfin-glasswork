@@ -120,3 +120,58 @@ Needs live verification:
   than the spacer Jellyfin reserves; tell me if content hides under it.
 - Media Bar on phone: shorter slide, 2-line plot, dots tappable.
 - Tablet 820px portrait and 1180px landscape: dock, details, grids.
+
+## Phase 3: TV
+
+Commit: `Phase 3: TV: shift-free focus, show-focus rings, 52px controls, 10-foot type, overscan`
+
+- `src/80-tv.css` (new layer):
+  - Tokens: `--gw-tap` / `--gw-b` 52px, icons 26px, overscan safe area
+    `--gw-tv-x: 5vw`, `--gw-tv-y: 4vh` used for header insets, page gutters
+    and Jellyfin's `.padded-left/right`. (Note: phase 2 had dropped the old
+    `.layout-tv { --gw-b: 52px … }` line from 20-surfaces; it lives here now.)
+  - 10-foot type: body 20px, section titles 28px, card text 18/16px, menu,
+    sheet, list, drawer and tab text 20px, dock 19px, toolbar 17px, labels 17px,
+    tooltips 16px. Details: title 52px, meta 19px, overview 21px, facts 18px.
+  - 52px minimum on buttons, tabs, icon buttons, inputs, selects; detail
+    buttons 60px, Play 72px; A–Z picker 40px.
+  - Focus rings on `.layout-tv …:focus` and `.show-focus:focus` for buttons,
+    tabs, header buttons, detail buttons, icon buttons, MUI buttons, A–Z,
+    section titles, inputs; rows (sheet / menu / list / drawer) get an inset
+    ring and the selected fill; ink buttons get a gap ring. Box-shadow only.
+  - Cards: no ring on `.card`, one ring on `.cardScalable`, 4% scale on
+    `.cardBox`, transform-only transition (120ms), every other transition and
+    animation inside cards disabled. Focused cards show a bottom scrim and a
+    play disc (not on folders / people). Row scrollers get 10px block padding
+    so the ring is not clipped.
+  - Details at ≥1100px: poster `position: absolute` (scrolls with the page,
+    capped at `min(18vw, 30vh)` wide), wrapper padding 8vh instead of 18vh.
+  - Library pages: near-opaque app-bar band and the grid starts below both
+    toolbars, so the count chip no longer overlaps row 1.
+  - Login glow: no animation, no `will-change` on TV.
+- `src/90-adaptive.css`: old TV focus rules (outline + 12px/32px blurred
+  shadow, the doubled ring) and card transition removed.
+- `src/40-cards.css`: desktop card focus ring scoped to `html:not(.layout-tv)`.
+- `addons/mediabar.css`: TV slide card is no longer a flat grey rectangle:
+  a radial scrim from the bottom-left fades out on all sides, no border,
+  radius or shadow; text halo; 52px controls with a box-shadow focus ring; no
+  transitions; 12px dots (active 32px) with a 52px hit area; 56px space below
+  the slideshow so the dots stay out of the next heading. Phone keeps a
+  bottom-up scrim (now `--gw-scrim`, was `--gw-base`, which went white in light).
+- `DESIGN.md`: new "TV focus (hard rule)" section.
+
+Checked in headless Chromium on a mock row: focusing a card, a button or a
+list row leaves every other element's layout box unchanged.
+
+Needs live verification on the TV:
+- D-pad down through home rows: no lag per step, nothing shifts, one ring on
+  the poster only, scale not clipped by the row.
+- Rings visible on: header buttons, dock links, tabs, library toolbar, sort
+  and filter menus, action-sheet rows, drawer rows, details buttons, OSD
+  buttons, settings inputs and selects.
+- Text readable from the sofa (details meta and overview, menus).
+- Header and row starts are inside the TV's visible area (overscan).
+- Details page: poster beside the text, fully on screen, scrolls with page.
+- Library: "1-100 of 671" chip and toolbar sit above row 1, not over it.
+- Media Bar: no grey box behind the text; dots not touching "Continue
+  watching"; dots and buttons show the focus ring.

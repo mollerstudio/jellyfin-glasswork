@@ -20,9 +20,9 @@
   .card-hoverable:hover .cardScalable { box-shadow: 0 0 0 1px var(--gw-line-strong), 0 10px 22px rgba(var(--gw-scrim), .35); }
 }
 
-/* Focus (keyboard / D-pad): ring instead of blue box */
-.card:focus .cardBox.visualCardBox,
-.card:focus .cardBox:not(.visualCardBox) .cardScalable {
+/* Focus (keyboard): ring instead of blue box. TV has its own in 80-tv.css. */
+html:not(.layout-tv) .card:focus .cardBox.visualCardBox,
+html:not(.layout-tv) .card:focus .cardBox:not(.visualCardBox) .cardScalable {
   box-shadow: 0 0 0 3px rgba(var(--gw-ink), .95), var(--gw-shadow);
   background: var(--gw-fill-2);
 }
