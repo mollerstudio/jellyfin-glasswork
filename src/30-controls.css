@@ -96,7 +96,9 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
    --------------------------------------------------------------------------- */
 
 /* Jellyfin's dark theme tints focused icon buttons, flat buttons and tabs blue */
-html body :is(.paper-icon-button-light, .button-flat, .emby-tab-button):focus { color: var(--gw-text); }
+html body .paper-icon-button-light:focus,
+html body .button-flat:focus,
+html body .emby-tab-button:focus { color: var(--gw-text); }
 html body .paper-icon-button-light:focus:not(:disabled) { background-color: var(--gw-fill-2); }
 html body .button-link:focus { color: var(--gw-text); }
 
@@ -133,12 +135,15 @@ html body .mdl-radio__inner-circle { background: rgb(var(--gw-ink)); }
 
 /* Ripple stays monochrome; on ink buttons it is base-coloured so it shows */
 .MuiTouchRipple-root { color: rgba(var(--gw-ink), .35); }
-:is(.MuiButton-contained, .MuiButtonGroup-contained .MuiButtonGroup-grouped:first-of-type) .MuiTouchRipple-root { color: rgba(var(--gw-base), .4); }
+.MuiButton-contained .MuiTouchRipple-root,
+.MuiButtonGroup-contained .MuiButtonGroup-grouped:first-of-type .MuiTouchRipple-root { color: rgba(var(--gw-base), .4); }
 
 /* List rows: episodes, tracks, queue, search results, settings --------------- */
 .listItem { transition: background-color var(--gw-fast); }
 @media (hover: hover) {
-  :is(button.listItem, a.listItem, .listItem-button):hover { background: var(--gw-fill-1); }
+  button.listItem:hover,
+  a.listItem:hover,
+  .listItem-button:hover { background: var(--gw-fill-1); }
 }
 .listItem-indexnumberleft { color: var(--gw-text-3); font-variant-numeric: tabular-nums; font-weight: 500; min-width: 2.2em; text-align: center; }
 .listItemImage { border-radius: var(--gw-radius-s); background-color: var(--gw-fill-2); box-shadow: var(--gw-hairline); overflow: hidden; }

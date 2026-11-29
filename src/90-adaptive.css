@@ -14,10 +14,14 @@
   --gw-saturate: 1;
   --gw-backdrop-minor: none;   /* library pills and tab slider: faux glass */
 }
-.layout-mobile .cardBox { transition: none; }
 
-/* TV: remove every backdrop-filter and use near-opaque fills */
-.layout-tv {
+/* Coarse pointers (tablets, touch laptops): the minor surfaces are faux glass too */
+@media (pointer: coarse) { :root { --gw-backdrop-minor: none; } }
+
+/* TV: remove every backdrop-filter and use near-opaque fills.
+   html:root.layout-tv out-ranks :root[data-theme="light"] (00-tokens), so the
+   light theme keeps the opaque TV surfaces. */
+html:root.layout-tv {
   --gw-backdrop: none;
   --gw-backdrop-minor: none;
   --gw-glass: rgba(var(--gw-raise), .92);
@@ -27,7 +31,7 @@
 
 /* Browsers without backdrop-filter get the same opaque fallback */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root {
+  html:root:root {
     --gw-glass: rgba(var(--gw-raise), .94);
     --gw-glass-strong: rgba(var(--gw-raise), .97);
   }
@@ -35,7 +39,7 @@
 
 /* OS-level preferences */
 @media (prefers-reduced-transparency: reduce) {
-  :root {
+  html:root:root {
     --gw-backdrop: none;
     --gw-glass: rgba(var(--gw-raise), .97);
     --gw-glass-strong: rgb(var(--gw-raise));
@@ -53,6 +57,7 @@
 @media (hover: none), (pointer: coarse) {
   .emby-scrollbuttons, .emby-scrollbutton { display: none !important; }
 }
+.layout-mobile .emby-scrollbuttons, .layout-mobile .emby-scrollbutton { display: none !important; }
 
 
 /* ---------------------------------------------------------------------------
@@ -64,25 +69,50 @@
   --gw-shadow: 0 8px 20px rgba(0, 0, 0, .34);
   --gw-shadow-s: 0 2px 6px rgba(0, 0, 0, .24);
 }
-:root[data-theme="light"]:is(.layout-mobile, .layout-tv) {
+:root[data-theme="light"].layout-mobile,
+:root[data-theme="light"].layout-tv {
   --gw-shadow: 0 8px 20px rgba(30, 30, 50, .14);
   --gw-shadow-s: 0 2px 6px rgba(30, 30, 50, .1);
 }
-:is(.layout-mobile, .layout-tv) .cardScalable,
-:is(.layout-mobile, .layout-tv) .listItemImage,
-:is(.layout-mobile, .layout-tv) #itemDetailPage .detailImageContainer .cardScalable { box-shadow: var(--gw-hairline); }
-:is(.layout-mobile, .layout-tv) :is(.countIndicator, .fullSyncIndicator, .mediaSourceIndicator, .playedIndicator) {
+.layout-mobile .cardScalable, .layout-tv .cardScalable,
+.layout-mobile .listItemImage, .layout-tv .listItemImage,
+.layout-mobile #itemDetailPage .detailImageContainer .cardScalable,
+.layout-tv #itemDetailPage .detailImageContainer .cardScalable { box-shadow: var(--gw-hairline); }
+.layout-mobile .countIndicator, .layout-tv .countIndicator,
+.layout-mobile .fullSyncIndicator, .layout-tv .fullSyncIndicator,
+.layout-mobile .mediaSourceIndicator, .layout-tv .mediaSourceIndicator,
+.layout-mobile .playedIndicator, .layout-tv .playedIndicator {
   box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .38), inset 0 0 0 1px rgba(var(--gw-ink), .16);
 }
-:is(.layout-mobile, .layout-tv) .visualCardBox { box-shadow: none; }
+.layout-mobile .visualCardBox, .layout-tv .visualCardBox { box-shadow: none; }
+
+/* will-change: the theme sets none, but Jellyfin and the plugins leave it on
+   repeated elements and the header (about 30 live layers on home). On phone and
+   TV every one is a GPU layer kept in memory, so release them (not the row
+   scrollers: Jellyfin's TV scroller moves .scrollSlider by transform). Media Bar's
+   inactive slides are released in addons/mediabar.css. The player is left alone. */
+.layout-mobile .card, .layout-tv .card,
+.layout-mobile .cardBox, .layout-tv .cardBox,
+.layout-mobile .cardScalable, .layout-tv .cardScalable,
+.layout-mobile .cardImageContainer, .layout-tv .cardImageContainer,
+.layout-mobile .cardOverlayContainer, .layout-tv .cardOverlayContainer,
+.layout-mobile .lazy, .layout-tv .lazy,
+.layout-mobile .skinHeader, .layout-tv .skinHeader,
+.layout-mobile header.MuiAppBar-root, .layout-tv header.MuiAppBar-root,
+.layout-mobile .backdropContainer, .layout-tv .backdropContainer,
+.layout-mobile .backgroundContainer, .layout-tv .backgroundContainer { will-change: auto !important; }
 
 /* Details hero: the scroll-driven, masked full-viewport backdrop is a desktop
    effect. Phone and TV get a static gradient over the backdrop instead (no mask
    layer, no per-scroll animation). */
-:is(.layout-mobile, .layout-tv) body:has(#itemDetailPage:not(.hide)) .backdropContainer {
+/* (The masked hero itself needs :has(), so old browsers never get it; these
+   overrides only have to beat it where :has() exists.) */
+.layout-mobile body:has(#itemDetailPage:not(.hide)) .backdropContainer,
+.layout-tv body:has(#itemDetailPage:not(.hide)) .backdropContainer {
   -webkit-mask-image: none; mask-image: none; animation: none;
 }
-:is(.layout-mobile, .layout-tv) body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
+.layout-mobile body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop,
+.layout-tv body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
   background: linear-gradient(to bottom, rgba(var(--gw-base), .3), rgba(var(--gw-base), .78) 45%, rgb(var(--gw-base)) 72%);
 }
 
@@ -91,4 +121,6 @@
 .layout-mobile body:has(#loginPage:not(.hide))::after { animation: none; }
 
 /* Spinners: never animate while hidden */
-:is(.mdl-spinner:not(.mdlSpinnerActive), .hide .mdl-spinner, .docspinner.hide) :is(.mdl-spinner__layer, .mdl-spinner__circle, .mdl-spinner__circle-clipper) { animation: none !important; }
+.mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__layer, .mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__circle, .mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__circle-clipper,
+.hide .mdl-spinner .mdl-spinner__layer, .hide .mdl-spinner .mdl-spinner__circle, .hide .mdl-spinner .mdl-spinner__circle-clipper,
+.docspinner.hide .mdl-spinner__layer, .docspinner.hide .mdl-spinner__circle, .docspinner.hide .mdl-spinner__circle-clipper { animation: none !important; }

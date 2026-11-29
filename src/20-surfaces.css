@@ -77,6 +77,9 @@ header.MuiAppBar-root > .MuiToolbar-root:first-child {
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; height: 56px; padding-inline: var(--gw-gutter); margin-top: 0; align-items: center; }
 /* One centre line for chip, Play pill and view button (the pill was nudged 4px down by an inherited margin) */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; gap: 6px; }
+/* The library toolbar's centre pill is a minor surface (blur budget): it matched
+   the dock rule above and got the full --gw-backdrop on every tier. */
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { -webkit-backdrop-filter: var(--gw-backdrop-minor); backdrop-filter: var(--gw-backdrop-minor); }
 body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 72px; }
 .MuiToolbar-root > .MuiBox-root, .je-header-buttons-tray { display: flex; align-items: center; }
 
@@ -100,18 +103,35 @@ header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) {
 }
 .je-header-actions-host .je-header-buttons-tray { gap: 2px; }
 header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child):empty { display: none; }
-header :is(.je-header-actions-host, .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child)) :is(button, a, .headerButton, .MuiIconButton-root) {
+header .je-header-actions-host button,
+header .je-header-actions-host a,
+header .je-header-actions-host .headerButton,
+header .je-header-actions-host .MuiIconButton-root,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) button,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) a,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) .headerButton,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) .MuiIconButton-root {
   width: var(--gw-b) !important; height: var(--gw-b) !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important;
   display: inline-flex; align-items: center; justify-content: center; position: relative;
   background: transparent; box-shadow: none; border-radius: 50% !important; color: var(--gw-text-2) !important;
 }
-header :is(.je-header-actions-host, .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child)) :is(button, a):hover { background: var(--gw-fill-2); color: var(--gw-text) !important; }
-header :is(.je-header-actions-host, .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child)) :is(svg, i, .material-icons) { width: var(--gw-i) !important; height: var(--gw-i) !important; font-size: var(--gw-i) !important; line-height: 1; color: inherit !important; }
+header .je-header-actions-host button:hover,
+header .je-header-actions-host a:hover,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) button:hover,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) a:hover { background: var(--gw-fill-2); color: var(--gw-text) !important; }
+header .je-header-actions-host svg,
+header .je-header-actions-host i,
+header .je-header-actions-host .material-icons,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) svg,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) i,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) .material-icons { width: var(--gw-i) !important; height: var(--gw-i) !important; font-size: var(--gw-i) !important; line-height: 1; color: inherit !important; }
 html body header .je-header-actions-host button.headerButton.headerButtonRight.paper-icon-button-light { width: var(--gw-b) !important; height: var(--gw-b) !important; max-width: var(--gw-b) !important; flex: 0 0 var(--gw-b) !important; box-sizing: border-box !important; }
 
 /* Avatar (and phone menu button): a faux-glass disc (no blur) exactly as tall as
    the pills. The image sits inside with the same 4px padding the pills use. */
-header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) :is(button, .MuiIconButton-root, .headerUserButton),
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) button,
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .MuiIconButton-root,
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .headerUserButton,
 header .MuiToolbar-root > button.MuiIconButton-root {
   width: var(--gw-pill) !important; height: var(--gw-pill) !important; min-width: 0; padding: 0 !important; margin: 0; flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
@@ -120,7 +140,8 @@ header .MuiToolbar-root > button.MuiIconButton-root {
   box-shadow: var(--gw-rim-hi), var(--gw-shadow-s);
 }
 header .MuiToolbar-root > button.MuiIconButton-root svg { width: var(--gw-i); height: var(--gw-i); }
-header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) :is(img, .MuiAvatar-root) { width: var(--gw-b); height: var(--gw-b); border-radius: 50%; object-fit: cover; box-shadow: none; }
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) img,
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .MuiAvatar-root { width: var(--gw-b); height: var(--gw-b); border-radius: 50%; object-fit: cover; box-shadow: none; }
 
 /* Wide screens: avatar left (like Abyss), dock centred on the page */
 @media (min-width: 1100px) {
@@ -167,6 +188,9 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) :
    and no rim; the tint and a soft outer shadow separate it from the page. */
 .mainDrawer, .MuiDrawer-paper { border: 0; border-radius: 0; box-shadow: var(--gw-shadow); }
 .mainDrawer, .MuiDrawer-paper { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); }
+/* MUI focuses the drawer paper when it opens; the browser ring drew a white
+   edge down the screen. The rows inside keep their own visible focus. */
+.MuiDrawer-paper:focus, .MuiDrawer-paper:focus-visible { outline: none; }
 .dialog, .actionSheetContent, .MuiPopover-paper, .MuiDialog-paper { border-radius: var(--gw-radius-l); }
 .dialogBackdrop, .dialogBackdropOpened { background: rgba(var(--gw-base), .55); }
 
@@ -194,7 +218,10 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) :
 .MuiMenuItem-root.Mui-selected, .MuiMenuItem-root.Mui-selected:hover { background: var(--gw-fill-3); }
 .MuiMenuItem-root .MuiListItemIcon-root { min-width: 0; color: var(--gw-text-2); }
 .MuiMenuItem-root .MuiListItemIcon-root svg { width: 20px; height: 20px; }
-.MuiMenuItem-root > :is(.material-icons, i, .MuiListItemIcon-root, svg:first-child) { width: 20px; min-width: 20px; height: 20px; font-size: 20px; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
+.MuiMenuItem-root > .material-icons,
+.MuiMenuItem-root > i,
+.MuiMenuItem-root > .MuiListItemIcon-root,
+.MuiMenuItem-root > svg:first-child { width: 20px; min-width: 20px; height: 20px; font-size: 20px; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
 .MuiMenu-list .MuiDivider-root { margin: 6px 8px; border-color: var(--gw-line); }
 
 /* Library page second toolbar: count, controls, view title */
@@ -294,15 +321,25 @@ html body .dialog-fixedSize.dialog-small { width: min(560px, 92vw); height: auto
    Popovers anchored to a button inside a toolbar pill sit 12px away, because the
    pill adds 4px of its own; the account menu hangs 8px under the avatar disc, so
    the visible gap is the same everywhere. */
-html body :is(.MuiMenu-paper .MuiMenu-list, .MuiPopover-paper > .MuiList-root) { padding: 8px !important; }
+html body .MuiMenu-paper .MuiMenu-list,
+html body .MuiPopover-paper > .MuiList-root { padding: 8px !important; }
 html body .MuiPopover-paper .MuiMenuItem-root { margin: 2px 0; padding: 9px 14px; min-height: 40px; }
 html body .MuiPopover-paper { margin-top: 12px; }
 html body .MuiPopover-paper.MuiMenu-paper { margin-top: 8px; }
 /* Menu panels are focus targets for the keyboard; the rows carry the visible focus state, so the panel needs no ring */
-html body :is(.MuiPopover-paper, .MuiMenu-list, .MuiPopover-paper > .MuiList-root):is(:focus, :focus-visible) { outline: 0; }
+html body .MuiPopover-paper:focus, html body .MuiPopover-paper:focus-visible,
+html body .MuiMenu-list:focus, html body .MuiMenu-list:focus-visible,
+html body .MuiPopover-paper > .MuiList-root:focus, html body .MuiPopover-paper > .MuiList-root:focus-visible { outline: 0; }
 
 /* Visible keyboard focus on menu rows (a fill alone is not enough contrast) */
-html body :is(.MuiMenuItem-root, .actionSheetMenuItem):focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: -2px; }
+html body .MuiMenuItem-root:focus-visible,
+html body .actionSheetMenuItem:focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: -2px; }
+
+/* Light theme: menus over artwork (the Media Bar title showed through the user
+   menu) need a near-opaque tint; white glass at 84-90% is not enough. */
+html[data-theme="light"] body .MuiMenu-paper,
+html[data-theme="light"] body .MuiPopover-paper,
+html[data-theme="light"] body .actionSheetContent { background-color: rgba(var(--gw-raise), .96); }
 
 /* Tooltips (header, player): small faux-glass chips */
 html body .MuiTooltip-tooltip {
@@ -338,5 +375,6 @@ html body .dialog.dialog-fullscreen {
   border-radius: 0; border: 0; box-shadow: none;
   background: rgb(var(--gw-base)); -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-html body :is(.formDialogHeader-clear, .formDialogFooter-clear) { background: transparent; border: 0; box-shadow: none; }
+html body .formDialogHeader-clear,
+html body .formDialogFooter-clear { background: transparent; border: 0; box-shadow: none; }
 html body .formDialogFooter .button-submit { min-height: max(44px, var(--gw-tap)); }
