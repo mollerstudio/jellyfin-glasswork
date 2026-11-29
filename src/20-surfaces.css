@@ -218,9 +218,37 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
 .navMenuOption { color: var(--gw-text-2); border-radius: var(--gw-radius-s); transition: background-color var(--gw-fast), color var(--gw-fast); }
 .navMenuOption:hover { background: var(--gw-fill-2); color: var(--gw-text); }
 .navMenuOption-selected, .navMenuOption-selected:hover { background: var(--gw-fill-3); color: var(--gw-text); }
-.drawerContent .navMenuOption { margin: 2px 8px; }
 .navMenuDivider, .actionSheetDivider { border-color: var(--gw-line); background: var(--gw-line); }
 .sidebarHeader, .adminDrawerLogo { color: var(--gw-text-3); }
+/* Every row in the drawer is an inset pill, wherever it sits. Plugins add
+   their own sections straight into the drawer paper, outside .drawerContent
+   (live 12.4: Jellyfin Enhanced's .jellyfinEnhancedSection with "Enhanced
+   Panel" and "Bookmarks" ran full-bleed, square, clipped at the right edge),
+   so these key off the drawer itself, not .drawerContent. Same inset, side
+   padding, radius and height as the native rows; the label ellipsizes
+   instead of running into the edge. Section headers line up with the row
+   text (8px inset + 14px padding); a plugin's .sectionName inside a row is
+   treated as the row label. `html body` beats plugin class rules;
+   addons/enhanced.css adds !important where Enhanced uses it. */
+html body .mainDrawer .navMenuOption,
+html body .MuiDrawer-paper .navMenuOption {
+  display: flex; align-items: center; box-sizing: border-box; width: auto; max-width: none;
+  margin: 2px 8px; padding-left: 14px; padding-right: 14px; border-radius: var(--gw-radius-s);
+  min-width: 0; overflow: hidden;
+}
+html body .mainDrawer .navMenuOption .navMenuOptionText,
+html body .MuiDrawer-paper .navMenuOption .navMenuOptionText,
+html body .mainDrawer .navMenuOption .sectionName,
+html body .MuiDrawer-paper .navMenuOption .sectionName,
+html body .mainDrawer .navMenuOption > span:not(.navMenuOptionIcon):not(.material-icons),
+html body .MuiDrawer-paper .navMenuOption > span:not(.navMenuOptionIcon):not(.material-icons) {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+html body .mainDrawer .sidebarHeader,
+html body .MuiDrawer-paper .sidebarHeader {
+  margin: 16px 8px 6px; padding: 0 14px; font-size: 13px; font-weight: 600; line-height: 1.4;
+  color: var(--gw-text-3); letter-spacing: 0; text-transform: none; box-sizing: border-box;
+}
 
 /* Menus (account, library view, sort) and action sheets.
    A 90% tint so artwork behind frosts to a neutral grey instead of a colour wash.

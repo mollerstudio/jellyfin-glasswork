@@ -206,6 +206,14 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
      No flex gap: the stack's items are spaced by margins (95-compat), the
      lines by the stack's margin-top. The grid starts below both lines. */
   header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { -webkit-flex-wrap: wrap; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+  /* The toolbar grows with the wrapped line (live: it stayed ~68px tall and
+     its box ended above the wrapped stack). */
+  html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { height: auto; min-height: 56px; max-height: none; }
+
+  /* Drawer: live it was 180px wide on phone, too narrow for plugin rows.
+     280px, never more than 85% of the screen (plain values, no min()). */
+  html body .mainDrawer,
+  html body .MuiDrawer-paper { width: 280px; max-width: 85vw; box-sizing: border-box; }
   header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root {
     -webkit-flex: 0 0 100%; flex: 0 0 100%; max-width: 100%; margin: 6px 0 0 !important; justify-content: center; box-sizing: border-box;
     -webkit-order: 1; order: 1; /* after the view button, so title + view share line 1 */
