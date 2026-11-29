@@ -85,6 +85,12 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { po
 /* The library toolbar's centre pill is a minor surface (blur budget): it matched
    the dock rule above and got the full --gw-backdrop on every tier. */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { -webkit-backdrop-filter: var(--gw-backdrop-minor); backdrop-filter: var(--gw-backdrop-minor); }
+/* The centre pill's items never shrink below their content (live at 960:
+   the paging chip's wrapper Box was 111px for a 139px chip, so the chip ran
+   46px into the Play All group). Every layout and engine: flex-shrink 0, width auto. */
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root > * { -webkit-flex-shrink: 0; flex-shrink: 0; width: auto; }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-label { white-space: nowrap; }
 body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 72px; }
 .MuiToolbar-root > .MuiBox-root, .je-header-buttons-tray { display: flex; align-items: center; }
 
