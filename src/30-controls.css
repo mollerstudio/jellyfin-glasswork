@@ -85,7 +85,6 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
 .itemSelectionPanel, .selectionCommandsPanel {
   background: var(--gw-glass-strong); color: var(--gw-text); border: 1px solid var(--gw-line);
 }
-.upNextDialog-countdownText { color: var(--gw-text); }
 
 /* Field rhythm: selects and inputs share height and label gap */
 .emby-select-withcolor, .emby-input:not(.searchfields-txtSearch) { min-height: 44px; padding-inline: 14px; }

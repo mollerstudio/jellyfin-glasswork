@@ -45,16 +45,17 @@ Add after the main import. Only import what you run:
 
 | Where | Blur |
 | --- | --- |
-| Nav dock, drawer, dialogs and menus, details ribbon, login card, music bar | Yes (the only blurred surfaces) |
-| Cards, rows, buttons, badges, video controls, plugin overlays | **Never**. Tinted fill, hairline ring and inner highlight instead |
+| Nav dock and actions pill, drawer, dialogs and menus, login card, now-playing bar | Yes (the only blurred surfaces) |
+| Library toolbar pills and tab slider | Desktop only |
+| Cards, rows, buttons, badges, avatar disc, details page, video controls, plugin overlays | **Never**. Tinted fill, hairline ring and inner highlight instead |
 
 Tiers are automatic, using the layout class Jellyfin puts on `<html>`:
 
 | Device | Behaviour |
 | --- | --- |
 | Desktop | Full blur and saturation |
-| Mobile | 12px blur, no saturation boost, no card hover motion |
-| TV | **No `backdrop-filter` at all**, near-opaque surfaces, focus-scale instead of hover |
+| Mobile | 12px blur, no saturation boost, library pills unblurred, no card hover motion |
+| TV | No blur from the theme (`--gw-backdrop: none`), near-opaque surfaces, focus-scale instead of hover. Plugin controls that ship their own blur are flattened by the matching add-on |
 | No `backdrop-filter` support, or *reduce transparency* / *reduce motion* | Opaque fallback / no transitions |
 
 To turn blur off everywhere, add `:root { --gw-backdrop: none; }` to Custom CSS.

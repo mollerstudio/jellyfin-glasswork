@@ -37,12 +37,29 @@
   --gw-edge: inset 0 1px 0 rgba(var(--gw-ink), .09);
   --gw-shadow: 0 12px 32px rgba(0, 0, 0, .38);
   --gw-shadow-s: 0 4px 14px rgba(0, 0, 0, .28);
+  --gw-hairline: 0 0 0 1px var(--gw-line);           /* the cheap card "shadow" */
 
-  /* blur budget: only header, drawer, dialogs, menus and the detail ribbon
-     ever use this. Cards never do. Set --gw-backdrop: none to disable.     */
+  /* faux-glass cues (also used by real glass): diagonal sheen + top / bottom rims.
+     The rims flip in light theme, so never write rgba(0,0,0,..) rims by hand. */
+  --gw-sheen: linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06));
+  --gw-rim-hi: inset 0 1px 0 rgba(var(--gw-ink), .24);
+  --gw-rim-lo: inset 0 -1px 0 rgba(0, 0, 0, .22);
+  --gw-text-halo: 0 1px 2px rgba(0, 0, 0, .35);      /* legibility over a lens */
+
+  /* over artwork: posters, backdrops and video are dark-ish whatever the theme,
+     so these do NOT flip in light theme. Card overlays, hero text, OSD.       */
+  --gw-scrim: 0, 0, 0;                                 /* channels */
+  --gw-on-art: 255, 255, 255;                          /* channels */
+
+  /* blur budget (DESIGN.md): --gw-backdrop is the ONLY switch. Every blurred
+     surface reads it, or reads --gw-backdrop-minor, which is derived from it.
+     Set --gw-backdrop: none to disable all blur.                            */
   --gw-blur: 22px;
   --gw-saturate: 1.35;
   --gw-backdrop: blur(var(--gw-blur)) saturate(var(--gw-saturate));
+  /* minor surfaces (library toolbar pills, tab slider): desktop only;
+     90-adaptive sets this to none on phone, tablet-touch and TV.            */
+  --gw-backdrop-minor: var(--gw-backdrop);
 
   /* shape + motion ---------------------------------------------------------- */
   --gw-radius-s: 8px;
@@ -72,6 +89,9 @@
   --gw-edge: inset 0 1px 0 rgba(255, 255, 255, .7);
   --gw-shadow: 0 12px 32px rgba(30, 30, 50, .16);
   --gw-shadow-s: 0 4px 14px rgba(30, 30, 50, .12);
+  --gw-rim-hi: inset 0 1px 0 rgba(255, 255, 255, .8);
+  --gw-rim-lo: inset 0 -1px 0 rgba(var(--gw-ink), .06);
+  --gw-text-halo: 0 1px 2px rgba(255, 255, 255, .55);
 }
 
 /* ==========================================================================

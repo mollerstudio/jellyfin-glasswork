@@ -11,19 +11,20 @@
 .layout-mobile {
   --gw-blur: 12px;
   --gw-saturate: 1;
+  --gw-backdrop-minor: none;   /* library pills and tab slider: faux glass */
 }
 .layout-mobile .cardBox { transition: none; }
 
 /* TV: remove every backdrop-filter and use near-opaque fills */
 .layout-tv {
   --gw-backdrop: none;
+  --gw-backdrop-minor: none;
   --gw-glass: rgba(var(--gw-raise), .92);
   --gw-glass-strong: rgba(var(--gw-raise), .96);
   --gw-radius: 10px;
 }
 .layout-tv .cardBox { transition: transform var(--gw-fast) linear; }
 .layout-tv .card:focus .cardBox { transform: scale(1.04); }
-.layout-tv .card-hoverable:hover .cardBox { transform: none; }
 .layout-tv .cardScalable { box-shadow: 0 0 0 1px var(--gw-line); }
 
 /* Browsers without backdrop-filter get the same opaque fallback */

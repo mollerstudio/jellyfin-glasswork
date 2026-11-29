@@ -27,9 +27,9 @@ button, input, select, textarea, .MuiTypography-root { font-family: inherit; }
 .backgroundContainer.withBackdrop { background: rgba(var(--gw-base), .80); }
 .backdropImage { opacity: .9; }
 
-/* Links are monochrome; affordance comes from underline, not hue */
+/* Links are monochrome. Interactive text brightens on hover; only links inside
+   prose keep a faint underline (see the end of this file). */
 a, .button-link { color: var(--gw-text); text-underline-offset: 3px; }
-a:hover { text-decoration: underline; }
 
 /* Headings */
 .sectionTitle, .sectionTitle-cards, h1, h2, h3 { color: var(--gw-text); letter-spacing: -.01em; }

@@ -1,7 +1,9 @@
 /* ==========================================================================
    Glasswork — 20 surfaces
-   The ONLY place backdrop-filter is used (header, drawer, dialogs, menus).
-   Keeping this list short is what keeps the theme smooth on TVs and phones.
+   The only core layer that uses backdrop-filter (header, drawer, dialogs,
+   menus), plus the login card and now-playing bar. Every one reads
+   --gw-backdrop (or --gw-backdrop-minor), never a literal blur(), so one
+   variable turns all of it off. See the blur budget in DESIGN.md.
    ========================================================================== */
 
 /* Header: no bar. A soft scrim keeps icons legible over artwork, and the
@@ -26,23 +28,17 @@
    the css-xxxxx emotion classes change every build.
    The nav Stack becomes a floating glass dock, centred on wide screens. ---- */
 .MuiToolbar-root > .MuiStack-root {
-  align-self: center; flex: 0 0 auto; align-items: center; gap: 2px; padding: 3px;
+  align-self: center; flex: 0 0 auto; align-items: center; gap: 2px; padding: 4px;
   border-radius: 999px;
   /* "lens cues": diagonal sheen + bright top rim + dark bottom rim + soft inner glow */
-  background:
-    linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06)),
-    var(--gw-glass);
+  background: var(--gw-sheen), var(--gw-glass);
   -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
   border: 1px solid var(--gw-line);
-  box-shadow:
-    inset 0 1px 0 rgba(var(--gw-ink), .24),
-    inset 0 -1px 0 rgba(0, 0, 0, .22),
-    inset 0 0 14px rgba(var(--gw-ink), .04),
-    var(--gw-shadow-s);
+  box-shadow: var(--gw-rim-hi), var(--gw-rim-lo), inset 0 0 14px rgba(var(--gw-ink), .04), var(--gw-shadow-s);
 }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root {
-  min-height: 36px; padding: 0 1.1em; border-radius: 999px;
-  color: var(--gw-text-2); font-weight: 500; text-transform: none; letter-spacing: 0;
+  min-height: var(--gw-b); height: var(--gw-b); padding: 0 16px; gap: 8px; border-radius: 999px;
+  color: var(--gw-text-2); font-size: 14px; font-weight: 500; line-height: 1; text-transform: none; letter-spacing: 0;
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:hover { background: var(--gw-fill-2); color: var(--gw-text); }
@@ -75,13 +71,12 @@ header.MuiAppBar-root { height: var(--gw-header); }
 header.MuiAppBar-root > .MuiToolbar-root:first-child { min-height: var(--gw-header); height: var(--gw-header); padding-inline: var(--gw-inset); align-items: center; gap: 10px; }
 /* Library pages add a second, slimmer toolbar (title, count, Play All / filter / sort) */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; height: 56px; padding-inline: var(--gw-gutter); margin-top: 0; align-items: center; }
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+/* One centre line for chip, Play pill and view button (the pill was nudged 4px down by an inherited margin) */
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; gap: 6px; }
 body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 72px; }
 .MuiToolbar-root > .MuiBox-root, .je-header-buttons-tray { display: flex; align-items: center; }
 
 /* Centre dock (logo + library links) */
-.MuiToolbar-root > .MuiStack-root { padding: 4px; gap: 2px; }
-.MuiToolbar-root > .MuiStack-root > a.MuiButton-root { min-height: var(--gw-b); height: var(--gw-b); padding: 0 16px; gap: 8px; line-height: 1; font-size: 14px; }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiButton-startIcon { margin: 0; }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiSvgIcon-root { width: var(--gw-i); height: var(--gw-i); font-size: var(--gw-i); }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-inline: 14px 18px; }
@@ -91,10 +86,10 @@ body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPag
    so these rules are deliberately forceful. */
 header .MuiToolbar-root > .je-header-actions-host {
   flex: 0 0 auto; margin-left: auto; gap: 2px; padding: 4px; border-radius: 999px;
-  background: linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06)), var(--gw-glass);
+  background: var(--gw-sheen), var(--gw-glass);
   -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
   border: 1px solid var(--gw-line);
-  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .24), inset 0 -1px 0 rgba(0,0,0,.22), var(--gw-shadow-s);
+  box-shadow: var(--gw-rim-hi), var(--gw-rim-lo), var(--gw-shadow-s);
 }
 .je-header-actions-host .je-header-buttons-tray { gap: 2px; }
 header .je-header-actions-host :is(button, a, .headerButton, .MuiIconButton-root) {
@@ -106,15 +101,15 @@ header .je-header-actions-host :is(button, a):hover { background: var(--gw-fill-
 header .je-header-actions-host :is(svg, i, .material-icons) { width: var(--gw-i) !important; height: var(--gw-i) !important; font-size: var(--gw-i) !important; line-height: 1; color: inherit !important; }
 html body header .je-header-actions-host button.headerButton.headerButtonRight.paper-icon-button-light { width: var(--gw-b) !important; height: var(--gw-b) !important; max-width: var(--gw-b) !important; flex: 0 0 var(--gw-b) !important; box-sizing: border-box !important; }
 
-/* Avatar (and phone menu button): a glass disc exactly as tall as the pills.
-   The image sits inside with the same 4px padding the pills use. */
+/* Avatar (and phone menu button): a faux-glass disc (no blur) exactly as tall as
+   the pills. The image sits inside with the same 4px padding the pills use. */
 header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(button, .MuiIconButton-root, .headerUserButton),
 header .MuiToolbar-root > button.MuiIconButton-root {
   width: var(--gw-pill) !important; height: var(--gw-pill) !important; min-width: 0; padding: 0 !important; margin: 0;
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 50%; border: 1px solid var(--gw-line); box-sizing: border-box; color: var(--gw-text-2);
-  background: linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06)), var(--gw-glass);
-  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .24), var(--gw-shadow-s);
+  background: var(--gw-sheen), var(--gw-glass);
+  box-shadow: var(--gw-rim-hi), var(--gw-shadow-s);
 }
 header .MuiToolbar-root > button.MuiIconButton-root svg { width: var(--gw-i); height: var(--gw-i); }
 header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .MuiAvatar-root) { width: var(--gw-b); height: var(--gw-b); border-radius: 50%; object-fit: cover; box-shadow: none; }
@@ -128,10 +123,10 @@ header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .Mu
 .headerTabs { display: flex; justify-content: center; padding: 0; }
 .emby-tabs-slider {
   display: inline-flex; gap: 2px; padding: 5px; border-radius: 999px;
-  background: var(--gw-glass);
-  -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
+  background: var(--gw-sheen), var(--gw-glass);
+  -webkit-backdrop-filter: var(--gw-backdrop-minor); backdrop-filter: var(--gw-backdrop-minor);
   border: 1px solid var(--gw-line);
-  box-shadow: var(--gw-edge), var(--gw-shadow-s);
+  box-shadow: var(--gw-rim-hi), var(--gw-rim-lo), var(--gw-shadow-s);
 }
 .emby-tab-button {
   border: 0; border-radius: 999px; padding: .5em 1.25em;
@@ -142,7 +137,7 @@ header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .Mu
 .emby-tab-button-active, .emby-tab-button-active:hover {
   background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); font-weight: 600;
 }
-.emby-tab-button-active::after, .emby-tab-button-active:after { display: none; }
+.emby-tab-button-active::after { display: none; }
 
 .headerButton .material-icons { color: inherit; }
 
@@ -172,16 +167,14 @@ header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .Mu
 .sidebarHeader, .adminDrawerLogo { color: var(--gw-text-3); }
 
 /* Menus (account, library view, sort) and action sheets.
-   The panel keeps its blur but drops the saturation boost, so artwork behind it
-   frosts to neutral grey instead of a muddy colour wash. */
-.MuiPopover-paper.MuiMenu-paper, .MuiMenu-paper {
+   A 90% tint so artwork behind frosts to a neutral grey instead of a colour wash.
+   Only as wide as the longest row (the view switcher was far too wide). */
+.MuiMenu-paper {
   background-color: rgba(var(--gw-raise), .9);
-  -webkit-backdrop-filter: blur(var(--gw-blur)); backdrop-filter: blur(var(--gw-blur));
-  min-width: 200px;
+  min-width: 0;
 }
-.MuiMenu-list { padding: 8px !important; }
 .MuiMenuItem-root, .actionSheetMenuItem {
-  min-height: 40px; padding: 9px 14px; margin: 1px 0; gap: 12px;
+  min-height: 40px; padding: 9px 14px; margin: 2px 0; gap: 12px;
   border-radius: 10px; color: var(--gw-text); font-size: 14px; line-height: 1.3;
   transition: background-color var(--gw-fast);
 }
@@ -196,24 +189,22 @@ header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .Mu
 /* Library page second toolbar: count, controls, view title */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root {
   height: 32px; padding: 0 4px; color: var(--gw-text-2);
-  background: linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06)), var(--gw-glass);
-  -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
-  border: 1px solid var(--gw-line); box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .24), inset 0 -1px 0 rgba(0,0,0,.22), var(--gw-shadow-s);
+  background: var(--gw-sheen), var(--gw-glass);
+  -webkit-backdrop-filter: var(--gw-backdrop-minor); backdrop-filter: var(--gw-backdrop-minor);
+  border: 1px solid var(--gw-line); box-shadow: var(--gw-rim-hi), var(--gw-rim-lo), var(--gw-shadow-s);
   font-size: 13px; font-weight: 500;
 }
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root {
   /* same size and weight as the count chip on the other side of the Play pill */
   height: 32px; min-height: 32px; padding: 0 10px 0 14px; border-radius: 999px;
-  background: linear-gradient(135deg, rgba(var(--gw-ink), .12), rgba(var(--gw-ink), .02) 45%, rgba(var(--gw-ink), .06)), var(--gw-glass);
-  -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
+  background: var(--gw-sheen), var(--gw-glass);
+  -webkit-backdrop-filter: var(--gw-backdrop-minor); backdrop-filter: var(--gw-backdrop-minor);
   border: 1px solid var(--gw-line);
-  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .24), inset 0 -1px 0 rgba(0,0,0,.22), var(--gw-shadow-s);
+  box-shadow: var(--gw-rim-hi), var(--gw-rim-lo), var(--gw-shadow-s);
   color: var(--gw-text-2); font-size: 13px; font-weight: 500; line-height: 1; text-transform: none;
 }
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root .MuiTypography-root { font-size: inherit; font-weight: inherit; line-height: inherit; letter-spacing: 0; }
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root .MuiSvgIcon-root { width: 18px; height: 18px; }
-/* One centre line for chip, Play pill and view button (the pill was nudged 4px down by an inherited margin) */
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { margin: 0 !important; }
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root:hover { background-color: var(--gw-fill-2); }
 
 /* Toasts */
@@ -244,10 +235,6 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-ro
 .MuiButtonGroup-contained .MuiButtonGroup-grouped:first-of-type:hover { background: rgba(var(--gw-ink), .88); }
 .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: 36px; padding: 0; background: var(--gw-fill-2); color: var(--gw-text); }
 .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type):hover { background: var(--gw-fill-3); }
-header .MuiToolbar-root:not(:first-child) > .MuiStack-root { gap: 6px; }
-
-/* Menus sit 8px clear of the control that opened them */
-.MuiMenu-paper { margin-top: 8px; }
 
 /* Library pages use the same soft header fade as the home page: no extra scrim,
    so artwork stays visible and the two pill rows simply float over it. */
@@ -255,9 +242,10 @@ header .MuiToolbar-root:not(:first-child) > .MuiStack-root { gap: 6px; }
 /* Action sheets (item "more" menu, legacy): one glass panel, same rhythm as MUI menus.
    Specificity is raised because the legacy sheet ships rules with em-based padding/radius. */
 html body .dialog.actionSheet { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
-html body .actionSheetContent { border-radius: var(--gw-radius-l); padding: 0; min-width: 220px; background-color: rgba(var(--gw-raise), .9); -webkit-backdrop-filter: blur(var(--gw-blur)); backdrop-filter: blur(var(--gw-blur)); }
-html body .actionSheetScroller { padding: 8px; }
-html body .actionSheetContent .actionSheetMenuItem { min-height: 40px; padding: 9px 14px; margin: 1px 0; border-radius: 10px; gap: 12px; font-size: 14px; }
+html body .actionSheetContent { border-radius: var(--gw-radius-l); padding: 0; min-width: 220px; background-color: rgba(var(--gw-raise), .9); }
+/* The scroller's padding must not widen it past the panel (it did, clipping the right edge) */
+html body .actionSheetScroller { padding: 8px; box-sizing: border-box; width: 100%; max-height: calc(100vh - 170px); }
+html body .actionSheetContent .actionSheetMenuItem { min-height: 40px; padding: 9px 14px; margin: 2px 0; border-radius: 10px; gap: 12px; font-size: 14px; }
 html body .actionSheetContent .actionSheetMenuItem .actionsheetMenuItemIcon { width: 20px; min-width: 20px; margin: 0 !important; font-size: 20px; color: var(--gw-text-2); }
 html body .actionSheetContent .actionSheetMenuItem .listItemBody { padding: 0 !important; margin: 0 !important; }
 html body .actionSheetContent .actionSheetMenuItem .listItemBodyText { padding: 0 !important; font-weight: 500; }
@@ -272,8 +260,7 @@ html body .formDialogFooter { border-top: 1px solid var(--gw-line); padding: 14p
 html body .formDialogHeaderTitle { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
 html body .dialog-fixedSize.dialog-small { width: min(560px, 92vw); height: auto; max-height: 86vh; }
 
-/* Popovers (filter, SyncPlay, streams anchor): sit clear of their pill, like menus */
-.MuiPopover-paper { margin-top: 8px; }
+/* Popovers (filter, SyncPlay, streams anchor): accordion rows in the same rhythm as menus */
 .MuiPopover-paper:has(> .MuiAccordion-root) { padding: 8px; }
 .MuiPopover-paper > .MuiAccordion-root { background: transparent; box-shadow: none; border-radius: 10px; margin: 1px 0; transition: background-color var(--gw-fast); }
 .MuiPopover-paper > .MuiAccordion-root::before { display: none; }
@@ -306,17 +293,13 @@ html body :is(.MuiPopover-paper, .MuiMenu-list, .MuiPopover-paper > .MuiList-roo
 /* Visible keyboard focus on menu rows (a fill alone is not enough contrast) */
 html body :is(.MuiMenuItem-root, .actionSheetMenuItem):focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: -2px; }
 
-/* The view-switcher menu ("Movies") only needs to be as wide as its longest row */
-html body .MuiMenu-paper { min-width: 0; }
 /* Tooltips (header, player): small faux-glass chips */
 html body .MuiTooltip-tooltip {
-  background: linear-gradient(135deg, rgba(var(--gw-ink), .14), rgba(var(--gw-ink), .03) 45%, rgba(var(--gw-ink), .07)), rgba(var(--gw-raise), .92);
+  background: var(--gw-sheen), rgba(var(--gw-raise), .92);
   color: var(--gw-text); border: 1px solid var(--gw-line); border-radius: var(--gw-radius-s);
-  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .2), var(--gw-shadow-s);
+  box-shadow: var(--gw-rim-hi), var(--gw-shadow-s);
   font-size: 12px; font-weight: 500; line-height: 1.2; padding: 6px 10px; letter-spacing: 0;
 }
 
-/* Action sheet scroller: padding must not widen it past the panel (it did, clipping the right edge) */
-html body .actionSheetScroller { box-sizing: border-box; width: 100%; max-height: calc(100vh - 170px); }
 html body .actionSheetMenuItem .actionsheetListItemBody { font-weight: 500; }
 html body .actionSheetItemAsideText { color: var(--gw-text-2); font-size: 13px; margin-inline-start: 28px; text-shadow: none; }
