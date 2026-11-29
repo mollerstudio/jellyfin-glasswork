@@ -3,9 +3,15 @@
 
    HARD RULE (DESIGN.md "TV focus"): moving focus causes no layout shift and
    no expensive repaint. Focus may only change transform, opacity, outline or
-   box-shadow, never border, padding, margin or size. Transitions name their
-   property. Cards transition transform only (<= 150ms); nothing else on a
-   card animates. No will-change, no filter, no blurred shadow on focus.
+   box-shadow, plus an instant (untransitioned) fill or colour; never border,
+   padding, margin or size. Cards transition transform only (120ms); nothing
+   else animates. No will-change, no filter, no blurred shadow on focus.
+
+   OLD TV BROWSERS: webOS <= 22 and Tizen <= 6.5 run Chromium < 88, which drops
+   a WHOLE rule when its selector contains :is() or :where(), and Chromium < 105
+   drops :has(). So this file writes plain comma-separated selector lists, and
+   any rule that needs :has() has an unconditional fallback before it.
+   :not(.a):not(.b), :focus-within (Chromium 60+) are fine.
    ========================================================================== */
 
 .layout-tv {
@@ -20,19 +26,29 @@
   --gw-ring-halo: 0 0 0 6px rgba(var(--gw-base), .55);
 }
 
-/* 10-foot type scale --------------------------------------------------------- */
+/* 10-foot type scale ----------------------------------------------------------
+   Never smaller than Jellyfin's own TV layout or v0.1.8: card title >= 22px,
+   secondary >= 18px, section titles >= 32px, body 20px, meta >= 18px. */
 .layout-tv body { font-size: 20px; }
-.layout-tv :is(.sectionTitle, .sectionTitle-cards) { font-size: 28px; }
-.layout-tv .cardText { font-size: 18px; line-height: 1.35; }
-.layout-tv .cardText-secondary { font-size: 16px; }
-.layout-tv :is(.MuiMenuItem-root, .actionSheetMenuItem, .navMenuOption, .listItemBodyText, .emby-tab-button) { font-size: 20px; }
-html.layout-tv body .actionSheetContent .actionSheetMenuItem { font-size: 20px; }
-.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 19px; padding-inline: 22px; }
+.layout-tv .sectionTitle,
+.layout-tv .sectionTitle-cards { font-size: 32px; }
+.layout-tv .cardText { font-size: 22px; line-height: 1.35; }
+.layout-tv .cardText-secondary { font-size: 18px; }
+.layout-tv .MuiMenuItem-root,
+.layout-tv .actionSheetMenuItem,
+.layout-tv .navMenuOption,
+.layout-tv .listItemBodyText,
+.layout-tv .emby-tab-button { font-size: 21px; }
+html.layout-tv body .actionSheetContent .actionSheetMenuItem { font-size: 21px; }
+.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 20px; padding-inline: 22px; }
 .layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
-.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { font-size: 17px; }
-.layout-tv :is(.fieldDescription, .secondaryText, .listItemBodyText-secondary) { font-size: 17px; }
-.layout-tv :is(.inputLabel, .selectLabel) { font-size: 17px; }
-html.layout-tv body .MuiTooltip-tooltip { font-size: 16px; padding: 8px 14px; }
+.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { font-size: 18px; }
+.layout-tv .fieldDescription,
+.layout-tv .secondaryText,
+.layout-tv .listItemBodyText-secondary,
+.layout-tv .inputLabel,
+.layout-tv .selectLabel { font-size: 18px; }
+html.layout-tv body .MuiTooltip-tooltip { font-size: 18px; padding: 8px 14px; }
 
 /* Header: title-safe insets on both sides */
 html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:first-child { padding-inline: var(--gw-tv-x); }
@@ -44,51 +60,113 @@ html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { padd
 .layout-tv .padded-bottom-page { padding-bottom: var(--gw-tv-y); }
 
 /* Controls: 52px minimum ------------------------------------------------------ */
-.layout-tv :is(.emby-button, .raised, .button-flat, .button-submit, .paper-icon-button-light, .emby-tab-button) { min-height: var(--gw-tap); }
+.layout-tv .emby-button,
+.layout-tv .raised,
+.layout-tv .button-flat,
+.layout-tv .button-submit,
+.layout-tv .paper-icon-button-light,
+.layout-tv .emby-tab-button { min-height: var(--gw-tap); }
 .layout-tv .paper-icon-button-light { min-width: var(--gw-tap); }
-.layout-tv :is(.emby-input, .emby-select-withcolor, .MuiInputBase-root) { min-height: var(--gw-tap); font-size: 20px; }
-.layout-tv .alphaPickerButton { min-width: 40px; min-height: 40px; font-size: 17px; }
+.layout-tv .emby-input,
+.layout-tv .emby-select-withcolor,
+.layout-tv .MuiInputBase-root { min-height: var(--gw-tap); font-size: 20px; }
+/* A-Z picker: 27 letters must fit one column, so the box stays 40px; the 3px ring
+   plus its 6px halo makes the focused target 52px across. */
+.layout-tv .alphaPickerButton { min-width: 40px; min-height: 40px; font-size: 18px; }
 .layout-tv #itemDetailPage .detailButton { width: 60px; height: 60px; }
 .layout-tv #itemDetailPage .detailButton .detailButton-content { width: 28px; height: 28px; }
 .layout-tv #itemDetailPage .btnPlay.detailButton { width: 72px; height: 72px; }
 .layout-tv #itemDetailPage .btnPlay.detailButton .detailButton-content { width: 34px; height: 34px; }
 
+/* No transitions on anything focus moves through: the fill / colour change on
+   focus is instant, so a D-pad step never waits on (or repaints during) a fade. */
+html.layout-tv .paper-icon-button-light,
+html.layout-tv .emby-tab-button,
+html.layout-tv .navMenuOption,
+html.layout-tv .listItem,
+html.layout-tv .MuiMenuItem-root,
+html.layout-tv .actionSheetMenuItem,
+html.layout-tv .MuiListItemButton-root,
+html.layout-tv .programCell,
+html.layout-tv .emby-input,
+html.layout-tv .emby-select-withcolor,
+html.layout-tv .detailButton,
+html.layout-tv .headerButton,
+html.layout-tv .searchfields-txtSearch,
+html.layout-tv .emby-button,
+html.layout-tv .sectionTitleTextButton,
+html.layout-tv .MuiButtonBase-root,
+html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { transition: none; }
+html.layout-tv body .actionSheetContent .actionSheetMenuItem { transition: none; }
+
 /* Focus ---------------------------------------------------------------------
    Jellyfin's TV focus manager moves real DOM focus and adds .show-focus; it
-   does not trigger :focus-visible everywhere. So rings key off :focus on TV
-   and .show-focus:focus anywhere. The ring is a box-shadow (follows the radius
-   on old webOS / Tizen Chromium, where outline is square) plus a dark halo so
-   it reads over bright artwork. Only box-shadow and background change. */
-html.layout-tv :is(.emby-button, .emby-tab-button, .headerButton, .detailButton, .paper-icon-button-light,
-  .MuiButtonBase-root:not(.MuiMenuItem-root):not(.MuiListItemButton-root), .alphaPickerButton, .sectionTitleTextButton,
-  .emby-input, .emby-select-withcolor, .emby-textarea, .MuiInputBase-root, .button-submit):focus,
-html :is(.emby-button, .emby-tab-button, .headerButton, .detailButton, .paper-icon-button-light, .alphaPickerButton).show-focus:focus { outline: none; box-shadow: var(--gw-ring, 0 0 0 3px rgba(var(--gw-ink), .95)), var(--gw-ring-halo, 0 0 0 6px rgba(var(--gw-base), .55)); }
+   does not trigger :focus-visible everywhere. So TV rings key off :focus. The
+   ring is a box-shadow (follows the radius on old webOS / Tizen Chromium, where
+   outline is square) plus a dark halo so it reads over bright artwork. */
+html.layout-tv .emby-button:focus,
+html.layout-tv .emby-tab-button:focus,
+html.layout-tv .headerButton:focus,
+html.layout-tv .detailButton:focus,
+html.layout-tv .paper-icon-button-light:focus,
+html.layout-tv .MuiButtonBase-root:not(.MuiMenuItem-root):not(.MuiListItemButton-root):focus,
+html.layout-tv .alphaPickerButton:focus,
+html.layout-tv .sectionTitleTextButton:focus,
+html.layout-tv .emby-input:focus,
+html.layout-tv .emby-select-withcolor:focus,
+html.layout-tv .emby-textarea:focus,
+html.layout-tv .MuiInputBase-root:focus,
+html.layout-tv .button-submit:focus { outline: none; box-shadow: var(--gw-ring, 0 0 0 3px rgba(var(--gw-ink), .95)), var(--gw-ring-halo, 0 0 0 6px rgba(var(--gw-base), .55)); }
+/* Inputs: the ring alone shows focus; the border keeps its resting colour */
+html.layout-tv .emby-input:focus,
+html.layout-tv .emby-select-withcolor:focus,
+html.layout-tv .emby-textarea:focus { border-color: var(--gw-line); }
 
 /* Rows (menus, sheets, lists, drawer): inset ring plus the selected fill */
-html.layout-tv :is(.actionSheetMenuItem, .MuiMenuItem-root, .MuiListItemButton-root, .listItem, .navMenuOption):focus,
-html :is(.actionSheetMenuItem, .listItem, .navMenuOption).show-focus:focus { outline: none; background: var(--gw-fill-3); box-shadow: inset 0 0 0 3px rgba(var(--gw-ink), .95); }
+html.layout-tv .actionSheetMenuItem:focus,
+html.layout-tv .MuiMenuItem-root:focus,
+html.layout-tv .MuiListItemButton-root:focus,
+html.layout-tv .listItem:focus,
+html.layout-tv .navMenuOption:focus { outline: none; background: var(--gw-fill-3); box-shadow: inset 0 0 0 3px rgba(var(--gw-ink), .95); }
 
 /* Primary ink buttons keep an ink ring offset by a base gap so it is visible */
-.layout-tv :is(.button-submit, #itemDetailPage .btnPlay.detailButton):focus { box-shadow: 0 0 0 3px rgb(var(--gw-base)), 0 0 0 6px rgba(var(--gw-ink), .95); }
+html.layout-tv .button-submit:focus,
+html.layout-tv #itemDetailPage .btnPlay.detailButton:focus { box-shadow: 0 0 0 3px rgb(var(--gw-base)), 0 0 0 6px rgba(var(--gw-ink), .95); }
 
-/* Cards: the card itself gets no ring (that doubled the ring); the poster box
-   scales 4% and carries one ring. Transform + box-shadow only. */
-html.layout-tv .card:focus { outline: none; box-shadow: none; }
-html.layout-tv .card, html.layout-tv .card * { transition: none !important; animation: none !important; }
-html.layout-tv .card .cardBox { transition: transform 120ms linear !important; }
-html.layout-tv .card:focus .cardBox { transform: scale(1.04); }
-html.layout-tv .card .cardScalable { box-shadow: var(--gw-hairline); }
-html.layout-tv .card:focus .cardScalable { box-shadow: var(--gw-ring), var(--gw-ring-halo); }
-html.layout-tv .card:focus .cardBox.visualCardBox { box-shadow: none; background: var(--gw-fill-2); }
-html.layout-tv .card:focus .cardText-first { color: rgb(var(--gw-ink)); }
+/* Cards -----------------------------------------------------------------------
+   On Jellyfin 12.4 the .card has no tabindex: focus lands on the inner
+   a.cardImageContainer (or a card overlay button), so every card rule keys off
+   .card:focus-within (plus .card:focus for builds where the card is the button).
+   Only the poster box (.cardScalable) scales 4% and carries the one ring; the
+   text below stays put and sharp. The focused element itself draws nothing. */
+html.layout-tv .card:focus,
+html.layout-tv .card .cardImageContainer:focus,
+html.layout-tv .card .cardOverlayButton:focus,
+html.layout-tv .card .itemAction:focus,
+html.layout-tv .card a:focus,
+html.layout-tv .card button:focus { outline: none; box-shadow: none; }
+html.layout-tv .card,
+html.layout-tv .card * { transition: none !important; animation: none !important; }
+html.layout-tv .card .cardScalable { transition: transform 120ms linear !important; box-shadow: var(--gw-hairline); }
+html.layout-tv .card .cardBox { transform: none; }
+html.layout-tv .card:focus .cardScalable,
+html.layout-tv .card:focus-within .cardScalable { transform: scale(1.04); box-shadow: var(--gw-ring), var(--gw-ring-halo); }
+html.layout-tv .card:focus .cardBox.visualCardBox,
+html.layout-tv .card:focus-within .cardBox.visualCardBox { box-shadow: none; background: var(--gw-fill-2); }
+html.layout-tv .card:focus .cardText-first,
+html.layout-tv .card:focus-within .cardText-first,
+html.layout-tv .card:focus .cardText-first a,
+html.layout-tv .card:focus-within .cardText-first a { color: rgb(var(--gw-ink)); }
 
 /* Card focus affordance without hover: a bottom scrim and, on playable items,
    a play disc. Drawn as pseudo-elements on the poster (no DOM, no transition). */
-html.layout-tv .card:focus .cardScalable::before {
-  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+html.layout-tv .card:focus .cardScalable::before,
+html.layout-tv .card:focus-within .cardScalable::before {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; pointer-events: none; border-radius: inherit;
   background: linear-gradient(to top, rgba(var(--gw-scrim), .55), rgba(var(--gw-scrim), 0) 45%);
 }
-html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([data-type="CollectionFolder"]):focus .cardScalable::after {
+html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([data-type="CollectionFolder"]):focus .cardScalable::after,
+html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([data-type="CollectionFolder"]):focus-within .cardScalable::after {
   content: ""; position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none;
   width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
   background: rgb(var(--gw-on-art));
@@ -97,39 +175,77 @@ html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([
 }
 
 /* The ring would be clipped by the row scroller: give rows room to show it */
-.layout-tv .emby-scroller { padding-block: 10px; }
+.layout-tv .emby-scroller { padding-block: 16px; }
 
-/* Details page on TV: a stable two-column layout. The poster scrolls with the
-   page (absolute, not fixed: no per-frame repaint) and is capped by height so
-   it never runs off a 16:9 screen. */
-@media (min-width: 1100px) {
-  .layout-tv { --gw-poster: min(18vw, 30vh); }
+/* Details page on TV --------------------------------------------------------
+   A stable two-column layout from 900px (Android / Fire TV report ~960x540 CSS
+   px). The wrapper is the containing block, so the poster sits at the left
+   gutter and the whole text column is padded past it: nothing overlaps, and
+   the poster scrolls with the page (absolute, not fixed: no per-frame
+   repaint). The poster is capped by height so it fits a 16:9 screen.
+   20 / 50 / 70's phone and tablet stacked rules are scoped to
+   html:not(.layout-tv), so this block is self-contained. */
+@media (min-width: 900px) {
+  .layout-tv { --gw-poster: 18vw; }
+  @supports (width: min(1px, 2px)) { .layout-tv { --gw-poster: min(18vw, 30vh); } }
   html.layout-tv #itemDetailPage .detailPageWrapperContainer {
+    position: relative;
     padding: 8vh var(--gw-tv-x) var(--gw-tv-y) calc(var(--gw-tv-x) + var(--gw-poster) + 48px);
   }
-  html.layout-tv #itemDetailPage .detailImageContainer.hide-mobile .card {
-    position: absolute; left: var(--gw-tv-x); top: 8vh; width: var(--gw-poster);
+  /* Nothing between the wrapper and the poster may be a containing block */
+  html.layout-tv #itemDetailPage .detailPagePrimaryContainer,
+  html.layout-tv #itemDetailPage .detailPageSecondaryContainer,
+  html.layout-tv #itemDetailPage .detailPageContent,
+  html.layout-tv #itemDetailPage .detailRibbon,
+  html.layout-tv #itemDetailPage .detailImageContainer { position: static; transform: none; }
+  /* The wrapper owns the gutters: inner padded-* helpers would double them */
+  html.layout-tv #itemDetailPage .detailPagePrimaryContainer,
+  html.layout-tv #itemDetailPage .detailPageSecondaryContainer,
+  html.layout-tv #itemDetailPage .detailPageContent,
+  html.layout-tv #itemDetailPage .detailPagePrimaryContent,
+  html.layout-tv #itemDetailPage .detailRibbon { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0; margin-right: 0; width: auto; max-width: none; }
+  html.layout-tv #itemDetailPage .detailPagePrimaryContainer,
+  html.layout-tv #itemDetailPage .detailPageSecondaryContainer { display: block; }
+  html.layout-tv #itemDetailPage .detailRibbon {
+    background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    margin-top: 0; margin-bottom: 0; height: auto;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 22px;
   }
+  html.layout-tv #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 100%; min-width: 0; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
+  html.layout-tv #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
+  html.layout-tv #itemDetailPage .detailSection { padding: 0; margin: 0; width: auto; max-width: none; }
+  html.layout-tv #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; width: 0; height: 0; margin: 0; padding: 0; }
+  html.layout-tv #itemDetailPage .detailImageContainer.hide-mobile .card {
+    position: absolute; left: var(--gw-tv-x); top: 8vh; right: auto; bottom: auto;
+    width: var(--gw-poster); height: auto; margin: 0; transform: none;
+  }
+  html.layout-tv #itemDetailPage .detailImageContainer .cardBox,
+  html.layout-tv #itemDetailPage .detailImageContainer .cardScalable { width: 100%; height: auto; margin: 0; }
+  html.layout-tv #itemDetailPage .detailLogo,
+  html.layout-tv #itemDetailPage .itemBackdrop { display: none; }
 }
 .layout-tv #itemDetailPage .itemName { font-size: 52px; text-shadow: none; }
-.layout-tv #itemDetailPage .itemMiscInfo { font-size: 19px; gap: 8px 20px; }
-.layout-tv #itemDetailPage .mediaInfoOfficialRating { font-size: 16px; }
-.layout-tv #itemDetailPage p.overview { font-size: 21px; line-height: 1.55; max-width: 60ch; }
-.layout-tv #itemDetailPage .detailsGroupItem { font-size: 18px; }
-.layout-tv #itemDetailPage .detailsGroupItem .label { flex-basis: 140px; width: 140px; }
+.layout-tv #itemDetailPage .itemMiscInfo { font-size: 20px; gap: 8px 20px; flex-wrap: wrap; }
+.layout-tv #itemDetailPage .mediaInfoOfficialRating { font-size: 18px; }
+.layout-tv #itemDetailPage p.overview { font-size: 22px; line-height: 1.55; max-width: 60ch; }
+.layout-tv #itemDetailPage .detailsGroupItem { font-size: 20px; }
+.layout-tv #itemDetailPage .detailsGroupItem .label { flex-basis: 150px; width: 150px; }
 .layout-tv #itemDetailPage .trackSelections .selectLabel { font-size: 18px; }
-.layout-tv #itemDetailPage .mainDetailButtons { gap: 14px; }
-.layout-tv #itemDetailPage :is(.itemTags, .itemExternalLinks) { font-size: 17px; }
+.layout-tv #itemDetailPage .mainDetailButtons { gap: 14px; flex-wrap: wrap; }
+.layout-tv #itemDetailPage .itemTags,
+.layout-tv #itemDetailPage .itemExternalLinks { font-size: 18px; }
 
-/* Library pages: the second toolbar does not float over the posters. The app
-   bar gets a near-opaque top band and the grid starts below both toolbars. */
+/* Library pages: the second toolbar does not float over the posters. The grid
+   starts below both toolbars (unconditional, so old TV browsers without :has()
+   get it too); the app bar gets a near-opaque band where :has() exists. */
+html.layout-tv .libraryPage .itemsContainer.vertical-wrap { padding-top: calc(var(--gw-tap) + 48px); }
+/* (and the same where :has() exists, to beat 20-surfaces' 72px :has() rule) */
+html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: calc(var(--gw-tap) + 48px); }
 html.layout-tv header.MuiAppBar-root:has(> .MuiToolbar-root:not(:first-child)) {
   background: linear-gradient(to bottom, rgba(var(--gw-base), .97) 78%, rgba(var(--gw-base), 0));
 }
-html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap {
-  padding-top: calc(var(--gw-tap) + 48px);
-}
 
-/* No ambient motion on TV */
-.layout-tv body:has(#loginPage:not(.hide))::before,
-.layout-tv body:has(#loginPage:not(.hide))::after { animation: none; will-change: auto; }
+/* No ambient motion on TV (the login drift needs :has(), so this is a no-op on
+   old browsers, which never start it) */
+.layout-tv body::before,
+.layout-tv body::after { animation: none; }

@@ -8,18 +8,18 @@
    Abyss, built from cheap properties only: no blur, no filters, no scaling). */
 @media (min-width: 1100px) {
   :root { --gw-poster: clamp(220px, 19vw, 340px); }
-  #itemDetailPage .detailPageWrapperContainer { padding: 18vh var(--gw-gutter) 64px calc(var(--gw-gutter) + var(--gw-poster) + 56px); position: relative; }
-  #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; height: 0; }
-  #itemDetailPage .detailImageContainer.hide-mobile .card { position: fixed; left: var(--gw-gutter); top: calc(var(--gw-header) + 12vh); width: var(--gw-poster); height: auto; }
-  #itemDetailPage .detailImageContainer .cardBox, #itemDetailPage .detailImageContainer .cardScalable { width: 100%; height: auto; aspect-ratio: 2 / 3; }
-  #itemDetailPage .detailPagePrimaryContainer, #itemDetailPage .detailPageSecondaryContainer { padding: 0; display: block; }
-  #itemDetailPage .detailRibbon { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; height: auto; }
-  #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 900px; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
-  #itemDetailPage .detailPagePrimaryContent, #itemDetailPage .detailPagePrimaryContent.padded-right,
-  #itemDetailPage .detailPageSecondaryContainer.padded-left, #itemDetailPage .detailPageSecondaryContainer .padded-right { padding: 0 !important; }
-  #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
-  #itemDetailPage .detailSection { padding: 0; margin: 0; width: auto; max-width: none; }
-  #itemDetailPage .detailLogo, #itemDetailPage .itemBackdrop { display: none; }
+  html:not(.layout-tv) #itemDetailPage .detailPageWrapperContainer { padding: 18vh var(--gw-gutter) 64px calc(var(--gw-gutter) + var(--gw-poster) + 56px); position: relative; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; height: 0; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer.hide-mobile .card { position: fixed; left: var(--gw-gutter); top: calc(var(--gw-header) + 12vh); width: var(--gw-poster); height: auto; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardBox, html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardScalable { width: 100%; height: auto; aspect-ratio: 2 / 3; }
+  html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContainer, html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer { padding: 0; display: block; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; height: auto; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 900px; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
+  html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContent, html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContent.padded-right,
+  html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer.padded-left, html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer .padded-right { padding: 0 !important; }
+  html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
+  html:not(.layout-tv) #itemDetailPage .detailSection { padding: 0; margin: 0; width: auto; max-width: none; }
+  html:not(.layout-tv) #itemDetailPage .detailLogo, html:not(.layout-tv) #itemDetailPage .itemBackdrop { display: none; }
 }
 /* Hero: the shared .backdropImage is faded by one vertical mask and one flat dim,
    then fades out entirely as the page scrolls (scroll-driven; harmless where unsupported). */
@@ -32,12 +32,12 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 }
 /* Phones and tablets: transparent ribbon over the hero, everything left-aligned */
 @media (max-width: 1099px) {
-  #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; margin-top: 18svh; }
-  #itemDetailPage .infoWrapper, #itemDetailPage .nameContainer, #itemDetailPage .itemMiscInfo, #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
-  #itemDetailPage .itemName { font-size: clamp(26px, 7vw, 36px); text-align: left; }
-  #itemDetailPage .detailLogo { display: none; }
-  #itemDetailPage .itemBackdrop { display: none; }
-  #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius); }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; margin-top: 18svh; }
+  html:not(.layout-tv) #itemDetailPage .infoWrapper, html:not(.layout-tv) #itemDetailPage .nameContainer, html:not(.layout-tv) #itemDetailPage .itemMiscInfo, html:not(.layout-tv) #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
+  html:not(.layout-tv) #itemDetailPage .itemName { font-size: clamp(26px, 7vw, 36px); text-align: left; }
+  html:not(.layout-tv) #itemDetailPage .detailLogo { display: none; }
+  html:not(.layout-tv) #itemDetailPage .itemBackdrop { display: none; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius); }
 }
 #itemDetailPage .detailPageWrapperContainer { background: none !important; }
 #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); }
@@ -167,6 +167,9 @@ html body .sectionTitleTextButton * { background: transparent !important; box-sh
 .sectionTitleTextButton .material-icons { transition: transform var(--gw-fast); }
 .sectionTitleTextButton:hover .material-icons, .sectionTitleTextButton:focus-visible .material-icons { transform: translateX(3px); }
 .sectionTitleTextButton:focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: 4px; }
+/* Light theme: section titles at the top of home sit over the dark backdrop art.
+   --gw-title-halo is a soft base-coloured glow there, and none in dark theme. */
+.sectionTitle, .sectionTitle-cards, .sectionTitleTextButton { text-shadow: var(--gw-title-halo); }
 
 /* Login: a calm, slow glow behind the glass cards. Two soft radial lights drift on
    transform only (compositor work, no repaint, no filters). Off for reduced motion
@@ -192,7 +195,11 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 /* Season / episode / album / artist / person / playlist / collection details */
 #itemDetailPage .parentName, #itemDetailPage .parentNameLast { color: var(--gw-text-2); font-weight: 500; }
 #itemDetailPage .parentName a:hover, #itemDetailPage a.parentName:hover { color: var(--gw-text); }
-#itemDetailPage :is(.btnReplay, .btnPlayTrailer, .btnDownload, .btnSplitVersions, .btnMoreCommands) { color: var(--gw-text); }
+#itemDetailPage .btnReplay,
+#itemDetailPage .btnPlayTrailer,
+#itemDetailPage .btnDownload,
+#itemDetailPage .btnSplitVersions,
+#itemDetailPage .btnMoreCommands { color: var(--gw-text); }
 .moreFromSeasonSection .sectionTitle, .moreFromArtistSection .sectionTitle { font-size: 1.15em; }
 #itemDetailPage .itemOverview, #itemDetailPage .overview-controls { color: var(--gw-text-2); }
 #itemDetailPage .childrenItemsContainer .listItem { border-radius: var(--gw-radius); }
@@ -200,9 +207,12 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 
 /* Tables (media info, track lists, plugin pages) */
 .detailTable { border-collapse: collapse; width: 100%; font-size: 14px; }
-.detailTable :is(th, .detailTableHeaderCell) { color: var(--gw-text-3); font-weight: 600; text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--gw-line-strong); }
-.detailTable :is(td, .detailTableBodyCell) { color: var(--gw-text); padding: 8px 12px; border-bottom: 1px solid var(--gw-line); }
-.detailTable tr:last-child :is(td, .detailTableBodyCell) { border-bottom: 0; }
+.detailTable th,
+.detailTable .detailTableHeaderCell { color: var(--gw-text-3); font-weight: 600; text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--gw-line-strong); }
+.detailTable td,
+.detailTable .detailTableBodyCell { color: var(--gw-text); padding: 8px 12px; border-bottom: 1px solid var(--gw-line); }
+.detailTable tr:last-child td,
+.detailTable tr:last-child .detailTableBodyCell { border-bottom: 0; }
 .mediaInfoContent, .mediaInfoStreamType { color: var(--gw-text); }
 .mediaInfoLabel { color: var(--gw-text-3); }
 
@@ -224,17 +234,31 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 .alphaPicker-fixed-right .alphaPickerButton { border-radius: 999px; }
 
 /* Settings pages: one calm panel per section, same rhythm as the settings menu */
-:is(#homeScreenPreferencesPage, #displayPreferencesPage, #languagePreferencesPage, #subtitlesPreferencesPage, #playbackPreferencesPage, #controlsPreferencesPage, #userProfilePage, #quickConnectPreferencesPage) .verticalSection:not(.verticalSection .verticalSection) {
+#homeScreenPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#displayPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#languagePreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#subtitlesPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#playbackPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#controlsPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#userProfilePage .verticalSection:not(.verticalSection .verticalSection),
+#quickConnectPreferencesPage .verticalSection:not(.verticalSection .verticalSection) {
   background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); border-radius: var(--gw-radius-l);
   padding: 16px 18px 6px; margin-bottom: 16px;
 }
-:is(#homeScreenPreferencesPage, #displayPreferencesPage, #languagePreferencesPage, #subtitlesPreferencesPage, #playbackPreferencesPage, #controlsPreferencesPage, #userProfilePage) .sectionTitle { font-size: 17px; font-weight: 650; margin-top: 4px; }
+#homeScreenPreferencesPage .sectionTitle,
+#displayPreferencesPage .sectionTitle,
+#languagePreferencesPage .sectionTitle,
+#subtitlesPreferencesPage .sectionTitle,
+#playbackPreferencesPage .sectionTitle,
+#controlsPreferencesPage .sectionTitle,
+#userProfilePage .sectionTitle { font-size: 17px; font-weight: 650; margin-top: 4px; }
 .homeScreenSettingsContainer .selectContainer, .perLibrarySettings .selectContainer { margin-bottom: 14px; }
 .perLibrarySettings .verticalSection { background: transparent; box-shadow: none; padding-inline: 0; border-top: 1px solid var(--gw-line); border-radius: 0; }
 .perLibrarySettings h3, .perLibrarySettings .sectionTitle { color: var(--gw-text-2); font-size: 14px; font-weight: 600; }
 /* Profile avatar */
 #userProfilePage #image, #userProfilePage .userProfileImage { border-radius: 50%; box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow-s); background-color: var(--gw-fill-2); }
-#userProfilePage :is(#btnAddImage, #btnDeleteImage) { border-radius: 999px; }
+#userProfilePage #btnAddImage,
+#userProfilePage #btnDeleteImage { border-radius: 999px; }
 /* Quick Connect code: big, centred, monospaced digits */
 #txtQuickConnectCode {
   font-size: 28px; font-weight: 650; letter-spacing: .32em; text-align: center; font-variant-numeric: tabular-nums;
@@ -249,7 +273,8 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
    Recording dots use the error red (a recording is a live status). */
 .tvGuideHeader, .guide-headerTimeslots, .guideHeaderDateSelection { background: rgb(var(--gw-base)); color: var(--gw-text); }
 .timeslotHeader, .guide-headerTimeslot { color: var(--gw-text-2); border-color: var(--gw-line); font-variant-numeric: tabular-nums; }
-:is(.channelHeaderCell, .guide-channelHeaderCell) { background: var(--gw-fill-1); border-color: rgb(var(--gw-base)) !important; color: var(--gw-text); }
+.channelHeaderCell,
+.guide-channelHeaderCell { background: var(--gw-fill-1); border-color: rgb(var(--gw-base)) !important; color: var(--gw-text); }
 .guideChannelNumber { color: var(--gw-text-2); font-variant-numeric: tabular-nums; }
 .guideChannelImage { filter: none; }
 html body .programCell {
@@ -261,19 +286,39 @@ html body .programCell:focus, html body .programCell.show-focus:focus { backgrou
 html body .programCell-active, html body .programCell.programCell-active { background: var(--gw-fill-2); }
 .guideProgramName, .guide-programNameCaret, .programIcon { color: inherit; }
 .guideProgramSecondaryInfo { color: var(--gw-text-2); }
-html body :is(.programAccent, .sportsAccent, .newsAccent, .movieAccent, .childAccent, .programAccent-sports, .programAccent-news, .programAccent-movie, .programAccent-kids) { background-color: var(--gw-line-strong) !important; }
-html body :is(.newTvProgram, .liveTvProgram, .premiereTvProgram, .repeatTvProgram) {
+html body .programAccent,
+html body .sportsAccent,
+html body .newsAccent,
+html body .movieAccent,
+html body .childAccent,
+html body .programAccent-sports,
+html body .programAccent-news,
+html body .programAccent-movie,
+html body .programAccent-kids { background-color: var(--gw-line-strong) !important; }
+html body .newTvProgram,
+html body .liveTvProgram,
+html body .premiereTvProgram,
+html body .repeatTvProgram {
   background: transparent !important; color: var(--gw-text) !important;
   border: 1px solid var(--gw-line-strong); border-radius: 6px; padding: 0 6px; font-weight: 600;
 }
-html body :is(.guide-currentTimeIndicatorDot, .currentTimeIndicatorDot) { background: rgb(var(--gw-ink)) !important; border-color: rgb(var(--gw-ink)) !important; }
-html body :is(.currentTimeIndicatorBar, .guide-currentTimeIndicator, .guideCurrentTimeIndicator) { background: rgb(var(--gw-ink)) !important; }
-html body :is(.timerIndicator, .seriesTimerIndicator, .timerIndicator-inactive) { color: rgb(var(--gw-err)); }
+html body .guide-currentTimeIndicatorDot,
+html body .currentTimeIndicatorDot { background: rgb(var(--gw-ink)) !important; border-color: rgb(var(--gw-ink)) !important; }
+html body .currentTimeIndicatorBar,
+html body .guide-currentTimeIndicator,
+html body .guideCurrentTimeIndicator { background: rgb(var(--gw-ink)) !important; }
+html body .timerIndicator,
+html body .seriesTimerIndicator,
+html body .timerIndicator-inactive { color: rgb(var(--gw-err)); }
 html body .timerIndicator-inactive { color: var(--gw-text-3); }
 .guide-date-tab-button { border-radius: 999px; }
 .guide-date-tab-button.emby-tab-button-active { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
 .recordingIndicator, .itemRecordingIndicator { color: rgb(var(--gw-err)); }
 
 /* Plugin configuration pages inherit Custom CSS: no Jellyfin blue there either */
-:is(.pluginConfigurationPage, [data-role="page"][class*="Config"]) :is(a, .button-link) { color: var(--gw-text); }
-:is(.pluginConfigurationPage, [data-role="page"][class*="Config"]) .emby-button.raised.button-submit { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+.pluginConfigurationPage a,
+.pluginConfigurationPage .button-link,
+[data-role="page"][class*="Config"] a,
+[data-role="page"][class*="Config"] .button-link { color: var(--gw-text); }
+.pluginConfigurationPage .emby-button.raised.button-submit,
+[data-role="page"][class*="Config"] .emby-button.raised.button-submit { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
