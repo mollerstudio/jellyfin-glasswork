@@ -23,7 +23,7 @@ A monochrome glass theme for Jellyfin 12+. Quiet, dark, and fast. The artwork (p
 
 Rules:
 - There is **no accent colour**. Active and primary = ink fill with base text (a white pill with black text in dark; the reverse in light).
-- Light theme = dark with `ink` and `base` swapped. Never hard-code white or black in a rule that has to work in both: use the `--gw-*` tokens, and `--gw-scrim` / `--gw-on-art` for anything over artwork. The one place literal colours are allowed is the video player OSD (`60-player.css`), which is always white on a dark picture.
+- Light theme = dark with `ink` and `base` swapped. Never hard-code white or black in a rule that has to work in both: use the `--gw-*` tokens, and `--gw-scrim` / `--gw-on-art` for anything over artwork. Literal colours are allowed in two places only: the video player OSD (`60-player.css`), which is always white on a dark picture, and add-on rules drawn **over artwork** (the Media Bar slideshow controls and text in `addons/mediabar.css`), which are white on a dark image in both themes. Prefer `--gw-scrim` / `--gw-on-art` there in new rules.
 - Third-party colours (plugin blues, Jellyfin `#00a4dc`) are overridden. Favourite hearts and rating stars keep their meaning colour.
 - Body text must stay at least 4.5:1 against what is behind it; `--gw-text-3` is for metadata only; it sits just above 4.5:1 on the page and can dip below it over bright artwork, so never use it for anything the user must read.
 
@@ -36,10 +36,10 @@ Blur is the expensive part. It is allowed on **a short, fixed list**, and nowher
 | Header dock, actions pill | `--gw-backdrop` | Two layers. The avatar / menu disc is faux glass (no blur) |
 | Drawer, menus, popovers, dialogs, action sheets, Enhanced streams panel | `--gw-backdrop` | Only one is ever open |
 | Login card, now-playing bar | `--gw-backdrop` | |
-| Library toolbar pills (count chip, view button), library tab slider | `--gw-backdrop-minor` | **Desktop only.** Faux glass on phone, tablet (`layout-mobile`) and TV |
+| Library toolbar pills (count chip, view button, the centre Play / shuffle pill), library tab slider | `--gw-backdrop-minor` | **Desktop with a fine pointer only.** Faux glass on phone, tablet (`layout-mobile`), any coarse pointer and TV |
 | Player top bar: the back disc and the cast / SyncPlay / streams pill | lens add-on only | Two small elements over video, desktop Chromium. Without the lens they are faux glass |
 
-Never blur: cards, rows, badges, chips on cards, anything repeated, anything over video. Those use **faux glass**: a diagonal sheen gradient (`--gw-sheen`), a tinted fill, a bright inner top rim (`--gw-rim-hi`) and a hairline. It looks like glass and costs nothing.
+Never blur: cards, rows, badges, chips on cards, anything repeated, anything over video. Menus, popovers, action sheets and the streams panel opened **in the player** dock over the picture, so there they are an opaque `rgba(var(--gw-raise), .96)` panel with no blur and no lens (end of `60-player.css`, and the lens generator). Those use **faux glass**: a diagonal sheen gradient (`--gw-sheen`), a tinted fill, a bright inner top rim (`--gw-rim-hi`) and a hairline. It looks like glass and costs nothing.
 
 `--gw-backdrop` is the **single switch** for all blur. No rule may write a literal `blur(...)` in `backdrop-filter`: it reads `var(--gw-backdrop)`, or `var(--gw-backdrop-minor)`, which is derived from it. TV sets it to `none`; mobile lowers it (12px, no saturation) and turns the minor surfaces off; reduced-transparency removes it; `:root { --gw-backdrop: none }` in Custom CSS (lite mode) removes it everywhere, the liquid-glass lens included.
 
@@ -71,22 +71,24 @@ The critic / TMDb tags on posters are part of the card: they stay in place and a
 - Hover on a row, pill or icon button: `--gw-fill-2`. Selected: `--gw-fill-3`. Primary or current page: ink fill.
 - Keyboard focus is always visible: a 2px ring at 90% ink (3:1 or better against any surface), on the element that takes the action, not on its container panel. Menu rows use an inset ring.
 - Motion is short (`--gw-fast` 150ms) and only answers an action. No entrance animations, no looping motion.
-- Touch targets are at least **44px on phone, tablet and any coarse pointer**, 52px on TV. Desktop keeps the designed sizes. One token does it: `--gw-tap` (0 on desktop, 44px touch, 52px TV); size rules write `max(<designed>, var(--gw-tap))`. Was 40px: 44px is the iOS / Material minimum and phone testing showed 32–38px controls were missed.
-- Phone header below 480px: library links collapse to icons and the dock scrolls sideways; Jellyfin Enhanced's random, streams and SyncPlay buttons are hidden from the header (they remain in the launcher / player).
+- Touch targets are at least **44px on phone, tablet and any coarse pointer**, 52px on TV (header buttons too: `--gw-b` is 44px on a coarse pointer below 1100px). Where the visual must stay small (card title links, Media Bar dots, the A–Z rail), a transparent pseudo-element grows the hit area without moving the layout, never so far that two neighbours overlap (card title links: 6px up and down; A–Z letters: sideways only, because 27 letters share the rail height). Desktop keeps the designed sizes. One token does it: `--gw-tap` (0 on desktop, 44px touch, 52px TV); size rules write `max(<designed>, var(--gw-tap))`. Was 40px: 44px is the iOS / Material minimum and phone testing showed 32–38px controls were missed.
+- Phone header below 480px: library links collapse to icons and the dock scrolls sideways; `#randomItemButton`, `#je-active-streams` and `button[aria-label="SyncPlay"]` are hidden from the main header only (`header:not(.videoOsd-appBar)`), so the player keeps SyncPlay and streams. Cast and Search stay.
 - Viewport units: `dvh` for max-heights (with a `vh` fallback line first), `svh` for layout offsets (stable while the address bar moves). Bars, sheets, header and drawer pad with `env(safe-area-inset-*)`.
 
 ## TV focus (hard rule)
 
 Reported on real TVs: themes that animate focus lag on every D-pad step (Abyss uses `transition: all .5s` on cards, full-viewport `filter: blur()` backdrops and staggered section animations). On `layout-tv`:
 
-- Moving focus causes **no layout shift and no expensive repaint**. Focus may change only `transform`, `opacity`, `outline` or `box-shadow`. Never `border`, `padding`, `margin`, `width`/`height` or `font-size` on focus.
-- Every transition names its properties. `transition: all` is banned everywhere.
+- Moving focus causes **no layout shift and no expensive repaint**. Focus may change only `transform`, `opacity`, `outline` or `box-shadow`, plus an **instant** (untransitioned) fill or text colour. Never `border` (width or colour), `padding`, `margin`, `width`/`height` or `font-size` on focus.
+- Nothing focus moves through has a transition on TV (buttons, tabs, rows, menu items, guide cells, inputs, header and details buttons): `transition: none`. Every other transition names its properties. `transition: all` is banned everywhere.
 - Cards transition `transform` only, 120ms linear; everything else inside a card has no transition and no animation.
 - No `will-change` sprinkled on repeated elements, no `filter`, no blurred shadow on focus, no animations.
-- One focus ring per element. Cards: the poster box scales 4% and carries the ring; the card element itself has none. The ring is a `box-shadow` (3px ink + 6px base halo), because old webOS / Tizen Chromium draws `outline` square.
-- Jellyfin's TV focus manager uses real `:focus` plus `.show-focus`, not always `:focus-visible`, so TV rings key off `.layout-tv …:focus` and `.show-focus:focus`.
+- One focus ring per element. Cards: the poster box (`.cardScalable`) scales 4% and carries the ring; the text under it does not scale (stays sharp), and neither the card nor the focused anchor inside it draws anything. The ring is a `box-shadow` (3px ink + 6px base halo), because old webOS / Tizen Chromium draws `outline` square.
+- Jellyfin's TV focus manager uses real `:focus` (plus `.show-focus`), not always `:focus-visible`, so TV rings key off `.layout-tv …:focus`. On 12.4 the `.card` has no tabindex: focus lands on the inner `a.cardImageContainer` or an overlay button, so card rules use `.card:focus-within` (Chromium 60+), with `.card:focus` alongside.
+- **Old TV browsers.** webOS ≤ 22 and Tizen ≤ 6.5 run Chromium < 88, which drops a whole rule whose selector contains `:is()` or `:where()`; Chromium < 105 drops `:has()`. Every rule that targets `layout-tv` or `layout-mobile`, and every shared rule TV depends on (header buttons, menus, focus), is a plain comma-separated selector list. A rule that needs `:has()` gets an unconditional fallback. Also write `top/right/bottom/left` (not `inset`), and put a plain value before any `min()`, `max()`, `env()` or `dvh` line. `perf-count.cjs` fails on `:is(`/`:where(` in a TV or phone rule.
 - Without hover, a focused card shows a bottom scrim and, on playable items, a play disc (pseudo-elements, no DOM).
-- 10-foot sizes: controls ≥52px (`--gw-tap`), body 20px, meta ≥17px, section titles 28px. Gutters and header respect a 5% / 4% overscan safe area (`--gw-tv-x`, `--gw-tv-y`).
+- 10-foot sizes never shrink below Jellyfin's own TV layout: controls ≥52px (`--gw-tap`), body 20px, card titles 22px, secondary and meta ≥18px, menu rows 21px, section titles 32px. Gutters and header respect a 5% / 4% overscan safe area (`--gw-tv-x`, `--gw-tv-y`).
+- Details from 900px wide (Android / Fire TV report about 960×540 CSS px): two columns, poster at the left gutter, text padded past it. The wrapper is the containing block and the poster scrolls with the page; the phone / tablet stacked rules are scoped to `html:not(.layout-tv)`.
 
 ## Motion on the login page
 
@@ -128,10 +130,10 @@ The OSD sits on moving video: no blur except the two small lens elements listed 
 ## Performance rules
 
 - Repeated items (cards, rows, list images, badges) draw a hairline (`--gw-hairline`). On desktop a card may add one small drop (≤6px blur); on phone and TV, nothing. Blurs of 20px or more are only for single open panels.
-- No `will-change` in the theme. No `transition: all`. No animated filters or shadows.
+- No `will-change` in the theme. No `transition: all`. No animated filters or shadows. On phone and TV the theme releases (`will-change: auto`) the layers Jellyfin and plugins leave on cards, the header, the backdrop and inactive Media Bar slides; it never touches the row scrollers or the player.
 - Full-viewport effects (the masked, scroll-driven details hero, the login drift) are desktop-only.
 - Full-screen dialogs are opaque, never blurred.
-- Check with `node scripts/perf-count.cjs dist/glasswork.css addons/*.css`.
+- Check with `node scripts/perf-count.cjs dist/glasswork.css addons/*.css` (exits 1 on `transition: all`, non-`auto` `will-change`, `:is(`/`:where(` in a TV or phone rule, or a literal `blur(` in `backdrop-filter` outside the lens add-on) and `node scripts/verify-minify.cjs`.
 
 ## Surface × tier matrix
 
@@ -149,9 +151,9 @@ What each surface does per tier. **B** = blur (`--gw-backdrop`), **F** = faux gl
 | Now-playing bar | B | B 12px | F | Safe-area bottom |
 | Cards, badges, rating tags | F + small drop | F hairline | F hairline, focus = scale + ring | Never blurred |
 | List rows, queue, tables | — | — | ring on focus | |
-| Details page | — (scroll-masked hero) | — static gradient hero, stacked | — stable two columns, absolute poster | |
+| Details page | — (scroll-masked hero) | — static gradient hero, stacked, meta row wraps | — two columns from 900px, poster at the gutter | |
 | Player OSD | F (+L on 2 elements) | F | F | Fixed white on dark |
-| Media Bar (add-on) | F | F scrim, shorter | F soft scrim, 52px controls | Plugin blur removed everywhere |
+| Media Bar (add-on) | F | F soft scrim, shorter | F soft scrim, 52px controls | Plugin blur removed everywhere. The scrim is an oversized pseudo-element that fades out before any edge: never a background on the text box |
 | Live TV guide | — | — | ring on focus | Monochrome, recording = error red |
 
 ## Checklist before shipping a change

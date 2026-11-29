@@ -322,3 +322,141 @@ light theme on each device.
    anywhere.
 3. Card hover: crisp poster, play disc, quick actions; smaller shadow.
 4. Menus and popovers keep their spacing (8px padding, 2px row gap).
+
+## Fix batch 1
+
+From the live QA pass on Jellyfin 12.4 (Chrome, emulated phone / TV) and the
+static review. Version not bumped, nothing tagged.
+
+### Blockers
+- **B1 TV card focus** (`src/80-tv.css`): every card rule keys off
+  `.card:focus-within` (plus `.card:focus`). Only `.cardScalable` scales 4%
+  (text stays put and sharp) and carries the ring; the focused anchor / overlay
+  button inside the card draws no outline or shadow. Scrim and play disc
+  follow focus-within. Transform + box-shadow only; row scroller padding
+  10 → 16px so the scaled ring is not clipped.
+- **B2 old TV browsers**: no `:is()`/`:where()` left in `src/` or the Media Bar /
+  Enhanced add-ons (only the desktop-only lens add-on keeps them). Expanded by
+  script into plain lists: 20, 30, 50, 60, 70, 80, 90, mediabar, enhanced.
+  `:has()` rules in TV paths got unconditional fallbacks (library grid
+  padding-top on TV; login drift off on TV). The details-hero `:has()` override
+  in 90 only needs to beat a `:has()` rule, so no fallback is needed there.
+- **B3 details**: TV two-column layout from **900px** (was 1100). The wrapper is
+  the containing block (`position: relative`); primary / secondary containers,
+  ribbon and image container are `position: static` and lose their own
+  padded-* gutters, so the poster sits at `left: 5vw` and the text is padded
+  past it (poster + 48px). `--gw-poster` is `18vw`, `min(18vw, 30vh)` under
+  `@supports`. The desktop ≥1100 block and the ≤1099 stacked block in 50, and the
+  tablet block in 70, are scoped to `html:not(.layout-tv)`.
+  Phone / tablet: ribbon, infoWrapper, nameContainer and all `itemMiscInfo` rows
+  get `width: auto; max-width: 100%; min-width: 0; box-sizing: border-box`, the
+  meta rows are `flex-wrap: wrap`.
+- **B4 Media Bar scrim** (`addons/mediabar.css`): `.slide-content` has no
+  background on phone or TV. The scrim is a `::before` (z-index -1 inside the
+  now-isolated block, `overflow: visible`) with negative offsets and a
+  `closest-side` radial that reaches 0 before any edge of its own box.
+
+### Important
+- **I1** `html:root.layout-tv` and `html:root:root` in 90 beat
+  `:root[data-theme="light"]`: light theme keeps the opaque TV / no-blur fills.
+- **I2** TV: `transition: none` on buttons, tabs, rows, menu items, guide cells,
+  inputs, detail / header buttons, search field, dock links. Focused inputs
+  keep their resting border colour (ring only). `.layout-mobile .cardBox
+  { transition: none }` deleted, so the 70-touch press scale works again.
+  DESIGN "TV focus" now allows an instant fill / colour change.
+- **I3** end of `60-player.css` and the lens generator: in the player, menus,
+  popovers, action sheets and the streams panel are `rgba(raise, .96)` with no
+  blur and no lens. No non-`:has()` fallback: browsers without `:has()` are
+  old TV Chromium, where `--gw-backdrop` is already none.
+- **I4** ≤480px header hide: exact `#randomItemButton`, `#je-active-streams`,
+  `button[aria-label="SyncPlay"]` (+ legacy `.headerSyncButton`), only in
+  `header.MuiAppBar-root:not(.videoOsd-appBar)`. Pattern selectors removed.
+- **I5** `@media (pointer: coarse) and (max-width: 1099px)`: `--gw-b: 44px`,
+  `--gw-i: 22px` (the dock already scrolls sideways below 1100px).
+- **I6** library toolbar centre pill reads `--gw-backdrop-minor`; any coarse
+  pointer sets `--gw-backdrop-minor: none`.
+- **I7** `--gw-poster` fallback; plain padding / `right` before the `max(env())`
+  lines in the OSD; `inset` → top/right/bottom/left (TV card scrim, Media Bar
+  dots, card title hit area, A–Z hit area); `vh` before `dvh` on the phone
+  popover max-height.
+- **I8** `.MuiDrawer-paper:focus, :focus-visible { outline: none }`.
+- **I9** TV type: card title 22px, secondary 18px, section titles 32px, menu
+  rows 21px, meta 18px, overview 22px, details meta 20px, tooltips 18px.
+- **I10** card title hit area 6px up/down (was 12px, overlapped); section
+  title links 44px tall on coarse pointers and `layout-mobile`; A–Z letters on
+  phone get a hit area 16px wider (sideways only: 27 letters share the rail
+  height, so vertical growth would overlap); Media Bar dots 44px tall, 20px
+  wide hit areas; scroll buttons also hidden on `layout-mobile`. TV A–Z stays
+  40px (27 letters must fit a column) and the ring + halo make it 52px.
+- **I11** phone / TV: `will-change: auto !important` on cards (card, box,
+  scalable, image container, overlay), `.lazy`, `.skinHeader`, the app bar,
+  backdrop / background containers, and Media Bar inactive slides (+
+  descendants) and dots. Row scrollers and the player untouched. The theme
+  itself still has zero `will-change`.
+- **I12** light theme: menus / popovers / action sheets 96% (lens: 85%);
+  new `--gw-title-halo` token (none in dark; a soft base-coloured glow in light)
+  on section titles.
+
+### Minor
+- `.show-focus:focus` ring and row rules are TV-only now (desktop keeps its 2px ring).
+- Desktop: the env()-only padding on `.nowPlayingBar` and `.dialog-fullscreen`
+  is now `layout-mobile` only, so desktop keeps Jellyfin's own padding.
+- Header dock scroller (≤1099px) has block padding so focus rings fit.
+- DESIGN and code agree: the poster box scales, not the card box.
+- `verify-minify.cjs` compares full style-rule text (comma spacing normalised);
+  `perf-count.cjs` exits 1 on `transition: all`, non-auto `will-change`,
+  `:is(`/`:where(` in a TV/phone rule, literal `blur(` in backdrop-filter
+  outside the lens; warns on `:has(` in TV rules.
+- Minifier: the `;}` pass runs on code parts only (strings and url() untouched).
+- `undefined/tv.png` removed; `.gitignore` added.
+- DESIGN / CLAUDE: add-ons over artwork may use literal colours; hard rule 9
+  (no `:is`/`:where`/bare `:has` in TV or phone paths).
+
+Checks run here: `node build.mjs`, `verify-minify.cjs` (identical, 735 core
+rules), `perf-count.cjs` (13 blurring backdrop-filter rules: +1 for the library
+centre pill, which resolves to none on every tier but desktop-fine-pointer;
+7 rules with a ≥20px shadow; 0 will-change; 0 failures). A mock page with
+`html.layout-tv` at 960×540 confirmed focus-within scales the poster with one
+ring, the TV details poster lands at the gutter with the ribbon and overview
+starting past it, and light theme keeps the 92% TV glass.
+
+### Re-verify live (load `@<sha>` of this branch, dark and light)
+**TV (`layout-tv`, 1920 and ~960 wide)**
+1. D-pad through home rows: ring + 4% scale on the poster only, no ring on the
+   inner anchor, title text unscaled, scrim + play disc, ring not clipped.
+2. Header buttons, dock links, menus, action sheets and the drawer still sized
+   and ringed (the header rules were `:is()` before, so check them on a real
+   webOS / Tizen if you have one).
+3. Details at 1920 and at 960: poster at the left gutter, fully on screen,
+   scrolls with the page; title, meta, all 5 buttons and the overview to its
+   right, nothing covered; ribbon full text-column width.
+4. Library: toolbar and count chip above row 1.
+5. Media Bar: no rectangle or hard edge anywhere around the text; dots and
+   buttons ringed. Type sizes (cards 22, sections 32) readable.
+6. Light theme on TV: opaque menus / header pills (not 62% glass).
+7. `will-change` live count on home (the console snippet above).
+
+**Phone (390)**
+1. Movie details: meta row wraps, rating / tags not clipped, `.infoWrapper`
+   ≤ viewport width.
+2. Header: random, streams, SyncPlay gone; Cast and Search present. In the
+   player top bar SyncPlay and streams are still there.
+3. Media Bar: no dark rectangle, soft fade; dots tappable.
+4. Card press scale back; card title vs year links tap the right one; A–Z rail
+   letters easier to hit; "Movies >" links 44px tall.
+5. Drawer: no white edge when it opens. Light theme: user menu opaque enough
+   over the Media Bar title; home section titles readable over the backdrop.
+
+**Tablet (820, coarse)**: header buttons 44px, dock fits / scrolls; library
+centre pill not blurred.
+
+**Player (desktop + phone)**: open settings / audio / subtitles sheet and the
+streams panel: opaque, no blur, no lens over the video.
+
+**Desktop regression**: 2px keyboard ring on header / tabs (not the TV ring);
+now-playing bar and full-screen dialogs keep Jellyfin's padding; lens still on
+menus outside the player; details two-column layout unchanged at ≥1100.
+
+**Known left as-is**: the settings-page panel rule uses a complex
+`:not(.verticalSection .verticalSection)` (Chromium 88+), so old TV browsers
+show those settings sections without the panel; harmless.

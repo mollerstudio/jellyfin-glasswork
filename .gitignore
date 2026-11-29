@@ -1,0 +1,5 @@
+undefined/
+node_modules/
+/*.png
+screenshots/
+.DS_Store

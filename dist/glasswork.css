@@ -47,6 +47,7 @@
   --gw-rim-hi: inset 0 1px 0 rgba(var(--gw-ink), .24);
   --gw-rim-lo: inset 0 -1px 0 rgba(0, 0, 0, .22);
   --gw-text-halo: 0 1px 2px rgba(0, 0, 0, .35);      /* legibility over a lens */
+  --gw-title-halo: none;                               /* page titles over a backdrop (light theme only) */
 
   /* over artwork: posters, backdrops and video are dark-ish whatever the theme,
      so these do NOT flip in light theme. Card overlays, hero text, OSD.       */
@@ -99,6 +100,8 @@
   --gw-rim-hi: inset 0 1px 0 rgba(255, 255, 255, .8);
   --gw-rim-lo: inset 0 -1px 0 rgba(var(--gw-ink), .06);
   --gw-text-halo: 0 1px 2px rgba(255, 255, 255, .55);
+  /* dark titles over a dark home backdrop: a soft base-coloured glow behind them */
+  --gw-title-halo: 0 0 2px rgba(var(--gw-base), .9), 0 0 12px rgba(var(--gw-base), .85);
 }
 
 /* ==========================================================================
@@ -344,6 +347,9 @@ header.MuiAppBar-root > .MuiToolbar-root:first-child {
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; height: 56px; padding-inline: var(--gw-gutter); margin-top: 0; align-items: center; }
 /* One centre line for chip, Play pill and view button (the pill was nudged 4px down by an inherited margin) */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; gap: 6px; }
+/* The library toolbar's centre pill is a minor surface (blur budget): it matched
+   the dock rule above and got the full --gw-backdrop on every tier. */
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { -webkit-backdrop-filter: var(--gw-backdrop-minor); backdrop-filter: var(--gw-backdrop-minor); }
 body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 72px; }
 .MuiToolbar-root > .MuiBox-root, .je-header-buttons-tray { display: flex; align-items: center; }
 
@@ -367,18 +373,35 @@ header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) {
 }
 .je-header-actions-host .je-header-buttons-tray { gap: 2px; }
 header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child):empty { display: none; }
-header :is(.je-header-actions-host, .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child)) :is(button, a, .headerButton, .MuiIconButton-root) {
+header .je-header-actions-host button,
+header .je-header-actions-host a,
+header .je-header-actions-host .headerButton,
+header .je-header-actions-host .MuiIconButton-root,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) button,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) a,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) .headerButton,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) .MuiIconButton-root {
   width: var(--gw-b) !important; height: var(--gw-b) !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important;
   display: inline-flex; align-items: center; justify-content: center; position: relative;
   background: transparent; box-shadow: none; border-radius: 50% !important; color: var(--gw-text-2) !important;
 }
-header :is(.je-header-actions-host, .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child)) :is(button, a):hover { background: var(--gw-fill-2); color: var(--gw-text) !important; }
-header :is(.je-header-actions-host, .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child)) :is(svg, i, .material-icons) { width: var(--gw-i) !important; height: var(--gw-i) !important; font-size: var(--gw-i) !important; line-height: 1; color: inherit !important; }
+header .je-header-actions-host button:hover,
+header .je-header-actions-host a:hover,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) button:hover,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) a:hover { background: var(--gw-fill-2); color: var(--gw-text) !important; }
+header .je-header-actions-host svg,
+header .je-header-actions-host i,
+header .je-header-actions-host .material-icons,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) svg,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) i,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) .material-icons { width: var(--gw-i) !important; height: var(--gw-i) !important; font-size: var(--gw-i) !important; line-height: 1; color: inherit !important; }
 html body header .je-header-actions-host button.headerButton.headerButtonRight.paper-icon-button-light { width: var(--gw-b) !important; height: var(--gw-b) !important; max-width: var(--gw-b) !important; flex: 0 0 var(--gw-b) !important; box-sizing: border-box !important; }
 
 /* Avatar (and phone menu button): a faux-glass disc (no blur) exactly as tall as
    the pills. The image sits inside with the same 4px padding the pills use. */
-header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) :is(button, .MuiIconButton-root, .headerUserButton),
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) button,
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .MuiIconButton-root,
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .headerUserButton,
 header .MuiToolbar-root > button.MuiIconButton-root {
   width: var(--gw-pill) !important; height: var(--gw-pill) !important; min-width: 0; padding: 0 !important; margin: 0; flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
@@ -387,7 +410,8 @@ header .MuiToolbar-root > button.MuiIconButton-root {
   box-shadow: var(--gw-rim-hi), var(--gw-shadow-s);
 }
 header .MuiToolbar-root > button.MuiIconButton-root svg { width: var(--gw-i); height: var(--gw-i); }
-header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) :is(img, .MuiAvatar-root) { width: var(--gw-b); height: var(--gw-b); border-radius: 50%; object-fit: cover; box-shadow: none; }
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) img,
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .MuiAvatar-root { width: var(--gw-b); height: var(--gw-b); border-radius: 50%; object-fit: cover; box-shadow: none; }
 
 /* Wide screens: avatar left (like Abyss), dock centred on the page */
 @media (min-width: 1100px) {
@@ -434,6 +458,9 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) :
    and no rim; the tint and a soft outer shadow separate it from the page. */
 .mainDrawer, .MuiDrawer-paper { border: 0; border-radius: 0; box-shadow: var(--gw-shadow); }
 .mainDrawer, .MuiDrawer-paper { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); }
+/* MUI focuses the drawer paper when it opens; the browser ring drew a white
+   edge down the screen. The rows inside keep their own visible focus. */
+.MuiDrawer-paper:focus, .MuiDrawer-paper:focus-visible { outline: none; }
 .dialog, .actionSheetContent, .MuiPopover-paper, .MuiDialog-paper { border-radius: var(--gw-radius-l); }
 .dialogBackdrop, .dialogBackdropOpened { background: rgba(var(--gw-base), .55); }
 
@@ -461,7 +488,10 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) :
 .MuiMenuItem-root.Mui-selected, .MuiMenuItem-root.Mui-selected:hover { background: var(--gw-fill-3); }
 .MuiMenuItem-root .MuiListItemIcon-root { min-width: 0; color: var(--gw-text-2); }
 .MuiMenuItem-root .MuiListItemIcon-root svg { width: 20px; height: 20px; }
-.MuiMenuItem-root > :is(.material-icons, i, .MuiListItemIcon-root, svg:first-child) { width: 20px; min-width: 20px; height: 20px; font-size: 20px; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
+.MuiMenuItem-root > .material-icons,
+.MuiMenuItem-root > i,
+.MuiMenuItem-root > .MuiListItemIcon-root,
+.MuiMenuItem-root > svg:first-child { width: 20px; min-width: 20px; height: 20px; font-size: 20px; display: inline-flex; align-items: center; justify-content: center; margin: 0; }
 .MuiMenu-list .MuiDivider-root { margin: 6px 8px; border-color: var(--gw-line); }
 
 /* Library page second toolbar: count, controls, view title */
@@ -561,15 +591,25 @@ html body .dialog-fixedSize.dialog-small { width: min(560px, 92vw); height: auto
    Popovers anchored to a button inside a toolbar pill sit 12px away, because the
    pill adds 4px of its own; the account menu hangs 8px under the avatar disc, so
    the visible gap is the same everywhere. */
-html body :is(.MuiMenu-paper .MuiMenu-list, .MuiPopover-paper > .MuiList-root) { padding: 8px !important; }
+html body .MuiMenu-paper .MuiMenu-list,
+html body .MuiPopover-paper > .MuiList-root { padding: 8px !important; }
 html body .MuiPopover-paper .MuiMenuItem-root { margin: 2px 0; padding: 9px 14px; min-height: 40px; }
 html body .MuiPopover-paper { margin-top: 12px; }
 html body .MuiPopover-paper.MuiMenu-paper { margin-top: 8px; }
 /* Menu panels are focus targets for the keyboard; the rows carry the visible focus state, so the panel needs no ring */
-html body :is(.MuiPopover-paper, .MuiMenu-list, .MuiPopover-paper > .MuiList-root):is(:focus, :focus-visible) { outline: 0; }
+html body .MuiPopover-paper:focus, html body .MuiPopover-paper:focus-visible,
+html body .MuiMenu-list:focus, html body .MuiMenu-list:focus-visible,
+html body .MuiPopover-paper > .MuiList-root:focus, html body .MuiPopover-paper > .MuiList-root:focus-visible { outline: 0; }
 
 /* Visible keyboard focus on menu rows (a fill alone is not enough contrast) */
-html body :is(.MuiMenuItem-root, .actionSheetMenuItem):focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: -2px; }
+html body .MuiMenuItem-root:focus-visible,
+html body .actionSheetMenuItem:focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: -2px; }
+
+/* Light theme: menus over artwork (the Media Bar title showed through the user
+   menu) need a near-opaque tint; white glass at 84-90% is not enough. */
+html[data-theme="light"] body .MuiMenu-paper,
+html[data-theme="light"] body .MuiPopover-paper,
+html[data-theme="light"] body .actionSheetContent { background-color: rgba(var(--gw-raise), .96); }
 
 /* Tooltips (header, player): small faux-glass chips */
 html body .MuiTooltip-tooltip {
@@ -605,7 +645,8 @@ html body .dialog.dialog-fullscreen {
   border-radius: 0; border: 0; box-shadow: none;
   background: rgb(var(--gw-base)); -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-html body :is(.formDialogHeader-clear, .formDialogFooter-clear) { background: transparent; border: 0; box-shadow: none; }
+html body .formDialogHeader-clear,
+html body .formDialogFooter-clear { background: transparent; border: 0; box-shadow: none; }
 html body .formDialogFooter .button-submit { min-height: max(44px, var(--gw-tap)); }
 
 /* ---- src/30-controls.css ---- */
@@ -707,7 +748,9 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
    --------------------------------------------------------------------------- */
 
 /* Jellyfin's dark theme tints focused icon buttons, flat buttons and tabs blue */
-html body :is(.paper-icon-button-light, .button-flat, .emby-tab-button):focus { color: var(--gw-text); }
+html body .paper-icon-button-light:focus,
+html body .button-flat:focus,
+html body .emby-tab-button:focus { color: var(--gw-text); }
 html body .paper-icon-button-light:focus:not(:disabled) { background-color: var(--gw-fill-2); }
 html body .button-link:focus { color: var(--gw-text); }
 
@@ -744,12 +787,15 @@ html body .mdl-radio__inner-circle { background: rgb(var(--gw-ink)); }
 
 /* Ripple stays monochrome; on ink buttons it is base-coloured so it shows */
 .MuiTouchRipple-root { color: rgba(var(--gw-ink), .35); }
-:is(.MuiButton-contained, .MuiButtonGroup-contained .MuiButtonGroup-grouped:first-of-type) .MuiTouchRipple-root { color: rgba(var(--gw-base), .4); }
+.MuiButton-contained .MuiTouchRipple-root,
+.MuiButtonGroup-contained .MuiButtonGroup-grouped:first-of-type .MuiTouchRipple-root { color: rgba(var(--gw-base), .4); }
 
 /* List rows: episodes, tracks, queue, search results, settings --------------- */
 .listItem { transition: background-color var(--gw-fast); }
 @media (hover: hover) {
-  :is(button.listItem, a.listItem, .listItem-button):hover { background: var(--gw-fill-1); }
+  button.listItem:hover,
+  a.listItem:hover,
+  .listItem-button:hover { background: var(--gw-fill-1); }
 }
 .listItem-indexnumberleft { color: var(--gw-text-3); font-variant-numeric: tabular-nums; font-weight: 500; min-width: 2.2em; text-align: center; }
 .listItemImage { border-radius: var(--gw-radius-s); background-color: var(--gw-fill-2); box-shadow: var(--gw-hairline); overflow: hidden; }
@@ -920,18 +966,18 @@ html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color
    Abyss, built from cheap properties only: no blur, no filters, no scaling). */
 @media (min-width: 1100px) {
   :root { --gw-poster: clamp(220px, 19vw, 340px); }
-  #itemDetailPage .detailPageWrapperContainer { padding: 18vh var(--gw-gutter) 64px calc(var(--gw-gutter) + var(--gw-poster) + 56px); position: relative; }
-  #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; height: 0; }
-  #itemDetailPage .detailImageContainer.hide-mobile .card { position: fixed; left: var(--gw-gutter); top: calc(var(--gw-header) + 12vh); width: var(--gw-poster); height: auto; }
-  #itemDetailPage .detailImageContainer .cardBox, #itemDetailPage .detailImageContainer .cardScalable { width: 100%; height: auto; aspect-ratio: 2 / 3; }
-  #itemDetailPage .detailPagePrimaryContainer, #itemDetailPage .detailPageSecondaryContainer { padding: 0; display: block; }
-  #itemDetailPage .detailRibbon { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; height: auto; }
-  #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 900px; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
-  #itemDetailPage .detailPagePrimaryContent, #itemDetailPage .detailPagePrimaryContent.padded-right,
-  #itemDetailPage .detailPageSecondaryContainer.padded-left, #itemDetailPage .detailPageSecondaryContainer .padded-right { padding: 0 !important; }
-  #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
-  #itemDetailPage .detailSection { padding: 0; margin: 0; width: auto; max-width: none; }
-  #itemDetailPage .detailLogo, #itemDetailPage .itemBackdrop { display: none; }
+  html:not(.layout-tv) #itemDetailPage .detailPageWrapperContainer { padding: 18vh var(--gw-gutter) 64px calc(var(--gw-gutter) + var(--gw-poster) + 56px); position: relative; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; height: 0; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer.hide-mobile .card { position: fixed; left: var(--gw-gutter); top: calc(var(--gw-header) + 12vh); width: var(--gw-poster); height: auto; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardBox, html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardScalable { width: 100%; height: auto; aspect-ratio: 2 / 3; }
+  html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContainer, html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer { padding: 0; display: block; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; height: auto; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 900px; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
+  html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContent, html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContent.padded-right,
+  html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer.padded-left, html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer .padded-right { padding: 0 !important; }
+  html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
+  html:not(.layout-tv) #itemDetailPage .detailSection { padding: 0; margin: 0; width: auto; max-width: none; }
+  html:not(.layout-tv) #itemDetailPage .detailLogo, html:not(.layout-tv) #itemDetailPage .itemBackdrop { display: none; }
 }
 /* Hero: the shared .backdropImage is faded by one vertical mask and one flat dim,
    then fades out entirely as the page scrolls (scroll-driven; harmless where unsupported). */
@@ -944,12 +990,12 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 }
 /* Phones and tablets: transparent ribbon over the hero, everything left-aligned */
 @media (max-width: 1099px) {
-  #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; margin-top: 18svh; }
-  #itemDetailPage .infoWrapper, #itemDetailPage .nameContainer, #itemDetailPage .itemMiscInfo, #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
-  #itemDetailPage .itemName { font-size: clamp(26px, 7vw, 36px); text-align: left; }
-  #itemDetailPage .detailLogo { display: none; }
-  #itemDetailPage .itemBackdrop { display: none; }
-  #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius); }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; margin-top: 18svh; }
+  html:not(.layout-tv) #itemDetailPage .infoWrapper, html:not(.layout-tv) #itemDetailPage .nameContainer, html:not(.layout-tv) #itemDetailPage .itemMiscInfo, html:not(.layout-tv) #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
+  html:not(.layout-tv) #itemDetailPage .itemName { font-size: clamp(26px, 7vw, 36px); text-align: left; }
+  html:not(.layout-tv) #itemDetailPage .detailLogo { display: none; }
+  html:not(.layout-tv) #itemDetailPage .itemBackdrop { display: none; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius); }
 }
 #itemDetailPage .detailPageWrapperContainer { background: none !important; }
 #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); }
@@ -1079,6 +1125,9 @@ html body .sectionTitleTextButton * { background: transparent !important; box-sh
 .sectionTitleTextButton .material-icons { transition: transform var(--gw-fast); }
 .sectionTitleTextButton:hover .material-icons, .sectionTitleTextButton:focus-visible .material-icons { transform: translateX(3px); }
 .sectionTitleTextButton:focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: 4px; }
+/* Light theme: section titles at the top of home sit over the dark backdrop art.
+   --gw-title-halo is a soft base-coloured glow there, and none in dark theme. */
+.sectionTitle, .sectionTitle-cards, .sectionTitleTextButton { text-shadow: var(--gw-title-halo); }
 
 /* Login: a calm, slow glow behind the glass cards. Two soft radial lights drift on
    transform only (compositor work, no repaint, no filters). Off for reduced motion
@@ -1104,7 +1153,11 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 /* Season / episode / album / artist / person / playlist / collection details */
 #itemDetailPage .parentName, #itemDetailPage .parentNameLast { color: var(--gw-text-2); font-weight: 500; }
 #itemDetailPage .parentName a:hover, #itemDetailPage a.parentName:hover { color: var(--gw-text); }
-#itemDetailPage :is(.btnReplay, .btnPlayTrailer, .btnDownload, .btnSplitVersions, .btnMoreCommands) { color: var(--gw-text); }
+#itemDetailPage .btnReplay,
+#itemDetailPage .btnPlayTrailer,
+#itemDetailPage .btnDownload,
+#itemDetailPage .btnSplitVersions,
+#itemDetailPage .btnMoreCommands { color: var(--gw-text); }
 .moreFromSeasonSection .sectionTitle, .moreFromArtistSection .sectionTitle { font-size: 1.15em; }
 #itemDetailPage .itemOverview, #itemDetailPage .overview-controls { color: var(--gw-text-2); }
 #itemDetailPage .childrenItemsContainer .listItem { border-radius: var(--gw-radius); }
@@ -1112,9 +1165,12 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 
 /* Tables (media info, track lists, plugin pages) */
 .detailTable { border-collapse: collapse; width: 100%; font-size: 14px; }
-.detailTable :is(th, .detailTableHeaderCell) { color: var(--gw-text-3); font-weight: 600; text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--gw-line-strong); }
-.detailTable :is(td, .detailTableBodyCell) { color: var(--gw-text); padding: 8px 12px; border-bottom: 1px solid var(--gw-line); }
-.detailTable tr:last-child :is(td, .detailTableBodyCell) { border-bottom: 0; }
+.detailTable th,
+.detailTable .detailTableHeaderCell { color: var(--gw-text-3); font-weight: 600; text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--gw-line-strong); }
+.detailTable td,
+.detailTable .detailTableBodyCell { color: var(--gw-text); padding: 8px 12px; border-bottom: 1px solid var(--gw-line); }
+.detailTable tr:last-child td,
+.detailTable tr:last-child .detailTableBodyCell { border-bottom: 0; }
 .mediaInfoContent, .mediaInfoStreamType { color: var(--gw-text); }
 .mediaInfoLabel { color: var(--gw-text-3); }
 
@@ -1136,17 +1192,31 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 .alphaPicker-fixed-right .alphaPickerButton { border-radius: 999px; }
 
 /* Settings pages: one calm panel per section, same rhythm as the settings menu */
-:is(#homeScreenPreferencesPage, #displayPreferencesPage, #languagePreferencesPage, #subtitlesPreferencesPage, #playbackPreferencesPage, #controlsPreferencesPage, #userProfilePage, #quickConnectPreferencesPage) .verticalSection:not(.verticalSection .verticalSection) {
+#homeScreenPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#displayPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#languagePreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#subtitlesPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#playbackPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#controlsPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#userProfilePage .verticalSection:not(.verticalSection .verticalSection),
+#quickConnectPreferencesPage .verticalSection:not(.verticalSection .verticalSection) {
   background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); border-radius: var(--gw-radius-l);
   padding: 16px 18px 6px; margin-bottom: 16px;
 }
-:is(#homeScreenPreferencesPage, #displayPreferencesPage, #languagePreferencesPage, #subtitlesPreferencesPage, #playbackPreferencesPage, #controlsPreferencesPage, #userProfilePage) .sectionTitle { font-size: 17px; font-weight: 650; margin-top: 4px; }
+#homeScreenPreferencesPage .sectionTitle,
+#displayPreferencesPage .sectionTitle,
+#languagePreferencesPage .sectionTitle,
+#subtitlesPreferencesPage .sectionTitle,
+#playbackPreferencesPage .sectionTitle,
+#controlsPreferencesPage .sectionTitle,
+#userProfilePage .sectionTitle { font-size: 17px; font-weight: 650; margin-top: 4px; }
 .homeScreenSettingsContainer .selectContainer, .perLibrarySettings .selectContainer { margin-bottom: 14px; }
 .perLibrarySettings .verticalSection { background: transparent; box-shadow: none; padding-inline: 0; border-top: 1px solid var(--gw-line); border-radius: 0; }
 .perLibrarySettings h3, .perLibrarySettings .sectionTitle { color: var(--gw-text-2); font-size: 14px; font-weight: 600; }
 /* Profile avatar */
 #userProfilePage #image, #userProfilePage .userProfileImage { border-radius: 50%; box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow-s); background-color: var(--gw-fill-2); }
-#userProfilePage :is(#btnAddImage, #btnDeleteImage) { border-radius: 999px; }
+#userProfilePage #btnAddImage,
+#userProfilePage #btnDeleteImage { border-radius: 999px; }
 /* Quick Connect code: big, centred, monospaced digits */
 #txtQuickConnectCode {
   font-size: 28px; font-weight: 650; letter-spacing: .32em; text-align: center; font-variant-numeric: tabular-nums;
@@ -1161,7 +1231,8 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
    Recording dots use the error red (a recording is a live status). */
 .tvGuideHeader, .guide-headerTimeslots, .guideHeaderDateSelection { background: rgb(var(--gw-base)); color: var(--gw-text); }
 .timeslotHeader, .guide-headerTimeslot { color: var(--gw-text-2); border-color: var(--gw-line); font-variant-numeric: tabular-nums; }
-:is(.channelHeaderCell, .guide-channelHeaderCell) { background: var(--gw-fill-1); border-color: rgb(var(--gw-base)) !important; color: var(--gw-text); }
+.channelHeaderCell,
+.guide-channelHeaderCell { background: var(--gw-fill-1); border-color: rgb(var(--gw-base)) !important; color: var(--gw-text); }
 .guideChannelNumber { color: var(--gw-text-2); font-variant-numeric: tabular-nums; }
 .guideChannelImage { filter: none; }
 html body .programCell {
@@ -1173,22 +1244,42 @@ html body .programCell:focus, html body .programCell.show-focus:focus { backgrou
 html body .programCell-active, html body .programCell.programCell-active { background: var(--gw-fill-2); }
 .guideProgramName, .guide-programNameCaret, .programIcon { color: inherit; }
 .guideProgramSecondaryInfo { color: var(--gw-text-2); }
-html body :is(.programAccent, .sportsAccent, .newsAccent, .movieAccent, .childAccent, .programAccent-sports, .programAccent-news, .programAccent-movie, .programAccent-kids) { background-color: var(--gw-line-strong) !important; }
-html body :is(.newTvProgram, .liveTvProgram, .premiereTvProgram, .repeatTvProgram) {
+html body .programAccent,
+html body .sportsAccent,
+html body .newsAccent,
+html body .movieAccent,
+html body .childAccent,
+html body .programAccent-sports,
+html body .programAccent-news,
+html body .programAccent-movie,
+html body .programAccent-kids { background-color: var(--gw-line-strong) !important; }
+html body .newTvProgram,
+html body .liveTvProgram,
+html body .premiereTvProgram,
+html body .repeatTvProgram {
   background: transparent !important; color: var(--gw-text) !important;
   border: 1px solid var(--gw-line-strong); border-radius: 6px; padding: 0 6px; font-weight: 600;
 }
-html body :is(.guide-currentTimeIndicatorDot, .currentTimeIndicatorDot) { background: rgb(var(--gw-ink)) !important; border-color: rgb(var(--gw-ink)) !important; }
-html body :is(.currentTimeIndicatorBar, .guide-currentTimeIndicator, .guideCurrentTimeIndicator) { background: rgb(var(--gw-ink)) !important; }
-html body :is(.timerIndicator, .seriesTimerIndicator, .timerIndicator-inactive) { color: rgb(var(--gw-err)); }
+html body .guide-currentTimeIndicatorDot,
+html body .currentTimeIndicatorDot { background: rgb(var(--gw-ink)) !important; border-color: rgb(var(--gw-ink)) !important; }
+html body .currentTimeIndicatorBar,
+html body .guide-currentTimeIndicator,
+html body .guideCurrentTimeIndicator { background: rgb(var(--gw-ink)) !important; }
+html body .timerIndicator,
+html body .seriesTimerIndicator,
+html body .timerIndicator-inactive { color: rgb(var(--gw-err)); }
 html body .timerIndicator-inactive { color: var(--gw-text-3); }
 .guide-date-tab-button { border-radius: 999px; }
 .guide-date-tab-button.emby-tab-button-active { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
 .recordingIndicator, .itemRecordingIndicator { color: rgb(var(--gw-err)); }
 
 /* Plugin configuration pages inherit Custom CSS: no Jellyfin blue there either */
-:is(.pluginConfigurationPage, [data-role="page"][class*="Config"]) :is(a, .button-link) { color: var(--gw-text); }
-:is(.pluginConfigurationPage, [data-role="page"][class*="Config"]) .emby-button.raised.button-submit { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+.pluginConfigurationPage a,
+.pluginConfigurationPage .button-link,
+[data-role="page"][class*="Config"] a,
+[data-role="page"][class*="Config"] .button-link { color: var(--gw-text); }
+.pluginConfigurationPage .emby-button.raised.button-submit,
+[data-role="page"][class*="Config"] .emby-button.raised.button-submit { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
 
 /* ---- src/60-player.css ---- */
 /* ==========================================================================
@@ -1229,20 +1320,25 @@ html body .videoOsd-appBar > .MuiBox-root {
   margin-left: auto; flex: 0 0 auto; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
   width: auto; height: auto;
 }
-html body .videoOsd-appBar > .MuiBox-root :is(button, .MuiIconButton-root) {
+html body .videoOsd-appBar > .MuiBox-root button,
+html body .videoOsd-appBar > .MuiBox-root .MuiIconButton-root {
   width: var(--gw-b) !important; height: var(--gw-b) !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important;
   border-radius: 50% !important; color: rgba(255, 255, 255, .88); box-sizing: border-box;
   display: inline-flex; align-items: center; justify-content: center; position: relative;
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
-html body .videoOsd-appBar > .MuiBox-root :is(button, .MuiIconButton-root):hover { background: rgba(255, 255, 255, .16); color: #fff; }
-.videoOsd-appBar > .MuiBox-root :is(svg, i, .material-icons) { width: var(--gw-i); height: var(--gw-i); font-size: var(--gw-i); }
+html body .videoOsd-appBar > .MuiBox-root button:hover,
+html body .videoOsd-appBar > .MuiBox-root .MuiIconButton-root:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+.videoOsd-appBar > .MuiBox-root svg,
+.videoOsd-appBar > .MuiBox-root i,
+.videoOsd-appBar > .MuiBox-root .material-icons { width: var(--gw-i); height: var(--gw-i); font-size: var(--gw-i); }
 .videoOsd-appBar > .MuiBox-root .je-as-sup { position: absolute; top: 3px; right: 3px; }
 
 /* Bottom controls */
 html body .videoOsdBottom {
-  padding-inline: max(var(--gw-inset), env(safe-area-inset-left)) max(var(--gw-inset), env(safe-area-inset-right));
-  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  padding-left: var(--gw-inset); padding-right: var(--gw-inset); padding-bottom: 14px; /* no max()/env(): old TV browsers */
+  padding-left: max(var(--gw-inset), env(safe-area-inset-left, 0px)); padding-right: max(var(--gw-inset), env(safe-area-inset-right, 0px));
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
   background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, .34) 65%, transparent); color: #fff;
 }
 .videoOsdBottom .paper-icon-button-light {
@@ -1250,7 +1346,9 @@ html body .videoOsdBottom {
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
 html body .videoOsdBottom .paper-icon-button-light:focus { color: #fff; }
-html body .videoOsdBottom .paper-icon-button-light:is(:hover, :focus-visible, .show-focus:focus) { color: #fff; background: rgba(255, 255, 255, .16); }
+html body .videoOsdBottom .paper-icon-button-light:hover,
+html body .videoOsdBottom .paper-icon-button-light:focus-visible,
+html body .videoOsdBottom .paper-icon-button-light.show-focus:focus { color: #fff; background: rgba(255, 255, 255, .16); }
 .videoOsdBottom .mdl-slider-background-lower { background: #fff; border-radius: 999px; }
 .videoOsdBottom .mdl-slider-background-upper { background: rgba(255, 255, 255, .26); border-radius: 999px; }
 .osdTitle, .osdMediaInfo { text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
@@ -1283,7 +1381,8 @@ html body .videoOsd-appBar .je-as-in-osd, html body .videoOsd-appBar .je-as-in-o
    cover the very controls it came from. Dock it above the control bar, on the right, instead. */
 body:has(#videoOsdPage:not(.hide)) .dialog.actionSheet {
   top: auto !important; left: auto !important; bottom: 108px !important;
-  right: max(var(--gw-inset), env(safe-area-inset-right)) !important;
+  right: var(--gw-inset) !important;
+  right: max(var(--gw-inset), env(safe-area-inset-right, 0px)) !important;
   transform-origin: bottom right;
 }
 body:has(#videoOsdPage:not(.hide)) .dialog.actionSheet .actionSheetContent { min-width: 260px; }
@@ -1339,12 +1438,14 @@ html body .playerStats {
 
 /* Now-playing bar (music): controls, slider, artwork --------------------------- */
 .nowPlayingBar .nowPlayingImage, .nowPlayingBar .nowPlayingBarImage { border-radius: var(--gw-radius-s); box-shadow: var(--gw-hairline); background-color: var(--gw-fill-2); }
-.nowPlayingBar :is(.mediaButton, .paper-icon-button-light) {
+.nowPlayingBar .mediaButton,
+.nowPlayingBar .paper-icon-button-light {
   border-radius: 50%; color: var(--gw-text-2);
   min-width: max(40px, var(--gw-tap)); min-height: max(40px, var(--gw-tap));
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
-.nowPlayingBar :is(.mediaButton, .paper-icon-button-light):hover { background: var(--gw-fill-2); color: var(--gw-text); }
+.nowPlayingBar .mediaButton:hover,
+.nowPlayingBar .paper-icon-button-light:hover { background: var(--gw-fill-2); color: var(--gw-text); }
 .nowPlayingBar .playPauseButton { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
 .nowPlayingBar .playPauseButton:hover { background: rgba(var(--gw-ink), .88); color: rgb(var(--gw-base)); }
 .nowPlayingBarText > :first-child, .nowPlayingBarText .nowPlayingBarPrimaryText { color: var(--gw-text); font-weight: 600; }
@@ -1356,16 +1457,36 @@ html body .playerStats {
 /* Now Playing page (remote control) and queue */
 #nowPlayingPage .nowPlayingPageImage, #nowPlayingPage .nowPlayingImage { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); overflow: hidden; }
 #nowPlayingPage .nowPlayingPageTitle, #nowPlayingPage .nowPlayingTitle { color: var(--gw-text); font-weight: 650; letter-spacing: -.01em; }
-#nowPlayingPage :is(.nowPlayingSecondaryText, .nowPlayingArtist, .nowPlayingAlbum) { color: var(--gw-text-2); }
-#nowPlayingPage :is(.positionTime, .runtime) { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+#nowPlayingPage .nowPlayingSecondaryText,
+#nowPlayingPage .nowPlayingArtist,
+#nowPlayingPage .nowPlayingAlbum { color: var(--gw-text-2); }
+#nowPlayingPage .positionTime,
+#nowPlayingPage .runtime { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
 #nowPlayingPage .paper-icon-button-light { border-radius: 50%; min-width: max(44px, var(--gw-tap)); min-height: max(44px, var(--gw-tap)); }
 #nowPlayingPage .btnPlayPause { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); width: 64px; height: 64px; }
 #nowPlayingPage .btnPlayPause:hover { background: rgba(var(--gw-ink), .88); color: rgb(var(--gw-base)); }
 #nowPlayingPage .mdl-slider-background-lower { background: rgb(var(--gw-ink)); }
 #nowPlayingPage .mdl-slider-background-upper { background: var(--gw-fill-3); }
-#nowPlayingPage :is(.playlistSection, .remoteControlSection) .listItem { border-radius: var(--gw-radius); }
+#nowPlayingPage .playlistSection .listItem,
+#nowPlayingPage .remoteControlSection .listItem { border-radius: var(--gw-radius); }
 #nowPlayingPage .nowPlayingPageUserDataButtons .ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
 #nowPlayingPage .nowPlayingTabs, #nowPlayingPage .headerTabs { margin-block: 12px; }
+
+/* ---------------------------------------------------------------------------
+   No blur over video (blur budget). Menus, popovers, action sheets and the
+   Enhanced streams panel blur on every other page, but in the player they dock
+   over the playing picture, where a backdrop-filter re-blurs every frame. Here
+   they are an opaque tinted panel instead; this also beats the lens add-on.
+   Needs :has(); browsers without it (old TV Chromium) are layout-tv, where
+   --gw-backdrop is already none.
+   --------------------------------------------------------------------------- */
+html body:has(#videoOsdPage:not(.hide)) .actionSheetContent,
+html body:has(#videoOsdPage:not(.hide)) .MuiPopover-paper,
+html body:has(#videoOsdPage:not(.hide)) .MuiMenu-paper,
+html body:has(#videoOsdPage:not(.hide)) .je-as-panel-open {
+  background: rgba(var(--gw-raise), .96) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
 
 /* ---- src/70-touch.css ---- */
 /* ==========================================================================
@@ -1377,10 +1498,14 @@ html body .playerStats {
 /* Touch targets: 44px minimum on anything touch-driven (DESIGN.md). */
 .layout-mobile { --gw-tap: 44px; }
 @media (pointer: coarse) { :root { --gw-tap: 44px; } }
+/* Tablets and other coarse pointers below the desktop breakpoint: 44px header
+   buttons too (20-surfaces sets 36px at <= 1099px for mouse users). TV sets its
+   own 52px in 80-tv.css, which comes later and wins. */
+@media (pointer: coarse) and (max-width: 1099px) { :root { --gw-b: 44px; --gw-i: 22px; } }
 
 /* No 300ms tap delay, no double-tap zoom on controls */
-:is(a, button, input, select, textarea, label, summary, [role="button"], .emby-button, .card, .listItem,
-    .MuiButtonBase-root, .paper-icon-button-light, .navMenuOption, .emby-tab-button) { touch-action: manipulation; }
+a, button, input, select, textarea, label, summary, [role="button"], .emby-button, .card, .listItem,
+.MuiButtonBase-root, .paper-icon-button-light, .navMenuOption, .emby-tab-button { touch-action: manipulation; }
 
 /* Header on phones: one 44px button size, slimmer pill padding, tighter inset */
 @media (max-width: 600px) {
@@ -1395,6 +1520,8 @@ html body .playerStats {
     flex: 0 1 auto; min-width: 0; max-width: 100%;
     overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    /* the scroller clips: leave room for the 3px ring + 6px halo of a focused link */
+    padding-block: max(var(--gw-pp), 6px); scroll-padding-inline: 12px;
   }
   header .MuiToolbar-root > .MuiStack-root::-webkit-scrollbar { display: none; }
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { flex: 0 0 auto; white-space: nowrap; }
@@ -1408,11 +1535,12 @@ html body .playerStats {
     width: var(--gw-b); padding: 0; font-size: 0; gap: 0; justify-content: center;
   }
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-inline: 10px; }
-  html body header .je-header-actions-host :is(
-    [class*="random" i], [id*="random" i], [aria-label*="random" i], [title*="random" i],
-    [class*="je-as-"]:not(.je-as-sup):not(.je-as-icon), :has(> .je-as-icon), :has(> .je-as-sup),
-    .headerSyncButton, [class*="syncplay" i], [aria-label*="syncplay" i], [title*="syncplay" i]
-  ) { display: none !important; }
+  /* Exact identifiers (checked live on 12.4), and only in the main header: the
+     player's own top bar keeps SyncPlay and streams. Cast and Search stay. */
+  html body header.MuiAppBar-root:not(.videoOsd-appBar) #randomItemButton,
+  html body header.MuiAppBar-root:not(.videoOsd-appBar) #je-active-streams,
+  html body header.MuiAppBar-root:not(.videoOsd-appBar) button[aria-label="SyncPlay"],
+  html body header.MuiAppBar-root:not(.videoOsd-appBar) .headerSyncButton { display: none !important; }
 }
 
 /* Touch-size controls ------------------------------------------------------- */
@@ -1433,18 +1561,24 @@ html body .MuiPopover-paper .MuiMenuItem-root { min-height: max(40px, var(--gw-t
 /* Card overlay buttons and the card title link */
 .cardOverlayButton { min-width: max(38px, var(--gw-tap)); min-height: max(38px, var(--gw-tap)); }
 /* Title links under posters are one text line tall. On touch the hit area grows
-   12px up and down without moving the layout (clip margin lets it escape the
-   ellipsis clip where supported; elsewhere the poster is the bigger target). */
+   6px up and down without moving the layout, which is as far as it can go before
+   the title and year links of the same card overlap (clip margin lets it escape
+   the ellipsis clip where supported; elsewhere the poster is the bigger target). */
 @media (pointer: coarse) {
-  .cardText { overflow: clip; overflow-clip-margin: 12px; }
+  .cardText { overflow: clip; overflow-clip-margin: 6px; }
   .cardText a.textActionButton { position: relative; }
-  .cardText a.textActionButton::before { content: ""; position: absolute; inset: -12px -4px; }
+  .cardText a.textActionButton::before { content: ""; position: absolute; top: -6px; right: -4px; bottom: -6px; left: -4px; }
+  /* "Movies >" section links: a 44px tall target */
+  .sectionTitleTextButton { min-height: 44px; display: inline-flex; align-items: center; }
 }
+.layout-mobile .sectionTitleTextButton { min-height: 44px; display: inline-flex; align-items: center; }
 
 /* Safe areas: bottom bars and sheets keep clear of the home indicator */
-.nowPlayingBar { padding-bottom: env(safe-area-inset-bottom, 0px); padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
+.layout-mobile .nowPlayingBar { padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 html body .actionSheet:not(.centeredDialog) { margin-bottom: env(safe-area-inset-bottom, 0px); }
-html body .dialog-fullscreen { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; }
+/* Phone / tablet only (layout-mobile): desktop has no insets, and an env()-only
+   padding there wiped Jellyfin's own padding on these two surfaces. */
+html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; }
 
 /* Cards on touch: there is no hover, so the overlay (when Jellyfin shows it
    after a tap or long-press) is in its final state at once, the play disc is a
@@ -1467,9 +1601,6 @@ html body .dialog-fullscreen { padding: env(safe-area-inset-top, 0px) env(safe-a
   /* Details: stacked poster / title, meta row wraps instead of clipping */
   #itemDetailPage .detailPagePrimaryContainer { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
   #itemDetailPage .detailRibbon { margin-top: 26vh; margin-top: 26svh; padding-inline: var(--gw-gutter) !important; }
-  #itemDetailPage .infoWrapper, #itemDetailPage .nameContainer { width: 100%; max-width: 100%; min-width: 0; }
-  #itemDetailPage .itemMiscInfo { flex-wrap: wrap; white-space: normal; overflow: visible; max-width: 100%; min-width: 0; row-gap: 6px; font-size: 13px; }
-  #itemDetailPage .itemMiscInfo > * { white-space: nowrap; }
   #itemDetailPage .itemName { font-size: clamp(26px, 8vw, 34px); }
   #itemDetailPage .mainDetailButtons { flex-wrap: wrap; gap: 10px; width: 100%; }
   #itemDetailPage .detailButton { width: 48px; height: 48px; }
@@ -1487,18 +1618,44 @@ html body .dialog-fullscreen { padding: env(safe-area-inset-top, 0px) env(safe-a
   /* Library grid: reserve the A-Z rail so it never covers the third column */
   .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-inline-end: 30px; box-sizing: border-box; }
   .alphaPicker-fixed-right { right: max(2px, env(safe-area-inset-right, 0px)); }
-  .alphaPicker-fixed-right .alphaPickerButton { padding: 1px 5px; font-size: 11px; line-height: 1.35; }
+  .alphaPicker-fixed-right .alphaPickerButton { padding: 1px 5px; font-size: 11px; line-height: 1.35; position: relative; }
+  /* 32px+ wide hit area without changing the look. Vertically the letters
+     already share the rail's full height (27 per column), so the hit area grows
+     sideways into the gutter only; neighbours never overlap. */
+  .alphaPicker-fixed-right .alphaPickerButton::after { content: ""; position: absolute; top: 0; bottom: 0; left: -10px; right: -6px; }
 
   /* Account and sort menus: comfortable rows, never taller than the screen */
-  html body .MuiPopover-paper { max-height: calc(100dvh - var(--gw-header) - 24px); }
+  html body .MuiPopover-paper { max-height: calc(100vh - var(--gw-header) - 24px); max-height: calc(100dvh - var(--gw-header) - 24px); }
 }
 
-/* Tablet (601-1099px): phone hit sizes, desktop-like density */
+/* Tablet (601-1099px): phone hit sizes, desktop-like density. Not on TV, which
+   has its own two-column details layout from 900px (80-tv.css). */
 @media (min-width: 601px) and (max-width: 1099px) {
-  #itemDetailPage .detailRibbon { padding-inline: var(--gw-gutter) !important; }
-  #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
-  #itemDetailPage .itemMiscInfo { flex-wrap: wrap; max-width: 100%; }
-  #itemDetailPage #castContent .card.overflowPortraitCard { width: 18vw; max-width: 150px; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { padding-inline: var(--gw-gutter) !important; }
+  html:not(.layout-tv) #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
+  html:not(.layout-tv) #itemDetailPage #castContent .card.overflowPortraitCard { width: 18vw; max-width: 150px; }
+}
+
+/* Details meta row, phone and tablet: the ribbon and info block never grow past
+   the viewport (live: .infoWrapper was 479px inside a 380px screen, so the
+   primary meta row stayed on one line and the rating tags were clipped). Every
+   box from the ribbon down can shrink, and the meta row wraps. */
+@media (max-width: 1099px) {
+  html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContainer,
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { max-width: 100%; min-width: 0; box-sizing: border-box; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { width: auto; flex-wrap: wrap; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon .infoWrapper,
+  html:not(.layout-tv) #itemDetailPage .detailRibbon .nameContainer { width: auto; max-width: 100%; min-width: 0; flex: 1 1 100%; box-sizing: border-box; }
+  html:not(.layout-tv) #itemDetailPage .itemMiscInfo,
+  html:not(.layout-tv) #itemDetailPage .itemMiscInfo-primary,
+  html:not(.layout-tv) #itemDetailPage .itemMiscInfo-secondary {
+    display: flex; flex-wrap: wrap; align-items: center; white-space: normal; overflow: visible;
+    width: auto; max-width: 100%; min-width: 0; row-gap: 6px;
+  }
+  html:not(.layout-tv) #itemDetailPage .itemMiscInfo > * { white-space: nowrap; max-width: 100%; flex: 0 0 auto; }
+}
+@media (max-width: 600px) {
+  html:not(.layout-tv) #itemDetailPage .itemMiscInfo { font-size: 13px; }
 }
 
 /* ---- src/80-tv.css ---- */
@@ -1507,9 +1664,15 @@ html body .dialog-fullscreen { padding: env(safe-area-inset-top, 0px) env(safe-a
 
    HARD RULE (DESIGN.md "TV focus"): moving focus causes no layout shift and
    no expensive repaint. Focus may only change transform, opacity, outline or
-   box-shadow, never border, padding, margin or size. Transitions name their
-   property. Cards transition transform only (<= 150ms); nothing else on a
-   card animates. No will-change, no filter, no blurred shadow on focus.
+   box-shadow, plus an instant (untransitioned) fill or colour; never border,
+   padding, margin or size. Cards transition transform only (120ms); nothing
+   else animates. No will-change, no filter, no blurred shadow on focus.
+
+   OLD TV BROWSERS: webOS <= 22 and Tizen <= 6.5 run Chromium < 88, which drops
+   a WHOLE rule when its selector contains :is() or :where(), and Chromium < 105
+   drops :has(). So this file writes plain comma-separated selector lists, and
+   any rule that needs :has() has an unconditional fallback before it.
+   :not(.a):not(.b), :focus-within (Chromium 60+) are fine.
    ========================================================================== */
 
 .layout-tv {
@@ -1524,19 +1687,29 @@ html body .dialog-fullscreen { padding: env(safe-area-inset-top, 0px) env(safe-a
   --gw-ring-halo: 0 0 0 6px rgba(var(--gw-base), .55);
 }
 
-/* 10-foot type scale --------------------------------------------------------- */
+/* 10-foot type scale ----------------------------------------------------------
+   Never smaller than Jellyfin's own TV layout or v0.1.8: card title >= 22px,
+   secondary >= 18px, section titles >= 32px, body 20px, meta >= 18px. */
 .layout-tv body { font-size: 20px; }
-.layout-tv :is(.sectionTitle, .sectionTitle-cards) { font-size: 28px; }
-.layout-tv .cardText { font-size: 18px; line-height: 1.35; }
-.layout-tv .cardText-secondary { font-size: 16px; }
-.layout-tv :is(.MuiMenuItem-root, .actionSheetMenuItem, .navMenuOption, .listItemBodyText, .emby-tab-button) { font-size: 20px; }
-html.layout-tv body .actionSheetContent .actionSheetMenuItem { font-size: 20px; }
-.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 19px; padding-inline: 22px; }
+.layout-tv .sectionTitle,
+.layout-tv .sectionTitle-cards { font-size: 32px; }
+.layout-tv .cardText { font-size: 22px; line-height: 1.35; }
+.layout-tv .cardText-secondary { font-size: 18px; }
+.layout-tv .MuiMenuItem-root,
+.layout-tv .actionSheetMenuItem,
+.layout-tv .navMenuOption,
+.layout-tv .listItemBodyText,
+.layout-tv .emby-tab-button { font-size: 21px; }
+html.layout-tv body .actionSheetContent .actionSheetMenuItem { font-size: 21px; }
+.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 20px; padding-inline: 22px; }
 .layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
-.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { font-size: 17px; }
-.layout-tv :is(.fieldDescription, .secondaryText, .listItemBodyText-secondary) { font-size: 17px; }
-.layout-tv :is(.inputLabel, .selectLabel) { font-size: 17px; }
-html.layout-tv body .MuiTooltip-tooltip { font-size: 16px; padding: 8px 14px; }
+.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { font-size: 18px; }
+.layout-tv .fieldDescription,
+.layout-tv .secondaryText,
+.layout-tv .listItemBodyText-secondary,
+.layout-tv .inputLabel,
+.layout-tv .selectLabel { font-size: 18px; }
+html.layout-tv body .MuiTooltip-tooltip { font-size: 18px; padding: 8px 14px; }
 
 /* Header: title-safe insets on both sides */
 html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:first-child { padding-inline: var(--gw-tv-x); }
@@ -1548,51 +1721,113 @@ html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { padd
 .layout-tv .padded-bottom-page { padding-bottom: var(--gw-tv-y); }
 
 /* Controls: 52px minimum ------------------------------------------------------ */
-.layout-tv :is(.emby-button, .raised, .button-flat, .button-submit, .paper-icon-button-light, .emby-tab-button) { min-height: var(--gw-tap); }
+.layout-tv .emby-button,
+.layout-tv .raised,
+.layout-tv .button-flat,
+.layout-tv .button-submit,
+.layout-tv .paper-icon-button-light,
+.layout-tv .emby-tab-button { min-height: var(--gw-tap); }
 .layout-tv .paper-icon-button-light { min-width: var(--gw-tap); }
-.layout-tv :is(.emby-input, .emby-select-withcolor, .MuiInputBase-root) { min-height: var(--gw-tap); font-size: 20px; }
-.layout-tv .alphaPickerButton { min-width: 40px; min-height: 40px; font-size: 17px; }
+.layout-tv .emby-input,
+.layout-tv .emby-select-withcolor,
+.layout-tv .MuiInputBase-root { min-height: var(--gw-tap); font-size: 20px; }
+/* A-Z picker: 27 letters must fit one column, so the box stays 40px; the 3px ring
+   plus its 6px halo makes the focused target 52px across. */
+.layout-tv .alphaPickerButton { min-width: 40px; min-height: 40px; font-size: 18px; }
 .layout-tv #itemDetailPage .detailButton { width: 60px; height: 60px; }
 .layout-tv #itemDetailPage .detailButton .detailButton-content { width: 28px; height: 28px; }
 .layout-tv #itemDetailPage .btnPlay.detailButton { width: 72px; height: 72px; }
 .layout-tv #itemDetailPage .btnPlay.detailButton .detailButton-content { width: 34px; height: 34px; }
 
+/* No transitions on anything focus moves through: the fill / colour change on
+   focus is instant, so a D-pad step never waits on (or repaints during) a fade. */
+html.layout-tv .paper-icon-button-light,
+html.layout-tv .emby-tab-button,
+html.layout-tv .navMenuOption,
+html.layout-tv .listItem,
+html.layout-tv .MuiMenuItem-root,
+html.layout-tv .actionSheetMenuItem,
+html.layout-tv .MuiListItemButton-root,
+html.layout-tv .programCell,
+html.layout-tv .emby-input,
+html.layout-tv .emby-select-withcolor,
+html.layout-tv .detailButton,
+html.layout-tv .headerButton,
+html.layout-tv .searchfields-txtSearch,
+html.layout-tv .emby-button,
+html.layout-tv .sectionTitleTextButton,
+html.layout-tv .MuiButtonBase-root,
+html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { transition: none; }
+html.layout-tv body .actionSheetContent .actionSheetMenuItem { transition: none; }
+
 /* Focus ---------------------------------------------------------------------
    Jellyfin's TV focus manager moves real DOM focus and adds .show-focus; it
-   does not trigger :focus-visible everywhere. So rings key off :focus on TV
-   and .show-focus:focus anywhere. The ring is a box-shadow (follows the radius
-   on old webOS / Tizen Chromium, where outline is square) plus a dark halo so
-   it reads over bright artwork. Only box-shadow and background change. */
-html.layout-tv :is(.emby-button, .emby-tab-button, .headerButton, .detailButton, .paper-icon-button-light,
-  .MuiButtonBase-root:not(.MuiMenuItem-root):not(.MuiListItemButton-root), .alphaPickerButton, .sectionTitleTextButton,
-  .emby-input, .emby-select-withcolor, .emby-textarea, .MuiInputBase-root, .button-submit):focus,
-html :is(.emby-button, .emby-tab-button, .headerButton, .detailButton, .paper-icon-button-light, .alphaPickerButton).show-focus:focus { outline: none; box-shadow: var(--gw-ring, 0 0 0 3px rgba(var(--gw-ink), .95)), var(--gw-ring-halo, 0 0 0 6px rgba(var(--gw-base), .55)); }
+   does not trigger :focus-visible everywhere. So TV rings key off :focus. The
+   ring is a box-shadow (follows the radius on old webOS / Tizen Chromium, where
+   outline is square) plus a dark halo so it reads over bright artwork. */
+html.layout-tv .emby-button:focus,
+html.layout-tv .emby-tab-button:focus,
+html.layout-tv .headerButton:focus,
+html.layout-tv .detailButton:focus,
+html.layout-tv .paper-icon-button-light:focus,
+html.layout-tv .MuiButtonBase-root:not(.MuiMenuItem-root):not(.MuiListItemButton-root):focus,
+html.layout-tv .alphaPickerButton:focus,
+html.layout-tv .sectionTitleTextButton:focus,
+html.layout-tv .emby-input:focus,
+html.layout-tv .emby-select-withcolor:focus,
+html.layout-tv .emby-textarea:focus,
+html.layout-tv .MuiInputBase-root:focus,
+html.layout-tv .button-submit:focus { outline: none; box-shadow: var(--gw-ring, 0 0 0 3px rgba(var(--gw-ink), .95)), var(--gw-ring-halo, 0 0 0 6px rgba(var(--gw-base), .55)); }
+/* Inputs: the ring alone shows focus; the border keeps its resting colour */
+html.layout-tv .emby-input:focus,
+html.layout-tv .emby-select-withcolor:focus,
+html.layout-tv .emby-textarea:focus { border-color: var(--gw-line); }
 
 /* Rows (menus, sheets, lists, drawer): inset ring plus the selected fill */
-html.layout-tv :is(.actionSheetMenuItem, .MuiMenuItem-root, .MuiListItemButton-root, .listItem, .navMenuOption):focus,
-html :is(.actionSheetMenuItem, .listItem, .navMenuOption).show-focus:focus { outline: none; background: var(--gw-fill-3); box-shadow: inset 0 0 0 3px rgba(var(--gw-ink), .95); }
+html.layout-tv .actionSheetMenuItem:focus,
+html.layout-tv .MuiMenuItem-root:focus,
+html.layout-tv .MuiListItemButton-root:focus,
+html.layout-tv .listItem:focus,
+html.layout-tv .navMenuOption:focus { outline: none; background: var(--gw-fill-3); box-shadow: inset 0 0 0 3px rgba(var(--gw-ink), .95); }
 
 /* Primary ink buttons keep an ink ring offset by a base gap so it is visible */
-.layout-tv :is(.button-submit, #itemDetailPage .btnPlay.detailButton):focus { box-shadow: 0 0 0 3px rgb(var(--gw-base)), 0 0 0 6px rgba(var(--gw-ink), .95); }
+html.layout-tv .button-submit:focus,
+html.layout-tv #itemDetailPage .btnPlay.detailButton:focus { box-shadow: 0 0 0 3px rgb(var(--gw-base)), 0 0 0 6px rgba(var(--gw-ink), .95); }
 
-/* Cards: the card itself gets no ring (that doubled the ring); the poster box
-   scales 4% and carries one ring. Transform + box-shadow only. */
-html.layout-tv .card:focus { outline: none; box-shadow: none; }
-html.layout-tv .card, html.layout-tv .card * { transition: none !important; animation: none !important; }
-html.layout-tv .card .cardBox { transition: transform 120ms linear !important; }
-html.layout-tv .card:focus .cardBox { transform: scale(1.04); }
-html.layout-tv .card .cardScalable { box-shadow: var(--gw-hairline); }
-html.layout-tv .card:focus .cardScalable { box-shadow: var(--gw-ring), var(--gw-ring-halo); }
-html.layout-tv .card:focus .cardBox.visualCardBox { box-shadow: none; background: var(--gw-fill-2); }
-html.layout-tv .card:focus .cardText-first { color: rgb(var(--gw-ink)); }
+/* Cards -----------------------------------------------------------------------
+   On Jellyfin 12.4 the .card has no tabindex: focus lands on the inner
+   a.cardImageContainer (or a card overlay button), so every card rule keys off
+   .card:focus-within (plus .card:focus for builds where the card is the button).
+   Only the poster box (.cardScalable) scales 4% and carries the one ring; the
+   text below stays put and sharp. The focused element itself draws nothing. */
+html.layout-tv .card:focus,
+html.layout-tv .card .cardImageContainer:focus,
+html.layout-tv .card .cardOverlayButton:focus,
+html.layout-tv .card .itemAction:focus,
+html.layout-tv .card a:focus,
+html.layout-tv .card button:focus { outline: none; box-shadow: none; }
+html.layout-tv .card,
+html.layout-tv .card * { transition: none !important; animation: none !important; }
+html.layout-tv .card .cardScalable { transition: transform 120ms linear !important; box-shadow: var(--gw-hairline); }
+html.layout-tv .card .cardBox { transform: none; }
+html.layout-tv .card:focus .cardScalable,
+html.layout-tv .card:focus-within .cardScalable { transform: scale(1.04); box-shadow: var(--gw-ring), var(--gw-ring-halo); }
+html.layout-tv .card:focus .cardBox.visualCardBox,
+html.layout-tv .card:focus-within .cardBox.visualCardBox { box-shadow: none; background: var(--gw-fill-2); }
+html.layout-tv .card:focus .cardText-first,
+html.layout-tv .card:focus-within .cardText-first,
+html.layout-tv .card:focus .cardText-first a,
+html.layout-tv .card:focus-within .cardText-first a { color: rgb(var(--gw-ink)); }
 
 /* Card focus affordance without hover: a bottom scrim and, on playable items,
    a play disc. Drawn as pseudo-elements on the poster (no DOM, no transition). */
-html.layout-tv .card:focus .cardScalable::before {
-  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+html.layout-tv .card:focus .cardScalable::before,
+html.layout-tv .card:focus-within .cardScalable::before {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; pointer-events: none; border-radius: inherit;
   background: linear-gradient(to top, rgba(var(--gw-scrim), .55), rgba(var(--gw-scrim), 0) 45%);
 }
-html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([data-type="CollectionFolder"]):focus .cardScalable::after {
+html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([data-type="CollectionFolder"]):focus .cardScalable::after,
+html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([data-type="CollectionFolder"]):focus-within .cardScalable::after {
   content: ""; position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none;
   width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
   background: rgb(var(--gw-on-art));
@@ -1601,42 +1836,80 @@ html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([
 }
 
 /* The ring would be clipped by the row scroller: give rows room to show it */
-.layout-tv .emby-scroller { padding-block: 10px; }
+.layout-tv .emby-scroller { padding-block: 16px; }
 
-/* Details page on TV: a stable two-column layout. The poster scrolls with the
-   page (absolute, not fixed: no per-frame repaint) and is capped by height so
-   it never runs off a 16:9 screen. */
-@media (min-width: 1100px) {
-  .layout-tv { --gw-poster: min(18vw, 30vh); }
+/* Details page on TV --------------------------------------------------------
+   A stable two-column layout from 900px (Android / Fire TV report ~960x540 CSS
+   px). The wrapper is the containing block, so the poster sits at the left
+   gutter and the whole text column is padded past it: nothing overlaps, and
+   the poster scrolls with the page (absolute, not fixed: no per-frame
+   repaint). The poster is capped by height so it fits a 16:9 screen.
+   20 / 50 / 70's phone and tablet stacked rules are scoped to
+   html:not(.layout-tv), so this block is self-contained. */
+@media (min-width: 900px) {
+  .layout-tv { --gw-poster: 18vw; }
+  @supports (width: min(1px, 2px)) { .layout-tv { --gw-poster: min(18vw, 30vh); } }
   html.layout-tv #itemDetailPage .detailPageWrapperContainer {
+    position: relative;
     padding: 8vh var(--gw-tv-x) var(--gw-tv-y) calc(var(--gw-tv-x) + var(--gw-poster) + 48px);
   }
-  html.layout-tv #itemDetailPage .detailImageContainer.hide-mobile .card {
-    position: absolute; left: var(--gw-tv-x); top: 8vh; width: var(--gw-poster);
+  /* Nothing between the wrapper and the poster may be a containing block */
+  html.layout-tv #itemDetailPage .detailPagePrimaryContainer,
+  html.layout-tv #itemDetailPage .detailPageSecondaryContainer,
+  html.layout-tv #itemDetailPage .detailPageContent,
+  html.layout-tv #itemDetailPage .detailRibbon,
+  html.layout-tv #itemDetailPage .detailImageContainer { position: static; transform: none; }
+  /* The wrapper owns the gutters: inner padded-* helpers would double them */
+  html.layout-tv #itemDetailPage .detailPagePrimaryContainer,
+  html.layout-tv #itemDetailPage .detailPageSecondaryContainer,
+  html.layout-tv #itemDetailPage .detailPageContent,
+  html.layout-tv #itemDetailPage .detailPagePrimaryContent,
+  html.layout-tv #itemDetailPage .detailRibbon { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0; margin-right: 0; width: auto; max-width: none; }
+  html.layout-tv #itemDetailPage .detailPagePrimaryContainer,
+  html.layout-tv #itemDetailPage .detailPageSecondaryContainer { display: block; }
+  html.layout-tv #itemDetailPage .detailRibbon {
+    background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    margin-top: 0; margin-bottom: 0; height: auto;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 22px;
   }
+  html.layout-tv #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 100%; min-width: 0; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
+  html.layout-tv #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
+  html.layout-tv #itemDetailPage .detailSection { padding: 0; margin: 0; width: auto; max-width: none; }
+  html.layout-tv #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; width: 0; height: 0; margin: 0; padding: 0; }
+  html.layout-tv #itemDetailPage .detailImageContainer.hide-mobile .card {
+    position: absolute; left: var(--gw-tv-x); top: 8vh; right: auto; bottom: auto;
+    width: var(--gw-poster); height: auto; margin: 0; transform: none;
+  }
+  html.layout-tv #itemDetailPage .detailImageContainer .cardBox,
+  html.layout-tv #itemDetailPage .detailImageContainer .cardScalable { width: 100%; height: auto; margin: 0; }
+  html.layout-tv #itemDetailPage .detailLogo,
+  html.layout-tv #itemDetailPage .itemBackdrop { display: none; }
 }
 .layout-tv #itemDetailPage .itemName { font-size: 52px; text-shadow: none; }
-.layout-tv #itemDetailPage .itemMiscInfo { font-size: 19px; gap: 8px 20px; }
-.layout-tv #itemDetailPage .mediaInfoOfficialRating { font-size: 16px; }
-.layout-tv #itemDetailPage p.overview { font-size: 21px; line-height: 1.55; max-width: 60ch; }
-.layout-tv #itemDetailPage .detailsGroupItem { font-size: 18px; }
-.layout-tv #itemDetailPage .detailsGroupItem .label { flex-basis: 140px; width: 140px; }
+.layout-tv #itemDetailPage .itemMiscInfo { font-size: 20px; gap: 8px 20px; flex-wrap: wrap; }
+.layout-tv #itemDetailPage .mediaInfoOfficialRating { font-size: 18px; }
+.layout-tv #itemDetailPage p.overview { font-size: 22px; line-height: 1.55; max-width: 60ch; }
+.layout-tv #itemDetailPage .detailsGroupItem { font-size: 20px; }
+.layout-tv #itemDetailPage .detailsGroupItem .label { flex-basis: 150px; width: 150px; }
 .layout-tv #itemDetailPage .trackSelections .selectLabel { font-size: 18px; }
-.layout-tv #itemDetailPage .mainDetailButtons { gap: 14px; }
-.layout-tv #itemDetailPage :is(.itemTags, .itemExternalLinks) { font-size: 17px; }
+.layout-tv #itemDetailPage .mainDetailButtons { gap: 14px; flex-wrap: wrap; }
+.layout-tv #itemDetailPage .itemTags,
+.layout-tv #itemDetailPage .itemExternalLinks { font-size: 18px; }
 
-/* Library pages: the second toolbar does not float over the posters. The app
-   bar gets a near-opaque top band and the grid starts below both toolbars. */
+/* Library pages: the second toolbar does not float over the posters. The grid
+   starts below both toolbars (unconditional, so old TV browsers without :has()
+   get it too); the app bar gets a near-opaque band where :has() exists. */
+html.layout-tv .libraryPage .itemsContainer.vertical-wrap { padding-top: calc(var(--gw-tap) + 48px); }
+/* (and the same where :has() exists, to beat 20-surfaces' 72px :has() rule) */
+html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: calc(var(--gw-tap) + 48px); }
 html.layout-tv header.MuiAppBar-root:has(> .MuiToolbar-root:not(:first-child)) {
   background: linear-gradient(to bottom, rgba(var(--gw-base), .97) 78%, rgba(var(--gw-base), 0));
 }
-html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap {
-  padding-top: calc(var(--gw-tap) + 48px);
-}
 
-/* No ambient motion on TV */
-.layout-tv body:has(#loginPage:not(.hide))::before,
-.layout-tv body:has(#loginPage:not(.hide))::after { animation: none; will-change: auto; }
+/* No ambient motion on TV (the login drift needs :has(), so this is a no-op on
+   old browsers, which never start it) */
+.layout-tv body::before,
+.layout-tv body::after { animation: none; }
 
 /* ---- src/90-adaptive.css ---- */
 /* ==========================================================================
@@ -1655,10 +1928,14 @@ html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-chil
   --gw-saturate: 1;
   --gw-backdrop-minor: none;   /* library pills and tab slider: faux glass */
 }
-.layout-mobile .cardBox { transition: none; }
 
-/* TV: remove every backdrop-filter and use near-opaque fills */
-.layout-tv {
+/* Coarse pointers (tablets, touch laptops): the minor surfaces are faux glass too */
+@media (pointer: coarse) { :root { --gw-backdrop-minor: none; } }
+
+/* TV: remove every backdrop-filter and use near-opaque fills.
+   html:root.layout-tv out-ranks :root[data-theme="light"] (00-tokens), so the
+   light theme keeps the opaque TV surfaces. */
+html:root.layout-tv {
   --gw-backdrop: none;
   --gw-backdrop-minor: none;
   --gw-glass: rgba(var(--gw-raise), .92);
@@ -1668,7 +1945,7 @@ html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-chil
 
 /* Browsers without backdrop-filter get the same opaque fallback */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root {
+  html:root:root {
     --gw-glass: rgba(var(--gw-raise), .94);
     --gw-glass-strong: rgba(var(--gw-raise), .97);
   }
@@ -1676,7 +1953,7 @@ html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-chil
 
 /* OS-level preferences */
 @media (prefers-reduced-transparency: reduce) {
-  :root {
+  html:root:root {
     --gw-backdrop: none;
     --gw-glass: rgba(var(--gw-raise), .97);
     --gw-glass-strong: rgb(var(--gw-raise));
@@ -1694,6 +1971,7 @@ html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-chil
 @media (hover: none), (pointer: coarse) {
   .emby-scrollbuttons, .emby-scrollbutton { display: none !important; }
 }
+.layout-mobile .emby-scrollbuttons, .layout-mobile .emby-scrollbutton { display: none !important; }
 
 
 /* ---------------------------------------------------------------------------
@@ -1705,25 +1983,50 @@ html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-chil
   --gw-shadow: 0 8px 20px rgba(0, 0, 0, .34);
   --gw-shadow-s: 0 2px 6px rgba(0, 0, 0, .24);
 }
-:root[data-theme="light"]:is(.layout-mobile, .layout-tv) {
+:root[data-theme="light"].layout-mobile,
+:root[data-theme="light"].layout-tv {
   --gw-shadow: 0 8px 20px rgba(30, 30, 50, .14);
   --gw-shadow-s: 0 2px 6px rgba(30, 30, 50, .1);
 }
-:is(.layout-mobile, .layout-tv) .cardScalable,
-:is(.layout-mobile, .layout-tv) .listItemImage,
-:is(.layout-mobile, .layout-tv) #itemDetailPage .detailImageContainer .cardScalable { box-shadow: var(--gw-hairline); }
-:is(.layout-mobile, .layout-tv) :is(.countIndicator, .fullSyncIndicator, .mediaSourceIndicator, .playedIndicator) {
+.layout-mobile .cardScalable, .layout-tv .cardScalable,
+.layout-mobile .listItemImage, .layout-tv .listItemImage,
+.layout-mobile #itemDetailPage .detailImageContainer .cardScalable,
+.layout-tv #itemDetailPage .detailImageContainer .cardScalable { box-shadow: var(--gw-hairline); }
+.layout-mobile .countIndicator, .layout-tv .countIndicator,
+.layout-mobile .fullSyncIndicator, .layout-tv .fullSyncIndicator,
+.layout-mobile .mediaSourceIndicator, .layout-tv .mediaSourceIndicator,
+.layout-mobile .playedIndicator, .layout-tv .playedIndicator {
   box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .38), inset 0 0 0 1px rgba(var(--gw-ink), .16);
 }
-:is(.layout-mobile, .layout-tv) .visualCardBox { box-shadow: none; }
+.layout-mobile .visualCardBox, .layout-tv .visualCardBox { box-shadow: none; }
+
+/* will-change: the theme sets none, but Jellyfin and the plugins leave it on
+   repeated elements and the header (about 30 live layers on home). On phone and
+   TV every one is a GPU layer kept in memory, so release them (not the row
+   scrollers: Jellyfin's TV scroller moves .scrollSlider by transform). Media Bar's
+   inactive slides are released in addons/mediabar.css. The player is left alone. */
+.layout-mobile .card, .layout-tv .card,
+.layout-mobile .cardBox, .layout-tv .cardBox,
+.layout-mobile .cardScalable, .layout-tv .cardScalable,
+.layout-mobile .cardImageContainer, .layout-tv .cardImageContainer,
+.layout-mobile .cardOverlayContainer, .layout-tv .cardOverlayContainer,
+.layout-mobile .lazy, .layout-tv .lazy,
+.layout-mobile .skinHeader, .layout-tv .skinHeader,
+.layout-mobile header.MuiAppBar-root, .layout-tv header.MuiAppBar-root,
+.layout-mobile .backdropContainer, .layout-tv .backdropContainer,
+.layout-mobile .backgroundContainer, .layout-tv .backgroundContainer { will-change: auto !important; }
 
 /* Details hero: the scroll-driven, masked full-viewport backdrop is a desktop
    effect. Phone and TV get a static gradient over the backdrop instead (no mask
    layer, no per-scroll animation). */
-:is(.layout-mobile, .layout-tv) body:has(#itemDetailPage:not(.hide)) .backdropContainer {
+/* (The masked hero itself needs :has(), so old browsers never get it; these
+   overrides only have to beat it where :has() exists.) */
+.layout-mobile body:has(#itemDetailPage:not(.hide)) .backdropContainer,
+.layout-tv body:has(#itemDetailPage:not(.hide)) .backdropContainer {
   -webkit-mask-image: none; mask-image: none; animation: none;
 }
-:is(.layout-mobile, .layout-tv) body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
+.layout-mobile body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop,
+.layout-tv body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
   background: linear-gradient(to bottom, rgba(var(--gw-base), .3), rgba(var(--gw-base), .78) 45%, rgb(var(--gw-base)) 72%);
 }
 
@@ -1732,4 +2035,6 @@ html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-chil
 .layout-mobile body:has(#loginPage:not(.hide))::after { animation: none; }
 
 /* Spinners: never animate while hidden */
-:is(.mdl-spinner:not(.mdlSpinnerActive), .hide .mdl-spinner, .docspinner.hide) :is(.mdl-spinner__layer, .mdl-spinner__circle, .mdl-spinner__circle-clipper) { animation: none !important; }
+.mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__layer, .mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__circle, .mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__circle-clipper,
+.hide .mdl-spinner .mdl-spinner__layer, .hide .mdl-spinner .mdl-spinner__circle, .hide .mdl-spinner .mdl-spinner__circle-clipper,
+.docspinner.hide .mdl-spinner__layer, .docspinner.hide .mdl-spinner__circle, .docspinner.hide .mdl-spinner__circle-clipper { animation: none !important; }

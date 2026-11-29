@@ -21,7 +21,8 @@ const banner = `/*! Glasswork v${version} — monochrome glass theme for Jellyfi
 //     where they never carry meaning. "+" and "-" are left alone because
 //     calc() needs the spaces around them. ":" is left alone because
 //     "a :is(b)" and "a:is(b)" are different selectors.
-//   - the last ";" before "}" is dropped
+//   - the last ";" before "}" is dropped (in code parts only: a string or a
+//     url() that contains ";}" is never touched)
 // Strings and url(...) are copied byte for byte.
 export const minify = (css) => {
   const token = /("(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\/\*[\s\S]*?\*\/|url\(\s*(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|[^)]*)\s*\))/g;
@@ -43,7 +44,7 @@ export const minify = (css) => {
       .replace(/\s*([{};,>~])\s*/g, "$1")
       .replace(/\s+!important/g, "!important")
       .replace(/;}/g, "}");
-  }).join("").replace(/;(?=})/g, "").replace(/^\s+|\s+$/g, "");
+  }).join("").replace(/^\s+|\s+$/g, "");
 };
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
