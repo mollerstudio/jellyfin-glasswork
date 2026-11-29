@@ -672,3 +672,56 @@ core rules); `perf-count` 0 failures, 13 blurring rules, 0 will-change.
    on its dark scrim; dots still visible.
 6. Regression: desktop header dock / actions / toolbar spacing unchanged;
    phone dock at ≤1099 same look (padding now spacers).
+
+## Fix batch 4
+
+From the live QA of df17f6b (batch 3 passed for the TV 960 header, spacing
+without gap, TV toolbar heights and light theme). Code commit b3911e7.
+Version not bumped, nothing tagged.
+
+### 1. A–Z rail collapsed (regression from batch 3)
+The real 12.4 DOM is `.alphaPicker-fixed-right > .MuiPaper-root >
+.MuiToggleButtonGroup-root > button.MuiToggleButton-root`; batch 3 targeted
+`rail > .MuiToggleButtonGroup-root` and skipped the Paper, which stayed a ~14px
+block, so the letters were 0px tall. Now `rail > .MuiPaper-root` and
+`rail .MuiToggleButtonGroup-root` (descendant, so it works with or without the
+Paper) are flex columns (`flex: 1 1 auto; min-height: 0`) with
+`overflow: visible` (the Paper's `overflow: hidden` cut the hit areas to the
+letter width). The Paper is transparent with no radius or shadow; the rail
+element itself is the visible pill (50-pages), so nothing needs clipping.
+Buttons are `overflow: visible` too. Mock of the 12.4 DOM with MUI's own
+styles as class rules and a z-index:1 card layer under the rail:
+phone 390×763: 27 letters 21×20, hit 47px wide over the cards;
+TV 1920×1080: 52×29; TV 960×540: 52×12.
+TV letters ≥ 40px tall would need a 1080px rail (27 × 40) under the two
+toolbars, more than a 1080px screen has; about 30px at 1920×1080. The 52px
+width and the ring + halo (58px focused target) carry the focus.
+
+### 2. TV 960 library toolbar overlap
+Every item of the library toolbar's centre Stack is `flex-shrink: 0;
+width: auto` (all layouts, in 20-surfaces), and the chip and its label are
+`white-space: nowrap`, so the paging chip's wrapper can no longer be narrower
+than the chip. At ≤1100px on TV the chip and view-button text is 16px.
+
+### 3. Detail buttons and the actions pill: intended spacing
+- `.mainDetailButtons`: **not** a joined pill. Separate round buttons, 10px
+  apart (14px on TV), drawn as `margin-left` on each button after the first
+  visible one (95-compat); the container's `gap` is 0 on purpose (spacing
+  without flex gap, batch 3). If the buttons look joined live, the margin is
+  not applying: check `getComputedStyle(btn).marginLeft` on the second button.
+- Header actions pill (and the dock): **intended** as one pill holding round
+  buttons 2px apart (DESIGN "Shape": a pill is a container of buttons), also
+  `gap: 0` + 2px margins.
+
+Checks: build; baseline-check 0 failures; verify-minify identical;
+perf-count 0 failures, 0 will-change.
+
+### Re-verify live (load `@b3911e7` or later)
+1. Phone library: all 27 letters visible and tappable, including from the
+   gutter left of the rail over the posters (≥44px wide); posters don't
+   receive taps in the rail zone.
+2. TV 1920 and 960: rail letters 52px wide with height, focus ring visible on
+   each; posters not under the rail.
+3. TV 960 library toolbar: paging chip, Play All group and view button don't
+   overlap; 1920 unchanged.
+4. Details: second detail button `marginLeft` 10px (14px TV).
