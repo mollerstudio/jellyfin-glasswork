@@ -578,3 +578,97 @@ listed, all desktop-only, enhancement-only or with the fallbacks above);
 12. Light theme: "Continue Watching" over the Media Bar fade reads clearly.
 13. Gutters, details poster size, dialog-small width unchanged at 1280, 1440,
     1920 (clamps rewritten as media queries).
+
+## Fix batch 3
+
+From the live QA of 95cd28f on Jellyfin 12.4 (2 batch-2 goals failed). Code
+commit cde9b78. Version not bumped, nothing tagged.
+
+### 1. TV dock at 960: focus did not scroll the pill
+Could not reproduce the live DOM here, so the dock was made robust against
+every cause that fits "scrollIntoView works, focus does not":
+- Below 1100px the main header dock is `position: relative`, so it is the
+  `offsetParent` of its links. Jellyfin's TV scrollManager focuses with
+  `preventScroll` and does its own scrolling from offsets; with the toolbar as
+  offsetParent it would measure the link as already in view.
+- `justify-content: flex-start` (centred overflow is partly unreachable).
+- The side padding moved into `::before` / `::after` spacers (`var(--gw-pp)`,
+  10px on TV): flex end padding is not scrollable overflow in older Chromium,
+  so the last link could not scroll fully in with its ring.
+- Fit at ≤1100px TV: link padding 12px, 17px labels, no icons, and the logo
+  link becomes a 52px logo disc (its label alone was ~120px).
+Mock 960×540, logo + 4 libraries: dock 343px, no scrolling. Mock with 9
+libraries: native `focus()` on the last link scrolls the dock to its end
+(scrollLeft 144 of 144) and leaves 11px for the 9px ring + halo.
+If it still does not scroll live, run on the TV page:
+`d=document.querySelector('header .MuiToolbar-root:first-child > .MuiStack-root'); [d.scrollWidth, d.clientWidth, getComputedStyle(d).overflowX, d.lastElementChild.offsetParent===d]`
+
+### 2. Phone A–Z rail
+Live, the cards painted over the rail, so the 46px hit areas never got taps.
+The rail now has `z-index: 5` (below the header), runs from under the library
+toolbar (`--gw-header + 64px + safe top`) to 72px above the bottom (clear of
+the now-playing bar), and the letters share that height (`flex: 1 1 0`,
+≤ 32px each, rail capped at 27 × 32px). Hit areas `pointer-events: auto`.
+Mock (390 wide, a positioned card block under the rail): 47px hit width;
+height is the pitch, about 17px in a 664px-tall emulated viewport and about
+22px on a real 844px phone.
+
+### 3. Spacing without flex gap (every engine)
+The batch-2 margins only ran under `@supports not (inset: 0)`, so stripping
+`gap` in a modern browser showed no fallback. Now `src/95-compat.css` (was
+95-legacy) sets `gap: 0` and child margins on **every** engine for the header
+toolbar, dock (+ `.MuiButton-startIcon` margin-right 8px), actions pill and
+Enhanced tray, library toolbar stack, button groups, tabs, menu / sheet /
+drawer rows, indicators, details meta row (margin-right 14px, 20px TV; row-gap
+kept, harmless), detail buttons (10px, 14px TV), track selectors, details list,
+ribbon column, search, player top bar. Pattern `> :not(.hide) ~ *`: a hidden
+first child leaves no leading space. The replaced `gap` declarations are
+removed from 20/30/40/50/60/70/80. Media Bar: the plugin's `.button-container`
+gap (15px) → margins (dots already use margins). Only the max() fallbacks stay
+behind `@supports not (inset: 0)`.
+Mock with every `gap` stripped from the build, desktop and TV: meta items
+14 / 20px apart, buttons 10 / 14px, icon-to-label 8px, identical to the
+unstripped build.
+
+### 4. TV library toolbar and A–Z
+Every `.MuiButtonBase-root`, `.MuiChip-root` and `.MuiInputBase-root` in the
+second toolbar is 52px tall (buttons ≥52 wide); `.MuiSelect-select` centred.
+TV A–Z rail: at `right: --gw-tv-x`, from under the toolbar to `--gw-tv-y`,
+letters 52px wide sharing the height (≤ 52px), normal ring; the grid gets
+`padding-right: tv-x + 52 + 16px` (sibling and `:has()` rules).
+
+### 5. Light theme Media Bar fade
+Read the plugin's CSS (M0RPH3US slideshow v6.1.3 in the Media Bar repo): it
+masks its layers with `--slideshow-bottom-fade` (only the last 8% fades) and
+the home rows start at `--slideshow-content-top` (65vh), i.e. over the image.
+In light theme `#slides-container` now overrides the fade to be transparent
+from the rows' start line and opaque 10vh above it, and applies it directly to
+`.backdrop-container`, `.backdrop:not(.with-video)`, `.backdrop-overlay`,
+`.gradient-overlay` (some layouts write the gradient literally). The slide
+text and its scrim sit above that line. Note: the plugin's own CSS uses
+clamp(), min(), inset and gap throughout, so on Chromium 69 the slideshow's
+own layout is partly the plugin's to fix.
+
+### 6
+Secondary-line hit zone cut by the next section title: left as is (the title
+is later in the DOM and wins its own pixels, which is correct).
+
+Checks: build; `baseline-check` 0 failures; `verify-minify` identical (827
+core rules); `perf-count` 0 failures, 13 blurring rules, 0 will-change.
+
+### Re-verify live (load `@cde9b78` or later)
+1. TV 960×540: whole dock visible (logo disc + text links, 52px); with more
+   libraries, D-pad / Tab to the last link scrolls the dock and its ring is
+   not cut. Run the console line above if not.
+2. Phone: A–Z letters taller (fill the rail), tappable from 22px left of the
+   rail over the posters; rail above the posters, below the header, clear of
+   the now-playing bar.
+3. Strip `gap` again (and on the Frame): details meta row, detail buttons,
+   nav icon-to-label, actions pill, library toolbar, Media Bar buttons spaced.
+   With a hidden first detail button: no leading space.
+4. TV library: chip, Play / shuffle, view select, sort / filter 52px; A–Z
+   rail at the right gutter, letters 52px wide with rings, posters not under it.
+5. Light theme home: "Continue Watching" on the light page, slide text still
+   on its dark scrim; dots still visible.
+6. Regression: desktop header dock / actions / toolbar spacing unchanged;
+   phone dock at ≤1099 same look (padding now spacers).
