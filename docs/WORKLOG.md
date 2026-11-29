@@ -832,3 +832,71 @@ perf-count 0 failures, 13 blurring rules, 0 will-change.
 2. Phone drawer about 280px wide (≤85vw); closed drawer fully hidden (no
    strip peeking at the left edge).
 3. Phone library: the second toolbar's box contains the wrapped pill row.
+
+## Fix batch 7
+
+From the live review of 7dd09ff in the REAL TV and mobile layouts
+(localStorage.layout set before load). In real TV mode Jellyfin renders
+legacy markup: cards are `button.card`, and the A–Z rail is
+`.alphaPicker.alphaPicker-fixed.alphaPicker-fixed-right.alphaPicker-vertical
+> .alphaPickerRow(.vertical) > button.alphaPickerButton` with no MUI Paper.
+Code commit 39764e0. Version not bumped, nothing tagged.
+
+### 1. TV A–Z rail (legacy markup)
+- The scroller was the MUI Paper, which the legacy rail doesn't have. Now the
+  **rail itself** is the bounded scroller for both markups: `max-height:
+  calc(100vh - header - tap - 28px - tv-y)` (plain calc, no min()),
+  `overflow-y: auto`, hidden scrollbar, 10px padding and scroll-padding for
+  the ring. The Paper, the MUI group and `.alphaPickerRow` are `flex: 1 0
+  auto` columns: they fill the rail but never shrink below their letters,
+  so the rail overflows and scrolls. Letters are 52px wide, 40–52px tall,
+  `flex-shrink: 0`.
+- **Why the rect top was 0 with `top: 185px`:** jellyfin-web's
+  `.alphaPicker { align-self: center }`. Current Chromium applies align-self
+  to absolutely / fixed positioned boxes, so a rail taller than the space
+  between its `top` and `bottom` was centred over that space and ran off
+  the top. Chromium 69 ignores it. Fix: `align-self: auto` on every
+  `.alphaPicker-fixed-right` (50-pages). Reproduced in a mock (rail centred at
+  y 1423 inside a tall container), fixed (rail at its top).
+- Mock with jellyfin-web's real alphaPicker CSS and legacy markup: 960×540
+  rail 185→518, 1920×1080 228→1037, letters 52×40, focusing "#" scrolls it
+  fully into view. MUI-markup mocks unchanged (phone letters fill the rail
+  with 47px hit areas; desktop fits; TV scrolls).
+- Other TV rules vs legacy markup: card rules key off `.card:focus` /
+  `.card:focus-within`, which match `button.card` (confirmed live). The
+  legacy header (`.skinHeader`, `.headerButton`) gets the TV sizes and rings
+  through the `.headerButton` / `.paper-icon-button-light` rules. The
+  MUI-only header pill rules (dock, actions pill, library toolbar) simply don't
+  apply when Jellyfin renders the legacy header. Any other legacy-only surface
+  needs its live DOM to audit.
+
+### 2. Phone header and the wrapped toolbar
+Cause: `header.MuiAppBar-root` is a flex column with a fixed height, so it
+squeezed toolbar row 2 back to its 56px min-height (+ padding = 68px) whatever
+its wrapped content. Now all header toolbars are `flex-shrink: 0`
+(20-surfaces), and on phone the header is `height: auto; min-height:
+var(--gw-header)` (+ safe area). Mock (header as a flex column): header
+0→188, row 2 66→188, stack 122→182.
+Watch: if Jellyfin sizes its page spacer from the header's height, the first
+card moves down by the extra ~122px (the 136px grid padding-top in 70-touch
+would then double the offset; drop it if so).
+
+### 3. Drawer rows
+Every drawer row is `padding: 8px 14px` (native vertical padding; Enhanced's
+was 12.96px), and every row icon is one 22px box (`flex: 0 0 22px`, 22px
+glyph), so the label starts at the same x for native and plugin rows. Mock
+with the native icon at 21.6px and Enhanced's at 19.6px: both labels at x 58,
+both rows 44px.
+
+Checks: build; baseline-check 0 failures; verify-minify identical;
+perf-count 0 failures, 0 will-change.
+
+### Re-verify live (real layouts via localStorage.layout)
+1. TV library (960×540 and 1920×1080): rail starts below the toolbar, ends
+   above the bottom safe line, letters ≥40px; D-pad down to "#" scrolls the
+   rail (if Jellyfin's focus manager uses preventScroll and doesn't scroll
+   this scroller, report it).
+2. Phone library: header encloses the wrapped row; first card clears the
+   stack (check it did not jump down by a header's height).
+3. Drawer: Enhanced rows' text x = native (57.6 / 58), padding 8px.
+4. Phone / desktop rails as before.
