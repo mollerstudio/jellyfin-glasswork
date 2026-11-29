@@ -91,6 +91,16 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { -w
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root > * { -webkit-flex-shrink: 0; flex-shrink: 0; width: auto; }
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-label { white-space: nowrap; }
+/* Below 1100px the absolutely centred stack collided with its neighbours
+   (live: TV 960 chip over Play All by 28px; phone 390 over the "Movies"
+   title and the chip). There it is back in normal flow, pushed right
+   (margin-left: auto). Phone: the toolbar wraps and the stack takes its own
+   full-width line (70-touch). Centred only from 1100px, where it fits. */
+@media (max-width: 1099px) {
+  header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root {
+    position: static; left: auto; top: auto; -webkit-transform: none; transform: none; margin-left: auto !important;
+  }
+}
 body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 72px; }
 .MuiToolbar-root > .MuiBox-root, .je-header-buttons-tray { display: flex; align-items: center; }
 

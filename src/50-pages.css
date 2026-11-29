@@ -244,6 +244,17 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
   border-radius: 999px; padding: 6px 2px; box-shadow: var(--gw-rim-hi), var(--gw-shadow-s);
 }
 .alphaPicker-fixed-right .alphaPickerButton { border-radius: 999px; }
+/* 12.4 DOM: rail > .MuiPaper-root > .MuiToggleButtonGroup-root > buttons. At
+   every layout each level is a flex column that fits the rail and does not
+   clip (live at 1920x1080 the Paper was a 679px overflow: hidden block for
+   705px of letters: the last letter was cut). Letters may shrink to share
+   the height. The rail itself is the visible pill, so the Paper draws
+   nothing. Phone (70-touch) and TV (80-tv) refine this. */
+.alphaPicker-fixed-right { display: flex; flex-direction: column; }
+.alphaPicker-fixed-right > .MuiPaper-root,
+.alphaPicker-fixed-right .MuiToggleButtonGroup-root { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: visible; }
+.alphaPicker-fixed-right > .MuiPaper-root { background: transparent; box-shadow: none; border: 0; border-radius: 0; }
+.alphaPicker-fixed-right .MuiToggleButton-root { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; }
 
 /* Settings pages: one calm panel per section, same rhythm as the settings menu */
 #homeScreenPreferencesPage .verticalSection:not(.verticalSection .verticalSection),

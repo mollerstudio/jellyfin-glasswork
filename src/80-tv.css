@@ -84,33 +84,36 @@ html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiSe
   html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
   html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { font-size: 16px; }
 }
-/* A-Z rail on TV (React rail, live 33px): inside the overscan safe area at the
-   right gutter, from under the library toolbar to the bottom safe line. The 27
-   letters share that height (flex, at most 52px each) and are 52px wide; the
-   focused letter carries the usual ring + halo. The grid reserves the rail's
-   width. */
+/* A-Z rail on TV: inside the overscan safe area at the right gutter, from
+   under the library toolbar to the bottom safe line. 12.4 DOM: rail >
+   .MuiPaper-root > .MuiToggleButtonGroup-root > buttons. Letters are 52px
+   wide and at least 40px tall (they grow to 52px when the screen allows).
+   27 x 40px is taller than the space under the toolbars at 1080p, so the
+   Paper scrolls vertically; focus scrolls the focused letter into view. The
+   Paper's 10px padding and scroll-padding leave room for the 3px ring + 6px
+   halo, which a scroller would otherwise clip. The grid reserves the width. */
 html.layout-tv .alphaPicker-fixed-right {
   z-index: 5; right: var(--gw-tv-x); -webkit-transform: none; transform: none;
   top: calc(var(--gw-header) + var(--gw-tap) + 28px); bottom: var(--gw-tv-y);
-  max-height: calc(27 * 52px + 14px);
-  display: flex; flex-direction: column; box-sizing: border-box; padding: 6px 0;
+  max-height: calc(27 * 52px + 20px);
+  display: flex; flex-direction: column; box-sizing: border-box; padding: 0;
 }
-/* 12.4: rail > .MuiPaper-root > .MuiToggleButtonGroup-root > buttons; every
-   level is a flex column passing the height down (see 70-touch). At 1920x1080
-   the letters get about 30px each: 27 x 40px needs a rail 1080px tall, more
-   than the screen leaves under the two toolbars. The 52px width, the ring and
-   its halo make the focused letter a clear 58px target. */
-html.layout-tv .alphaPicker-fixed-right > .MuiPaper-root,
-html.layout-tv .alphaPicker-fixed-right .MuiToggleButtonGroup-root { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: visible; }
-html.layout-tv .alphaPicker-fixed-right > .MuiPaper-root { background: transparent; box-shadow: none; border: 0; border-radius: 0; }
+html.layout-tv .alphaPicker-fixed-right > .MuiPaper-root {
+  -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  overflow-x: hidden; overflow-y: auto; padding: 10px; scroll-padding-top: 10px; scroll-padding-bottom: 10px;
+  scrollbar-width: none; background: transparent; box-shadow: none; border: 0; border-radius: 0; box-sizing: border-box;
+}
+html.layout-tv .alphaPicker-fixed-right > .MuiPaper-root::-webkit-scrollbar { display: none; }
+/* The group grows to the Paper's height but never shrinks below its letters */
+html.layout-tv .alphaPicker-fixed-right .MuiToggleButtonGroup-root { -webkit-flex: 1 0 auto; flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; overflow: visible; }
 html.layout-tv .alphaPicker-fixed-right .MuiToggleButton-root,
 html.layout-tv .alphaPicker-fixed-right .alphaPickerButton {
-  flex: 1 1 0; min-height: 0; max-height: 52px; width: var(--gw-tap); min-width: var(--gw-tap); padding: 0; margin: 0; border: 0;
+  -webkit-flex: 1 1 0; flex: 1 1 0; min-height: 40px; max-height: 52px; width: var(--gw-tap); min-width: var(--gw-tap); padding: 0; margin: 0; border: 0;
   font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px;
 }
 html.layout-tv .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,
-html.layout-tv .alphaPicker-fixed-right ~ * .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 16px); }
-html.layout-tv .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 16px); }
+html.layout-tv .alphaPicker-fixed-right ~ * .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }
+html.layout-tv .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }
 .layout-tv #itemDetailPage .detailButton { width: 60px; height: 60px; }
 .layout-tv #itemDetailPage .detailButton .detailButton-content { width: 28px; height: 28px; }
 .layout-tv #itemDetailPage .btnPlay.detailButton { width: 72px; height: 72px; }

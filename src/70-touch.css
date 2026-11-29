@@ -174,7 +174,8 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
      and the full pitch tall, so neighbours never overlap. */
   .alphaPicker-fixed-right {
     z-index: 5; overflow: visible; -webkit-transform: none; transform: none;
-    top: calc(var(--gw-header) + 64px); top: calc(var(--gw-header) + 64px + env(safe-area-inset-top, 0px));
+    /* below both library toolbar lines (122px on phone since the stack wraps) */
+    top: calc(var(--gw-header) + 130px); top: calc(var(--gw-header) + 130px + env(safe-area-inset-top, 0px));
     bottom: 72px; bottom: calc(72px + env(safe-area-inset-bottom, 0px));
     max-height: calc(27 * 32px + 14px);
     display: flex; flex-direction: column; box-sizing: border-box;
@@ -199,6 +200,18 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
   }
   .alphaPicker-fixed-right .alphaPickerButton::after,
   .alphaPicker-fixed-right .MuiToggleButton-root::after { content: ""; position: absolute; top: 0; bottom: 0; left: -22px; right: -4px; pointer-events: auto; }
+
+  /* Library toolbar: title and view button on the first line, the centre
+     stack (chip, Play / shuffle, sort / filter) on its own full-width line.
+     No flex gap: the stack's items are spaced by margins (95-compat), the
+     lines by the stack's margin-top. The grid starts below both lines. */
+  header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { -webkit-flex-wrap: wrap; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+  header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root {
+    -webkit-flex: 0 0 100%; flex: 0 0 100%; max-width: 100%; margin: 6px 0 0 !important; justify-content: center; box-sizing: border-box;
+    -webkit-order: 1; order: 1; /* after the view button, so title + view share line 1 */
+  }
+  html.layout-mobile .libraryPage .itemsContainer.vertical-wrap { padding-top: 136px; }
+  body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 136px; }
 
   /* Account and sort menus: comfortable rows, never taller than the screen */
   html body .MuiPopover-paper { max-height: calc(100vh - var(--gw-header) - 24px); max-height: calc(100dvh - var(--gw-header) - 24px); }
