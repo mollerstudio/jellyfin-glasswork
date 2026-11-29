@@ -725,3 +725,56 @@ perf-count 0 failures, 0 will-change.
 3. TV 960 library toolbar: paging chip, Play All group and view button don't
    overlap; 1920 unchanged.
 4. Details: second detail button `marginLeft` 10px (14px TV).
+
+## Fix batch 5
+
+From the live review of a3918fd. Code commit c04ce6d. Version not bumped,
+nothing tagged. Nothing confirmed in that review was touched: TV card focus,
+TV details, phone meta wrap, phone header hiding, Media Bar, drawer, counts,
+and the core scrollers' will-change.
+
+### 1. Library toolbar overlap below 1100px
+The second toolbar's stack was absolutely centred at every width. At
+≤1099px it is now in normal flow (`position: static; transform: none;
+margin-left: auto`, 20-surfaces). Phone (≤600px, 70-touch): the toolbar
+`flex-wrap: wrap`s (no flex gap; line spacing is the stack's `margin-top`,
+item spacing the 95-compat margins), and the stack takes its own full-width
+line (`flex: 0 0 100%`, centred, `order: 1` so the title and the view button
+share line 1; without the order the view button wrapped onto a third line).
+Phone toolbar: 122px; the grid starts 136px down (`html.layout-mobile`
+unconditional, plus the `:has()` rule to beat 20-surfaces' 72px), and the
+phone A–Z rail now starts at `--gw-header + 130px`, below both lines (the header
+would otherwise cover A and B). Centred only from 1100px.
+Mock (title, chip in a wrapper Box, Play All group, sort, view button): no
+overlaps at phone 390, TV 960, TV 1920, desktop 1920 and 1280.
+
+### 2. TV A–Z letters ≥ 40px
+TV letters `min-height: 40px` (they grow to 52px where the rail has room) and
+the Paper scrolls vertically (`overflow-y: auto`, scrollbar hidden). The group
+is `flex: 1 0 auto`, so it fills the Paper but never shrinks below its
+letters. The Paper's 10px padding and scroll-padding keep the 3px ring + 6px
+halo inside the scroller; the grid reserves `tv-x + 52 + 36px`. Mock: 40px
+letters at 960×540 and 1920×1080; focusing "#" scrolls it fully into view
+(scrollTop 769 / 294).
+
+### 3. Desktop rail clipping
+`.alphaPicker-fixed-right` is a flex column at every layout, the Paper and
+the group are `flex: 1 1 auto; min-height: 0; overflow: visible`, and
+the letters `flex: 1 1 auto; min-height: 0` so they share the rail's height
+(50-pages). The Paper draws nothing (the rail is the pill). Mock: desktop 1920
+letters 32px, all inside the rail; 1280×700 letters 18px, all inside.
+
+Trade-off: on phone the taller toolbar leaves the rail less height: letters
+are about 18px tall at 390×763 (were 20px). The 47px-wide hit areas are unchanged.
+
+Checks: build; baseline-check 0 failures; verify-minify identical;
+perf-count 0 failures, 0 will-change.
+
+### Re-verify live (load `@c04ce6d` or later)
+1. Library toolbar at TV 960, phone 390, tablet 820: nothing overlaps; phone
+   shows title + view on line 1, the chip / Play / sort pill on line 2, and
+   the first poster row starts below it. 1920 still centred.
+2. Phone A–Z: rail starts below the second toolbar line, all 27 letters
+   visible and tappable.
+3. TV A–Z: letters ≥ 40px; D-pad to "#" scrolls the rail; ring not clipped.
+4. Desktop 1920×1080: all 27 letters inside the rail ("#" not cut).
