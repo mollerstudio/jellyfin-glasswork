@@ -18,7 +18,7 @@ html body .skinHeader.osdHeader {
   border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 html body .videoOsd-appBar {
-  min-height: var(--gw-header); padding-left: var(--gw-inset); padding-right: var(--gw-inset); gap: 12px; align-items: center; color: #fff;
+  min-height: var(--gw-header); padding-left: var(--gw-inset); padding-right: var(--gw-inset); align-items: center; color: #fff;
 }
 .videoOsd-appBar > .MuiTypography-root { font-size: 15px; font-weight: 600; letter-spacing: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
 
@@ -33,7 +33,7 @@ html body .videoOsd-appBar > button.MuiIconButton-root:first-child {
   width: var(--gw-pill); height: var(--gw-pill); padding: 0; border-radius: 50%; box-sizing: border-box; flex: 0 0 auto;
 }
 html body .videoOsd-appBar > .MuiBox-root {
-  margin-left: auto; flex: 0 0 auto; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
+  margin-left: auto; flex: 0 0 auto; display: flex; align-items: center; padding: 4px; border-radius: 999px;
   width: auto; height: auto;
 }
 html body .videoOsd-appBar > .MuiBox-root button,

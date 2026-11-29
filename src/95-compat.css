@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Glasswork — 95 compat: spacing without flex gap, and old-engine fallbacks
+   (DESIGN.md "Browser baseline": Tizen 5.5 ~ Chromium 69, webOS 5 ~ 68).
+
+   1. Spacing (every engine). Flex gap needs Chromium 84; without it the
+      details meta row ran together and icons touched their labels. So the
+      containers TV and phone depend on get gap: 0 and child margins, on
+      EVERY engine: one code path, testable in any browser by stripping gap.
+      `> :not(.hide) ~ *` puts the space before every child that follows a
+      visible one, so a hidden first child (.hide) never leaves a leading gap.
+      Margins are physical (left / right).
+   2. max(<designed>, var(--gw-tap)) -> var(--gw-tap) on TV and phone, only
+      under @supports not (inset: 0) (Chromium <= 86; max() needs 79).
+   ========================================================================== */
+
+/* --- 1. Spacing ------------------------------------------------------------ */
+
+/* Header toolbar: dock, actions pill, avatar. margin-right on all but the
+   last child, because the actions pill uses margin-left: auto. */
+html body header.MuiAppBar-root > .MuiToolbar-root:first-child { gap: 0; }
+html body header.MuiAppBar-root > .MuiToolbar-root:first-child > *:not(:last-child) { margin-right: 10px; }
+@media (max-width: 600px) {
+  html body header.MuiAppBar-root > .MuiToolbar-root:first-child > *:not(:last-child) { margin-right: 6px; }
+}
+
+/* Nav dock (logo + library links) and the icon-to-label space inside a link.
+   (The icon-only phone links and the text-only TV links reset it.) */
+html body .MuiToolbar-root > .MuiStack-root,
+html body .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { gap: 0; }
+html body .MuiToolbar-root > .MuiStack-root > :not(.hide) ~ * { margin-left: 2px; }
+html body .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiButton-startIcon { margin: 0 8px 0 0; }
+
+/* Actions pill (stock box or Jellyfin Enhanced host + tray). Its buttons are
+   margin: 0 !important in 20-surfaces (plugin sizes), hence !important. */
+html body header .MuiToolbar-root > .je-header-actions-host,
+html body header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child),
+html body .je-header-actions-host .je-header-buttons-tray { gap: 0; }
+html body header .MuiToolbar-root > .je-header-actions-host > :not(.hide) ~ *,
+html body header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) > :not(.hide) ~ *,
+html body .je-header-actions-host .je-header-buttons-tray > :not(.hide) ~ * { margin-left: 2px !important; }
+
+/* Library toolbar: count chip, Play / shuffle pill, view button */
+html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { gap: 0; }
+html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root > :not(.hide) ~ * { margin-left: 6px; }
+html body .MuiButtonGroup-root { gap: 0; }
+html body .MuiButtonGroup-root > .MuiButtonGroup-grouped + .MuiButtonGroup-grouped { margin-left: 2px !important; }
+
+/* Library tabs */
+html body .emby-tabs-slider { gap: 0; }
+html body .emby-tabs-slider > :not(.hide) ~ * { margin-left: 2px; }
+
+/* Menus, action sheets, drawer rows: icon-to-label space */
+html body .MuiMenuItem-root,
+html body .actionSheetMenuItem,
+html body .actionSheetContent .actionSheetMenuItem,
+html body .navMenuOption,
+html body .MuiDrawer-paper .MuiListItemButton-root { gap: 0; }
+html body .MuiMenuItem-root > :not(.hide) ~ * { margin-left: 12px; }
+html body .actionSheetContent .actionSheetMenuItem > :not(.hide) ~ * { margin-left: 12px !important; } /* .listItemBody is margin: 0 !important */
+html body .navMenuOption > :not(.hide) ~ *,
+html body .MuiDrawer-paper .MuiListItemButton-root > :not(.hide) ~ * { margin-left: 14px; }
+
+/* Card and list indicators */
+html body .cardIndicators,
+html body .listItemIndicators { gap: 0; }
+html body .cardIndicators > :not(.hide) ~ *,
+html body .listItemIndicators > :not(.hide) ~ * { margin-left: 4px; }
+
+/* Details: meta row, buttons, track selectors, details list.
+   The meta row keeps row-gap (column-gap: 0 only): a missing row-gap just
+   sets wrapped lines closer. Trailing margins are harmless (left-aligned).
+   (The doubled class beats 50-pages' `#itemDetailPage .x .y { margin: 0 }`.) */
+html body #itemDetailPage .itemMiscInfo { column-gap: 0; }
+html body #itemDetailPage .mainDetailButtons,
+html body #itemDetailPage .trackSelections,
+html body #itemDetailPage .trackSelections .selectContainer,
+html body #itemDetailPage .detailsGroupItem { gap: 0; }
+html body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 14px; }
+html body #itemDetailPage .mainDetailButtons.mainDetailButtons > :not(.hide) ~ * { margin-left: 10px; }
+html body #itemDetailPage .trackSelections .selectContainer.selectContainer { margin: 0 28px 10px 0; }
+html body #itemDetailPage .trackSelections .selectContainer > :not(.hide) ~ * { margin-left: 10px; }
+html body #itemDetailPage .detailsGroupItem .label.label { margin-right: 16px; }
+html.layout-tv body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 20px; }
+html.layout-tv body #itemDetailPage .mainDetailButtons.mainDetailButtons > :not(.hide) ~ * { margin-left: 14px; }
+/* The ribbon is a column (title, meta, buttons) on desktop and on TV */
+@media (min-width: 900px) {
+  html.layout-tv body #itemDetailPage .detailRibbon { gap: 0; }
+  html.layout-tv body #itemDetailPage .detailRibbon > :not(.hide) ~ * { margin-top: 22px; }
+}
+@media (min-width: 1100px) {
+  html:not(.layout-tv) body #itemDetailPage .detailRibbon { gap: 0; }
+  html:not(.layout-tv) body #itemDetailPage .detailRibbon > :not(.hide) ~ * { margin-top: 22px; }
+}
+
+/* Search */
+html body .searchFieldsInner,
+html body .searchSuggestionsList { gap: 0; }
+html body .searchFieldsInner > :not(.hide) ~ * { margin-left: 12px; }
+html body .searchSuggestionsList > * { margin: 4px !important; } /* 50-pages: > div { margin: 0 !important } */
+
+/* Player top bar: back disc, title, pill (the pill uses margin-left: auto) */
+html body .videoOsd-appBar,
+html body .videoOsd-appBar > .MuiBox-root { gap: 0; }
+html body .videoOsd-appBar > *:not(:last-child) { margin-right: 12px; }
+html body .videoOsd-appBar > .MuiBox-root > :not(.hide) ~ * { margin-left: 2px !important; }
+
+/* --- 2. Old engines only ----------------------------------------------------- */
+@supports not (inset: 0) {
+
+  /* --- max(<designed>, var(--gw-tap)) -------------------------------------
+     Every such rule has the designed size as a plain line first, so old
+     engines keep the desktop size. On TV and phone --gw-tap is at least the
+     designed size, so the max() is simply --gw-tap there. */
+  html.layout-tv body .MuiMenuItem-root, html.layout-mobile body .MuiMenuItem-root,
+  html.layout-tv body .actionSheetMenuItem, html.layout-mobile body .actionSheetMenuItem,
+  html.layout-tv body .actionSheetContent .actionSheetMenuItem, html.layout-mobile body .actionSheetContent .actionSheetMenuItem,
+  html.layout-tv body .MuiPopover-paper .MuiMenuItem-root, html.layout-mobile body .MuiPopover-paper .MuiMenuItem-root,
+  html.layout-tv body .navMenuOption, html.layout-mobile body .navMenuOption,
+  html.layout-tv body .MuiListItemButton-root, html.layout-mobile body .MuiListItemButton-root,
+  html.layout-tv body .mdl-switch, html.layout-mobile body .mdl-switch,
+  html.layout-tv body .checkboxContainer .emby-checkbox-label, html.layout-mobile body .checkboxContainer .emby-checkbox-label,
+  html.layout-tv body .checkboxList .emby-checkbox-label, html.layout-mobile body .checkboxList .emby-checkbox-label,
+  html.layout-tv body .homeLibraryButton,
+  html.layout-tv body .nowPlayingBar .mediaButton, html.layout-mobile body .nowPlayingBar .mediaButton,
+  html.layout-tv body .formDialogFooter .button-submit { min-height: var(--gw-tap); }
+  html.layout-tv body .cardOverlayButton, html.layout-mobile body .cardOverlayButton,
+  html.layout-tv body .nowPlayingBar .mediaButton, html.layout-mobile body .nowPlayingBar .mediaButton { min-width: var(--gw-tap); }
+  html.layout-tv body .cardOverlayButton, html.layout-mobile body .cardOverlayButton { min-height: var(--gw-tap); }
+  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+  html.layout-mobile body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+  html.layout-tv body .MuiButtonGroup-root .MuiButtonGroup-grouped,
+  html.layout-mobile body .MuiButtonGroup-root .MuiButtonGroup-grouped { height: var(--gw-tap); }
+  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root,
+  html.layout-mobile body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { height: var(--gw-tap); min-height: var(--gw-tap); }
+  html.layout-tv body .MuiButtonGroup-text .MuiButtonGroup-grouped,
+  html.layout-mobile body .MuiButtonGroup-text .MuiButtonGroup-grouped,
+  html.layout-tv body .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type),
+  html.layout-mobile body .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: var(--gw-tap); }
+  /* max(56px, tap + 12px): 64px on TV; phone keeps the plain 56px */
+  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: calc(var(--gw-tap) + 12px); }
+}

@@ -28,7 +28,7 @@
    the css-xxxxx emotion classes change every build.
    The nav Stack becomes a floating glass dock, centred on wide screens. ---- */
 .MuiToolbar-root > .MuiStack-root {
-  align-self: center; flex: 0 0 auto; align-items: center; gap: 2px; padding: var(--gw-pp);
+  align-self: center; flex: 0 0 auto; align-items: center; padding: var(--gw-pp);
   border-radius: 999px;
   /* "lens cues": diagonal sheen + bright top rim + dark bottom rim + soft inner glow */
   background: var(--gw-sheen), var(--gw-glass);
@@ -37,7 +37,7 @@
   box-shadow: var(--gw-rim-hi), var(--gw-rim-lo), inset 0 0 14px rgba(var(--gw-ink), .04), var(--gw-shadow-s);
 }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root {
-  min-height: var(--gw-b); height: var(--gw-b); padding: 0 16px; gap: 8px; border-radius: 999px;
+  min-height: var(--gw-b); height: var(--gw-b); padding: 0 16px; border-radius: 999px;
   color: var(--gw-text-2); font-size: 14px; font-weight: 500; line-height: 1; text-transform: none; letter-spacing: 0;
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
@@ -74,14 +74,14 @@
 /* Notched phones: the header grows by the top inset and keeps clear of the sides */
 header.MuiAppBar-root { height: calc(var(--gw-header) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
 header.MuiAppBar-root > .MuiToolbar-root:first-child {
-  min-height: var(--gw-header); height: var(--gw-header); align-items: center; gap: 10px;
+  min-height: var(--gw-header); height: var(--gw-header); align-items: center;
   padding-left: var(--gw-inset); padding-right: var(--gw-inset);
   padding-left: max(var(--gw-inset), env(safe-area-inset-left, 0px)); padding-right: max(var(--gw-inset), env(safe-area-inset-right, 0px));
 }
 /* Library pages add a second, slimmer toolbar (title, count, Play All / filter / sort) */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; height: 56px; padding-left: var(--gw-gutter); padding-right: var(--gw-gutter); margin-top: 0; align-items: center; }
 /* One centre line for chip, Play pill and view button (the pill was nudged 4px down by an inherited margin) */
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; gap: 6px; }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; }
 /* The library toolbar's centre pill is a minor surface (blur budget): it matched
    the dock rule above and got the full --gw-backdrop on every tier. */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { -webkit-backdrop-filter: var(--gw-backdrop-minor); backdrop-filter: var(--gw-backdrop-minor); }
@@ -100,13 +100,12 @@ body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPag
    own sizes and colours, so these rules are deliberately forceful. */
 header .MuiToolbar-root > .je-header-actions-host,
 header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) {
-  flex: 0 0 auto; margin-left: auto; gap: 2px; padding: var(--gw-pp); border-radius: 999px;
+  flex: 0 0 auto; margin-left: auto; padding: var(--gw-pp); border-radius: 999px;
   background: var(--gw-sheen), var(--gw-glass);
   -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
   border: 1px solid var(--gw-line);
   box-shadow: var(--gw-rim-hi), var(--gw-rim-lo), var(--gw-shadow-s);
 }
-.je-header-actions-host .je-header-buttons-tray { gap: 2px; }
 header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child):empty { display: none; }
 header .je-header-actions-host button,
 header .je-header-actions-host a,
@@ -156,7 +155,7 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
 /* Secondary tab rows inside library pages (Movies / Suggestions / Genres) */
 .headerTabs { display: flex; justify-content: center; padding: 0; }
 .emby-tabs-slider {
-  display: inline-flex; gap: 2px; padding: 5px; border-radius: 999px;
+  display: inline-flex; padding: 5px; border-radius: 999px;
   background: var(--gw-sheen), var(--gw-glass);
   -webkit-backdrop-filter: var(--gw-backdrop-minor); backdrop-filter: var(--gw-backdrop-minor);
   border: 1px solid var(--gw-line);
@@ -215,7 +214,7 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
   min-width: 0;
 }
 .MuiMenuItem-root, .actionSheetMenuItem {
-  min-height: 40px; padding: 9px 14px; margin: 2px 0; gap: 12px;
+  min-height: 40px; padding: 9px 14px; margin: 2px 0;
   border-radius: 10px; color: var(--gw-text); font-size: 14px; line-height: 1.3;
   transition: background-color var(--gw-fast);
 }
@@ -266,7 +265,7 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-ro
 
 /* Library controls: Material's joined button groups (square inner edges, 1px
    dividers) become separate round buttons inside the pill. */
-.MuiButtonGroup-root { gap: 2px; border-radius: 999px; box-shadow: none; }
+.MuiButtonGroup-root { border-radius: 999px; box-shadow: none; }
 .MuiButtonGroup-root .MuiButtonGroup-grouped {
   min-width: 0; height: 36px; margin: 0 !important; border: 0 !important; border-radius: 999px !important;
   text-transform: none; font-size: 14px; font-weight: 600; box-shadow: none;
@@ -289,7 +288,7 @@ html body .dialog.actionSheet { background: none; border: 0; box-shadow: none; -
 html body .actionSheetContent { border-radius: var(--gw-radius-l); padding: 0; min-width: 220px; background-color: rgba(var(--gw-raise), .9); }
 /* The scroller's padding must not widen it past the panel (it did, clipping the right edge) */
 html body .actionSheetScroller { padding: 8px; box-sizing: border-box; width: 100%; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px - env(safe-area-inset-bottom, 0px)); }
-html body .actionSheetContent .actionSheetMenuItem { min-height: 40px; padding: 9px 14px; margin: 2px 0; border-radius: 10px; gap: 12px; font-size: 14px; }
+html body .actionSheetContent .actionSheetMenuItem { min-height: 40px; padding: 9px 14px; margin: 2px 0; border-radius: 10px; font-size: 14px; }
 html body .actionSheetContent .actionSheetMenuItem .actionsheetMenuItemIcon { width: 20px; min-width: 20px; margin: 0 !important; font-size: 20px; color: var(--gw-text-2); }
 html body .actionSheetContent .actionSheetMenuItem .listItemBody { padding: 0 !important; margin: 0 !important; }
 html body .actionSheetContent .actionSheetMenuItem .listItemBodyText { padding: 0 !important; font-weight: 500; }
@@ -360,14 +359,14 @@ html body .actionSheetItemAsideText { color: var(--gw-text-2); font-size: 13px; 
 /* ---------------------------------------------------------------------------
    Coverage: drawer contents, full-screen dialogs, clear dialog bands
    --------------------------------------------------------------------------- */
-.navMenuOption { min-height: 40px; display: flex; align-items: center; gap: 14px; padding-left: 14px; padding-right: 14px; }
+.navMenuOption { min-height: 40px; display: flex; align-items: center; padding-left: 14px; padding-right: 14px; }
 .navMenuOptionIcon { color: var(--gw-text-2); margin: 0 !important; }
 .navMenuOptionText { color: inherit; font-weight: 500; }
 .navMenuOption-selected .navMenuOptionIcon, .navMenuOption:hover .navMenuOptionIcon { color: var(--gw-text); }
 .navMenuOption-selected { font-weight: 600; }
 /* MUI drawer (Jellyfin 12 user and admin drawers) */
 .MuiDrawer-paper .MuiList-root { padding: 8px; }
-.MuiDrawer-paper .MuiListItemButton-root { margin: 2px 0; padding-left: 14px; padding-right: 14px; gap: 14px; color: var(--gw-text-2); transition: background-color var(--gw-fast), color var(--gw-fast); }
+.MuiDrawer-paper .MuiListItemButton-root { margin: 2px 0; padding-left: 14px; padding-right: 14px; color: var(--gw-text-2); transition: background-color var(--gw-fast), color var(--gw-fast); }
 .MuiDrawer-paper .MuiListItemButton-root:hover, .MuiDrawer-paper .MuiListItemButton-root.Mui-selected { color: var(--gw-text); }
 .MuiDrawer-paper .MuiListItemIcon-root { min-width: 0; color: inherit; }
 .MuiDrawer-paper .MuiListItemText-primary { font-size: 14px; font-weight: 500; }

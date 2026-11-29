@@ -19,7 +19,6 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
 /* Header on phones: one 44px button size, slimmer pill padding, tighter inset */
 @media (max-width: 600px) {
   :root { --gw-b: 44px; --gw-i: 22px; --gw-pp: 2px; --gw-inset: 8px; }
-  header.MuiAppBar-root > .MuiToolbar-root:first-child { gap: 6px; }
 }
 
 /* Library dock below the desktop breakpoint: the links never wrap, the dock
@@ -33,6 +32,22 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
     padding-top: 6px; padding-bottom: 6px; scroll-padding-left: 12px; scroll-padding-right: 12px; /* --gw-pp is never above 4px, so 6px is max(pp, 6px) */
   }
   header .MuiToolbar-root > .MuiStack-root::-webkit-scrollbar { display: none; }
+  /* Focus must be able to scroll the dock (live at 960 TV: focusing the last,
+     partly clipped link left scrollLeft at 0). Make the dock itself the
+     offsetParent of its links (Jellyfin's TV scrollManager focuses with
+     preventScroll and measures offsetLeft; without this the links measure from
+     the toolbar), start-aligned so overflow is never pushed off the
+     unreachable start side, and give it a real 12px end spacer: flex end
+     padding is not scrollable overflow in older Chromium, so the last link's
+     focus ring had nowhere to scroll to. So the side padding moves into two
+     spacer pseudo-elements (same look when nothing overflows); on TV they are
+     10px, room for the 3px ring + 6px halo at either end. Main header dock
+     only: the library toolbar's centre pill is absolutely positioned. */
+  header .MuiToolbar-root:first-child > .MuiStack-root { position: relative; justify-content: flex-start; padding-left: 0; padding-right: 0; }
+  header .MuiToolbar-root:first-child > .MuiStack-root::before,
+  header .MuiToolbar-root:first-child > .MuiStack-root::after { content: ""; flex: 0 0 var(--gw-pp); align-self: stretch; }
+  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root::before,
+  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root::after { flex-basis: 10px; }
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { flex: 0 0 auto; white-space: nowrap; }
 }
 /* Very narrow phones: library links collapse to their icons (the active one stays
@@ -46,6 +61,7 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child):has(.MuiButton-startIcon) {
     width: var(--gw-b); padding: 0; font-size: 0; gap: 0; justify-content: center;
   }
+  header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child):has(.MuiButton-startIcon) .MuiButton-startIcon { margin: 0; }
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-left: 10px; padding-right: 10px; }
   /* Exact identifiers (checked live on 12.4), and only in the main header: the
      player's own top bar keeps SyncPlay and streams. Cast and Search stay. */
@@ -126,12 +142,12 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
   #itemDetailPage .detailPagePrimaryContainer { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
   #itemDetailPage .detailRibbon { margin-top: 26vh; margin-top: 26svh; padding-left: var(--gw-gutter) !important; padding-right: var(--gw-gutter) !important; }
   #itemDetailPage .itemName { font-size: 30px; font-size: clamp(26px, 8vw, 34px); }
-  #itemDetailPage .mainDetailButtons { flex-wrap: wrap; gap: 10px; width: 100%; }
+  #itemDetailPage .mainDetailButtons { flex-wrap: wrap; width: 100%; }
   #itemDetailPage .detailButton { width: 48px; height: 48px; }
   #itemDetailPage .btnPlay.detailButton { width: 56px; height: 56px; }
   #itemDetailPage p.overview { font-size: 15px; line-height: 1.6; }
   #itemDetailPage .detailsGroupItem .label { flex-basis: 88px; width: 88px; }
-  #itemDetailPage .trackSelections { flex-direction: column; gap: 10px; }
+  #itemDetailPage .trackSelections { flex-direction: column; }
   #itemDetailPage .trackSelections .selectContainer { display: flex; width: 100%; }
   #itemDetailPage .trackSelections .selectContainer select { min-height: var(--gw-tap); }
 
@@ -147,16 +163,31 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
   .alphaPicker-fixed-right { right: 2px; right: max(2px, env(safe-area-inset-right, 0px)); }
   /* A-Z rail. Jellyfin 12's React library view renders it as a MUI
      ToggleButtonGroup (27 buttons, measured 19x20px), the legacy one as
-     .alphaPickerButton: both get the same treatment. The letters keep their
-     size; each one gets a 44px wide hit area that reaches 22px into the grid's
-     reserved gutter (the rail sits 2px from the edge). Vertically the hit area
-     is the full letter pitch: 27 letters at 32px would be 864px, taller than
-     any phone, and overlapping hit areas send taps to the wrong letter. On
-     phones at least 800px tall the pitch grows to 24px (27 x 24 = 648px). */
+     .alphaPickerButton. Live, the rail sat UNDER the grid's cards, so the
+     wide hit areas never got the taps: it now stacks above them (z-index 5,
+     below the header). The rail runs from under the library toolbar to above
+     the now-playing bar, and the letters share that height (flex: 1 1 0,
+     at most 32px each, the rail capped to fit 27 of them), so each letter is
+     as tall as the screen allows (about 22-26px on a 390x844 phone; 27 x
+     32px does not fit any phone). The letters keep their small look; each
+     gets a 44px wide hit area reaching 22px into the grid's reserved gutter,
+     and the full pitch tall, so neighbours never overlap. */
+  .alphaPicker-fixed-right {
+    z-index: 5; overflow: visible; -webkit-transform: none; transform: none;
+    top: calc(var(--gw-header) + 64px); top: calc(var(--gw-header) + 64px + env(safe-area-inset-top, 0px));
+    bottom: 72px; bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(27 * 32px + 14px);
+    display: flex; flex-direction: column; box-sizing: border-box;
+  }
+  .alphaPicker-fixed-right > .MuiToggleButtonGroup-root { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .alphaPicker-fixed-right .alphaPickerButton,
-  .alphaPicker-fixed-right .MuiToggleButton-root { padding: 1px 5px; font-size: 11px; line-height: 1.35; position: relative; }
+  .alphaPicker-fixed-right .MuiToggleButton-root {
+    flex: 1 1 0; min-height: 0; max-height: 32px; padding: 0 5px; margin: 0; border: 0;
+    font-size: 11px; line-height: 1; position: relative; pointer-events: auto;
+    display: flex; align-items: center; justify-content: center;
+  }
   .alphaPicker-fixed-right .alphaPickerButton::after,
-  .alphaPicker-fixed-right .MuiToggleButton-root::after { content: ""; position: absolute; top: 0; bottom: 0; left: -22px; right: -4px; }
+  .alphaPicker-fixed-right .MuiToggleButton-root::after { content: ""; position: absolute; top: 0; bottom: 0; left: -22px; right: -4px; pointer-events: auto; }
 
   /* Account and sort menus: comfortable rows, never taller than the screen */
   html body .MuiPopover-paper { max-height: calc(100vh - var(--gw-header) - 24px); max-height: calc(100dvh - var(--gw-header) - 24px); }
@@ -191,7 +222,4 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
 @media (max-width: 600px) {
   html:not(.layout-tv) #itemDetailPage .itemMiscInfo { font-size: 13px; }
 }
-@media (max-width: 600px) and (min-height: 800px) {
-  .alphaPicker-fixed-right .alphaPickerButton,
-  .alphaPicker-fixed-right .MuiToggleButton-root { min-height: 24px; box-sizing: border-box; }
-}
+

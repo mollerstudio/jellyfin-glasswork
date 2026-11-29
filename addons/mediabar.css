@@ -156,13 +156,27 @@ html body #slides-container .slide-content .button {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
 
-/* Old TV engines (Chromium < 87, DESIGN.md "Browser baseline"): the plugin
-   spaces its buttons and dots with flex gap, which Chromium < 84 ignores, so
-   they touched. Margins instead; a trailing margin on the last one is harmless. */
-@supports not (inset: 0) {
-  html body #slides-container .play-button,
-  html body #slides-container .detail-button,
-  html body #slides-container .favorite-button { margin-right: 12px; }
-  html body #slides-container .dot { margin-left: 4px; margin-right: 4px; }
-  html.layout-tv body #slides-container .dot { margin-left: 6px; margin-right: 6px; }
+/* Button spacing on every engine: the plugin spaces Play / info / favourite
+   with flex gap (15px), which Chromium < 84 (Tizen 5.5, webOS 5) ignores, so
+   they touched. Margins instead (the dots already use margins). */
+html body #slides-container .button-container { gap: 0; }
+html body #slides-container .button-container > :not(.hide) ~ * { margin-left: 15px; }
+
+/* Light theme: the home rows start at --slideshow-content-top (65vh), over the
+   lower third of the slideshow image, so dark section titles ("Continue
+   Watching") sat on dark artwork. In light theme the image fades out to the
+   (light) page ABOVE that line instead of in the plugin's last 8%: opaque until
+   10vh above the rows, transparent where they start. The slide text and its
+   scrim sit higher and stay on artwork. The plugin masks its layers with
+   --slideshow-bottom-fade; a few layouts write the gradient literally, so the
+   main layers get it directly too. */
+html[data-theme="light"] #slides-container {
+  --gw-mb-rows: calc(var(--slideshow-height, 100vh) - var(--slideshow-content-top, 65vh));
+  --slideshow-bottom-fade: linear-gradient(to top, rgba(0, 0, 0, 0) var(--gw-mb-rows), #000 calc(var(--gw-mb-rows) + 10vh));
+}
+html[data-theme="light"] body #slides-container .backdrop-container,
+html[data-theme="light"] body #slides-container .backdrop:not(.with-video),
+html[data-theme="light"] body #slides-container .backdrop-overlay,
+html[data-theme="light"] body #slides-container .gradient-overlay {
+  -webkit-mask-image: var(--slideshow-bottom-fade); mask-image: var(--slideshow-bottom-fade);
 }

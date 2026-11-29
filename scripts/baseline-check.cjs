@@ -19,7 +19,7 @@
 //     engines drop the WHOLE rule, including the plain parts
 //   - :is( / :where( in a rule that targets layout-tv or layout-mobile
 // Lists (does not fail): :has( rules (each needs a plain fallback, checked by
-// eye), and flex rules with gap (the fallback lives under @supports not (inset: 0)).
+// eye), and flex rules with gap (spacing that matters lives in src/95-compat.css as child margins).
 const fs = require("fs");
 const path = require("path");
 const root = path.join(__dirname, "..");
@@ -102,7 +102,7 @@ for (const f of files) {
 }
 console.log(`:has() rules (each needs a plain fallback): ${hasList.length}`);
 for (const h of hasList) console.log("  " + h);
-console.log(`flex/unknown-display gap declarations (fallback: @supports not (inset: 0)): ${gapList.length}`);
+console.log(`flex/unknown-display gap declarations (spacing: 95-compat child margins): ${gapList.length}`);
 if (process.env.GAPS) for (const g of gapList) console.log("  " + g);
 for (const e of errors) console.log("FAIL " + e);
 console.log(errors.length ? `${errors.length} baseline failure(s)` : "baseline: 0 failures");

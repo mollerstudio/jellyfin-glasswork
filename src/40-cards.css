@@ -40,7 +40,6 @@ html:not(.layout-tv) .card:focus .cardBox:not(.visualCardBox) .cardScalable {
 
 /* Indicators: glass look without blur (hundreds can be on screen), so a tint,
    a bright top rim and a hairline instead of backdrop-filter. */
-.cardIndicators { gap: 4px; }
 .countIndicator, .fullSyncIndicator, .mediaSourceIndicator, .playedIndicator {
   background: linear-gradient(145deg, rgba(var(--gw-ink), .34), rgba(var(--gw-ink), .08)), rgba(var(--gw-base), .38);
   color: var(--gw-text); font-weight: 700;

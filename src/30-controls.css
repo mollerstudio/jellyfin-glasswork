@@ -151,7 +151,6 @@ html body .mdl-radio__inner-circle { background: rgb(var(--gw-ink)); }
 .listItemBodyText { color: var(--gw-text); }
 .listItem .secondary, .listItemBodyText.secondary, .listItemBodyText-secondary { color: var(--gw-text-2); }
 .listItem-overview { color: var(--gw-text-2); font-size: .9em; line-height: 1.5; }
-.listItemIndicators { gap: 4px; }
 .listItemIndicators .indicator, .listItemIndicators .playedIndicator { box-shadow: var(--gw-hairline); }
 .listItem .listItemMediaInfo .mediaInfoItem { color: var(--gw-text-3); }
 .listItem .paper-icon-button-light { color: var(--gw-text-2); }

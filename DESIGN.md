@@ -71,7 +71,7 @@ The critic / TMDb tags on posters are part of the card: they stay in place and a
 - Hover on a row, pill or icon button: `--gw-fill-2`. Selected: `--gw-fill-3`. Primary or current page: ink fill.
 - Keyboard focus is always visible: a 2px ring at 90% ink (3:1 or better against any surface), on the element that takes the action, not on its container panel. Menu rows use an inset ring.
 - Motion is short (`--gw-fast` 150ms) and only answers an action. No entrance animations, no looping motion.
-- Touch targets are at least **44px on phone, tablet and any coarse pointer**, 52px on TV (header buttons too: `--gw-b` is 44px on a coarse pointer below 1100px). Where the visual must stay small (card title links, Media Bar dots, the A–Z rail), a transparent pseudo-element grows the hit area without moving the layout, never so far that two neighbours overlap (card title links: 44px tall, the title growing up over its own poster and the line under it growing down, 2px each towards each other; A–Z letters: 44px wide into the grid gutter and the full letter pitch tall, because 27 letters share the rail height, and 27 × 32px is taller than any phone; the pitch grows to 24px on phones ≥ 800px tall). Desktop keeps the designed sizes. One token does it: `--gw-tap` (0 on desktop, 44px touch, 52px TV); size rules write `max(<designed>, var(--gw-tap))`. Was 40px: 44px is the iOS / Material minimum and phone testing showed 32–38px controls were missed.
+- Touch targets are at least **44px on phone, tablet and any coarse pointer**, 52px on TV (header buttons too: `--gw-b` is 44px on a coarse pointer below 1100px). Where the visual must stay small (card title links, Media Bar dots, the A–Z rail), a transparent pseudo-element grows the hit area without moving the layout, never so far that two neighbours overlap (card title links: 44px tall, the title growing up over its own poster and the line under it growing down, 2px each towards each other; A–Z letters: the rail stacks above the grid (z-index 5) and runs from under the library toolbar to above the now-playing bar; the letters share that height (`flex: 1 1 0`, ≤ 32px), each with a 44px-wide hit area into the grid gutter and the full pitch tall; 27 × 32px does not fit any phone). Desktop keeps the designed sizes. One token does it: `--gw-tap` (0 on desktop, 44px touch, 52px TV); size rules write `max(<designed>, var(--gw-tap))`. Was 40px: 44px is the iOS / Material minimum and phone testing showed 32–38px controls were missed.
 - Phone header below 480px: library links collapse to icons and the dock scrolls sideways; `#randomItemButton`, `#je-active-streams` and `button[aria-label="SyncPlay"]` are hidden from the main header only (`header:not(.videoOsd-appBar)`), so the player keeps SyncPlay and streams. Cast and Search stay.
 - Viewport units: `dvh` for max-heights (with a `vh` fallback line first), `svh` for layout offsets (stable while the address bar moves). Bars, sheets, header and drawer pad with `env(safe-area-inset-*)`.
 
@@ -86,7 +86,8 @@ Reported on real TVs: themes that animate focus lag on every D-pad step (Abyss u
 - One focus ring per element. Cards: the poster box (`.cardScalable`) scales 4% and carries the ring; the text under it does not scale (stays sharp), and neither the card nor the focused anchor inside it draws anything. The ring is a `box-shadow` (3px ink + 6px base halo), because old webOS / Tizen Chromium draws `outline` square.
 - Jellyfin's TV focus manager uses real `:focus` (plus `.show-focus`), not always `:focus-visible`, so TV rings key off `.layout-tv …:focus`. On 12.4 the `.card` has no tabindex: focus lands on the inner `a.cardImageContainer` or an overlay button, so card rules use `.card:focus-within` (Chromium 60+), with `.card:focus` alongside.
 - **Old TV browsers.** See "Browser baseline" below: TV styling must work on Chromium 68/69. `perf-count.cjs` fails on `:is(`/`:where(` in a TV or phone rule; `baseline-check.cjs` fails on the rest.
-- Header at Android / Fire TV size (≤ 1100px wide in `layout-tv`, about 960 CSS px): library links drop their icons and use 17px type with 14px padding (34 physical px at the TV's 2× scale); buttons stay 52px and the 5% overscan inset stays. The dock still scrolls sideways if a server has more libraries than fit.
+- Header at Android / Fire TV size (≤ 1100px wide in `layout-tv`, about 960 CSS px): library links drop their icons and use 17px type with 12px padding (34 physical px at the TV's 2× scale), the logo link becomes a 52px logo disc; buttons stay 52px and the 5% overscan inset stays. The dock still scrolls sideways if a server has more libraries than fit, and focus scrolls it: below 1100px the dock is `position: relative` (the links' offsetParent), start-aligned, and its side padding is two spacer pseudo-elements (10px on TV, room for the ring), because flex end padding is not scrollable overflow in older Chromium.
+- Library toolbar on TV: every control (chip, buttons, button groups, view select) is 52px tall. The A–Z rail sits at the right safe gutter between the toolbar and the bottom safe line; the 27 letters share that height (≤ 52px each), are 52px wide and take the normal ring; the grid reserves the rail's width.
 - Library pages on TV: a near-opaque band behind both toolbars, drawn by the **second** toolbar's `::before` (reaching up past the top of the screen), so it exists only when that toolbar does. No `:has()`.
 - Without hover, a focused card shows a bottom scrim and, on playable items, a play disc (pseudo-elements, no DOM).
 - 10-foot sizes never shrink below Jellyfin's own TV layout: controls ≥52px (`--gw-tap`), body 20px, card titles 22px, secondary and meta ≥18px, menu rows 21px, section titles 32px. Gutters and header respect a 5% / 4% overscan safe area (`--gw-tv-x`, `--gw-tv-y`).
@@ -103,7 +104,7 @@ Nothing TV- or phone-critical may depend on these without a plain fallback first
 | `:is()` / `:where()` | 88 | Plain comma-separated list (the whole rule is dropped otherwise) |
 | `:has()` | 105 | An unconditional rule, or a structure that does not need it (TV library band: the second toolbar's `::before`; details dim: 10-base's flat 80% dim; phone nav: the dock scrolls) |
 | `:focus-visible` | 86 | Never in a list with other selectors: the whole list is dropped. Give it its own rule |
-| Flex `gap` | 84 | `src/95-legacy.css`: under `@supports not (inset: 0)`, containers get `gap: 0` and children margins |
+| Flex `gap` | 84 | Containers TV and phone depend on (header, dock, pills, toolbars, menus, details, search, player bar, Media Bar buttons) use **no gap on any engine**: `src/95-compat.css` sets `gap: 0` and spaces children with margins (`> :not(.hide) ~ *`, so a hidden first child leaves no leading space). One code path, testable in a modern browser by stripping `gap`. `row-gap` stays only where losing it is harmless (wrapped meta rows) |
 | `min()` / `max()` / `clamp()` | 79 | A plain declaration of the same property first. Custom properties cannot fall back by repetition: write the clamp as media queries (`--gw-gutter`, `--gw-poster`) or put the min() inside `@supports (width: min(1px, 2px))`. `max(<designed>, var(--gw-tap))` keeps the designed size as its plain line; 95-legacy gives TV and phone `var(--gw-tap)` |
 | `aspect-ratio` | 88 | Desktop only, or an explicit size |
 | `inset` | 87 | `top / right / bottom / left` |
@@ -111,7 +112,7 @@ Nothing TV- or phone-critical may depend on these without a plain fallback first
 | `dvh` / `svh` | 108 | A `vh` line first |
 | `overflow: clip` | 90 | Enhancement only (card title hit areas grow past the line where it exists) |
 
-**The old-engine switch.** `@supports not (inset: 0)` is true on Chromium ≤ 86: every engine without flex gap or min()/max(), plus 84–86. 95-legacy zeroes `gap` on each container it spaces with margins, so 84–86 look the same as 68–83 instead of getting both. `@supports (gap: 1px)` cannot be used: grid gap made `gap` a valid property in Chromium 66, long before flex used it. Fallback margins are physical (left / right); a right-to-left UI on a pre-2021 TV is the rare case.
+**The old-engine switch.** `@supports not (inset: 0)` is true on Chromium ≤ 86 (`inset` shipped in 87): every engine without min()/max() (79), plus 79–86. 95-compat uses it only for the `max(…, --gw-tap)` → `--gw-tap` fallbacks; spacing does not depend on it. `@supports (gap: 1px)` cannot detect flex gap: grid gap made `gap` a valid property in Chromium 66, long before flex used it. Fallback margins are physical (left / right).
 
 `node scripts/baseline-check.cjs` (no dependencies) reads the source files and fails on: a min/max/clamp/dvh/svh value with no plain line before it, a custom property using one outside `@supports`, `inset`, a logical shorthand with no physical line, `:focus-visible` mixed into a selector list, and `:is`/`:where` in a TV or phone rule. It lists the `:has()` rules and the flex gaps for a by-eye check.
 
@@ -137,7 +138,7 @@ One family (`--gw-font`, Inter with system fallbacks). Sentence case. 14px for m
 | `70-touch.css` | Phone and tablet: hit sizes (`--gw-tap`), header fit, safe areas, details and library layout |
 | `80-tv.css` | TV (`layout-tv`): focus, 10-foot sizes, overscan, details layout |
 | `90-adaptive.css` | Performance tiers (blur, shadows) and OS preferences |
-| `95-legacy.css` | Old-engine fallbacks (Chromium ≤ 86, see "Browser baseline"): flex gap as margins, `max(…, --gw-tap)` as `--gw-tap`. Everything inside `@supports not (inset: 0)` |
+| `95-compat.css` | Spacing without flex gap (every engine: `gap: 0` + child margins) and old-engine fallbacks (`max(…, --gw-tap)` as `--gw-tap` under `@supports not (inset: 0)`). See "Browser baseline" |
 | `addons/*.css` | Media Bar, Jellyfin Enhanced, liquid glass (optional imports) |
 
 ## Writing selectors safely
@@ -180,7 +181,7 @@ What each surface does per tier. **B** = blur (`--gw-backdrop`), **F** = faux gl
 | List rows, queue, tables | — | — | ring on focus | |
 | Details page | — (scroll-masked hero) | — static gradient hero, stacked, meta row wraps | — two columns from 900px, poster at the gutter | |
 | Player OSD | F (+L on 2 elements) | F | F | Fixed white on dark |
-| Media Bar (add-on) | F | F soft scrim, shorter | F soft scrim, 52px controls | Plugin blur removed everywhere. The scrim is an oversized pseudo-element that fades out before any edge: never a background on the text box |
+| Media Bar (add-on) | F | F soft scrim, shorter | F soft scrim, 52px controls | Plugin blur removed everywhere. Light theme: the slideshow image fades out to the page above `--slideshow-content-top`, so the first row's title sits on the light page. The scrim is an oversized pseudo-element that fades out before any edge: never a background on the text box |
 | Live TV guide | — | — | ring on focus | Monochrome, recording = error red |
 
 ## Checklist before shipping a change

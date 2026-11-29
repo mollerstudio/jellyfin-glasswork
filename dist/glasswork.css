@@ -298,7 +298,7 @@ a, a:hover, a:focus, a:active, a:visited, .listItem-border, .listItem-border:hov
    the css-xxxxx emotion classes change every build.
    The nav Stack becomes a floating glass dock, centred on wide screens. ---- */
 .MuiToolbar-root > .MuiStack-root {
-  align-self: center; flex: 0 0 auto; align-items: center; gap: 2px; padding: var(--gw-pp);
+  align-self: center; flex: 0 0 auto; align-items: center; padding: var(--gw-pp);
   border-radius: 999px;
   /* "lens cues": diagonal sheen + bright top rim + dark bottom rim + soft inner glow */
   background: var(--gw-sheen), var(--gw-glass);
@@ -307,7 +307,7 @@ a, a:hover, a:focus, a:active, a:visited, .listItem-border, .listItem-border:hov
   box-shadow: var(--gw-rim-hi), var(--gw-rim-lo), inset 0 0 14px rgba(var(--gw-ink), .04), var(--gw-shadow-s);
 }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root {
-  min-height: var(--gw-b); height: var(--gw-b); padding: 0 16px; gap: 8px; border-radius: 999px;
+  min-height: var(--gw-b); height: var(--gw-b); padding: 0 16px; border-radius: 999px;
   color: var(--gw-text-2); font-size: 14px; font-weight: 500; line-height: 1; text-transform: none; letter-spacing: 0;
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
@@ -344,14 +344,14 @@ a, a:hover, a:focus, a:active, a:visited, .listItem-border, .listItem-border:hov
 /* Notched phones: the header grows by the top inset and keeps clear of the sides */
 header.MuiAppBar-root { height: calc(var(--gw-header) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
 header.MuiAppBar-root > .MuiToolbar-root:first-child {
-  min-height: var(--gw-header); height: var(--gw-header); align-items: center; gap: 10px;
+  min-height: var(--gw-header); height: var(--gw-header); align-items: center;
   padding-left: var(--gw-inset); padding-right: var(--gw-inset);
   padding-left: max(var(--gw-inset), env(safe-area-inset-left, 0px)); padding-right: max(var(--gw-inset), env(safe-area-inset-right, 0px));
 }
 /* Library pages add a second, slimmer toolbar (title, count, Play All / filter / sort) */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; height: 56px; padding-left: var(--gw-gutter); padding-right: var(--gw-gutter); margin-top: 0; align-items: center; }
 /* One centre line for chip, Play pill and view button (the pill was nudged 4px down by an inherited margin) */
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; gap: 6px; }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; }
 /* The library toolbar's centre pill is a minor surface (blur budget): it matched
    the dock rule above and got the full --gw-backdrop on every tier. */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { -webkit-backdrop-filter: var(--gw-backdrop-minor); backdrop-filter: var(--gw-backdrop-minor); }
@@ -370,13 +370,12 @@ body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPag
    own sizes and colours, so these rules are deliberately forceful. */
 header .MuiToolbar-root > .je-header-actions-host,
 header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) {
-  flex: 0 0 auto; margin-left: auto; gap: 2px; padding: var(--gw-pp); border-radius: 999px;
+  flex: 0 0 auto; margin-left: auto; padding: var(--gw-pp); border-radius: 999px;
   background: var(--gw-sheen), var(--gw-glass);
   -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
   border: 1px solid var(--gw-line);
   box-shadow: var(--gw-rim-hi), var(--gw-rim-lo), var(--gw-shadow-s);
 }
-.je-header-actions-host .je-header-buttons-tray { gap: 2px; }
 header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child):empty { display: none; }
 header .je-header-actions-host button,
 header .je-header-actions-host a,
@@ -426,7 +425,7 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
 /* Secondary tab rows inside library pages (Movies / Suggestions / Genres) */
 .headerTabs { display: flex; justify-content: center; padding: 0; }
 .emby-tabs-slider {
-  display: inline-flex; gap: 2px; padding: 5px; border-radius: 999px;
+  display: inline-flex; padding: 5px; border-radius: 999px;
   background: var(--gw-sheen), var(--gw-glass);
   -webkit-backdrop-filter: var(--gw-backdrop-minor); backdrop-filter: var(--gw-backdrop-minor);
   border: 1px solid var(--gw-line);
@@ -485,7 +484,7 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
   min-width: 0;
 }
 .MuiMenuItem-root, .actionSheetMenuItem {
-  min-height: 40px; padding: 9px 14px; margin: 2px 0; gap: 12px;
+  min-height: 40px; padding: 9px 14px; margin: 2px 0;
   border-radius: 10px; color: var(--gw-text); font-size: 14px; line-height: 1.3;
   transition: background-color var(--gw-fast);
 }
@@ -536,7 +535,7 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-ro
 
 /* Library controls: Material's joined button groups (square inner edges, 1px
    dividers) become separate round buttons inside the pill. */
-.MuiButtonGroup-root { gap: 2px; border-radius: 999px; box-shadow: none; }
+.MuiButtonGroup-root { border-radius: 999px; box-shadow: none; }
 .MuiButtonGroup-root .MuiButtonGroup-grouped {
   min-width: 0; height: 36px; margin: 0 !important; border: 0 !important; border-radius: 999px !important;
   text-transform: none; font-size: 14px; font-weight: 600; box-shadow: none;
@@ -559,7 +558,7 @@ html body .dialog.actionSheet { background: none; border: 0; box-shadow: none; -
 html body .actionSheetContent { border-radius: var(--gw-radius-l); padding: 0; min-width: 220px; background-color: rgba(var(--gw-raise), .9); }
 /* The scroller's padding must not widen it past the panel (it did, clipping the right edge) */
 html body .actionSheetScroller { padding: 8px; box-sizing: border-box; width: 100%; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px - env(safe-area-inset-bottom, 0px)); }
-html body .actionSheetContent .actionSheetMenuItem { min-height: 40px; padding: 9px 14px; margin: 2px 0; border-radius: 10px; gap: 12px; font-size: 14px; }
+html body .actionSheetContent .actionSheetMenuItem { min-height: 40px; padding: 9px 14px; margin: 2px 0; border-radius: 10px; font-size: 14px; }
 html body .actionSheetContent .actionSheetMenuItem .actionsheetMenuItemIcon { width: 20px; min-width: 20px; margin: 0 !important; font-size: 20px; color: var(--gw-text-2); }
 html body .actionSheetContent .actionSheetMenuItem .listItemBody { padding: 0 !important; margin: 0 !important; }
 html body .actionSheetContent .actionSheetMenuItem .listItemBodyText { padding: 0 !important; font-weight: 500; }
@@ -630,14 +629,14 @@ html body .actionSheetItemAsideText { color: var(--gw-text-2); font-size: 13px; 
 /* ---------------------------------------------------------------------------
    Coverage: drawer contents, full-screen dialogs, clear dialog bands
    --------------------------------------------------------------------------- */
-.navMenuOption { min-height: 40px; display: flex; align-items: center; gap: 14px; padding-left: 14px; padding-right: 14px; }
+.navMenuOption { min-height: 40px; display: flex; align-items: center; padding-left: 14px; padding-right: 14px; }
 .navMenuOptionIcon { color: var(--gw-text-2); margin: 0 !important; }
 .navMenuOptionText { color: inherit; font-weight: 500; }
 .navMenuOption-selected .navMenuOptionIcon, .navMenuOption:hover .navMenuOptionIcon { color: var(--gw-text); }
 .navMenuOption-selected { font-weight: 600; }
 /* MUI drawer (Jellyfin 12 user and admin drawers) */
 .MuiDrawer-paper .MuiList-root { padding: 8px; }
-.MuiDrawer-paper .MuiListItemButton-root { margin: 2px 0; padding-left: 14px; padding-right: 14px; gap: 14px; color: var(--gw-text-2); transition: background-color var(--gw-fast), color var(--gw-fast); }
+.MuiDrawer-paper .MuiListItemButton-root { margin: 2px 0; padding-left: 14px; padding-right: 14px; color: var(--gw-text-2); transition: background-color var(--gw-fast), color var(--gw-fast); }
 .MuiDrawer-paper .MuiListItemButton-root:hover, .MuiDrawer-paper .MuiListItemButton-root.Mui-selected { color: var(--gw-text); }
 .MuiDrawer-paper .MuiListItemIcon-root { min-width: 0; color: inherit; }
 .MuiDrawer-paper .MuiListItemText-primary { font-size: 14px; font-weight: 500; }
@@ -808,7 +807,6 @@ html body .mdl-radio__inner-circle { background: rgb(var(--gw-ink)); }
 .listItemBodyText { color: var(--gw-text); }
 .listItem .secondary, .listItemBodyText.secondary, .listItemBodyText-secondary { color: var(--gw-text-2); }
 .listItem-overview { color: var(--gw-text-2); font-size: .9em; line-height: 1.5; }
-.listItemIndicators { gap: 4px; }
 .listItemIndicators .indicator, .listItemIndicators .playedIndicator { box-shadow: var(--gw-hairline); }
 .listItem .listItemMediaInfo .mediaInfoItem { color: var(--gw-text-3); }
 .listItem .paper-icon-button-light { color: var(--gw-text-2); }
@@ -858,7 +856,6 @@ html:not(.layout-tv) .card:focus .cardBox:not(.visualCardBox) .cardScalable {
 
 /* Indicators: glass look without blur (hundreds can be on screen), so a tint,
    a bright top rim and a hairline instead of backdrop-filter. */
-.cardIndicators { gap: 4px; }
 .countIndicator, .fullSyncIndicator, .mediaSourceIndicator, .playedIndicator {
   background: linear-gradient(145deg, rgba(var(--gw-ink), .34), rgba(var(--gw-ink), .08)), rgba(var(--gw-base), .38);
   color: var(--gw-text); font-weight: 700;
@@ -983,7 +980,7 @@ html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color
   html:not(.layout-tv) #itemDetailPage .detailImageContainer.hide-mobile .card { position: fixed; left: var(--gw-gutter); top: calc(var(--gw-header) + 12vh); width: var(--gw-poster); height: auto; }
   html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardBox, html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardScalable { width: 100%; height: auto; aspect-ratio: 2 / 3; }
   html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContainer, html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer { padding: 0; display: block; }
-  html:not(.layout-tv) #itemDetailPage .detailRibbon { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; height: auto; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: flex-start; height: auto; }
   html:not(.layout-tv) #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 900px; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
   html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContent, html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContent.padded-right,
   html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer.padded-left, html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer .padded-right { padding: 0 !important; }
@@ -1013,10 +1010,10 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); }
 #itemDetailPage .itemName { font-size: 44px; font-size: clamp(32px, 3.6vw, 54px); font-weight: 650; letter-spacing: -.025em; line-height: 1.05; margin: 0 0 10px; color: var(--gw-text); text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
 :root[data-theme="light"] #itemDetailPage .itemName { text-shadow: none; }
-#itemDetailPage .itemMiscInfo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; font-size: 14px; color: var(--gw-text-2); justify-content: flex-start; }
+#itemDetailPage .itemMiscInfo { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; margin: 0; font-size: 14px; color: var(--gw-text-2); justify-content: flex-start; }
 #itemDetailPage .itemMiscInfo .mediaInfoItem { margin: 0; padding: 0; background: none; border: 0; color: inherit; }
 #itemDetailPage .mediaInfoOfficialRating { border: 1px solid var(--gw-line-strong) !important; border-radius: 6px; padding: 1px 7px !important; font-size: 12px; }
-#itemDetailPage .mainDetailButtons { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; justify-content: flex-start; }
+#itemDetailPage .mainDetailButtons { display: flex; align-items: center; margin: 0; padding: 0; justify-content: flex-start; }
 #itemDetailPage .detailButton { width: 44px; height: 44px; min-width: 0; margin: 0; padding: 0; border-radius: 50%; background: var(--gw-glass); box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); display: inline-flex; align-items: center; justify-content: center; font-size: inherit; transition: background-color var(--gw-fast); }
 #itemDetailPage .detailButton:hover { background: var(--gw-fill-3); }
 #itemDetailPage .detailButton .detailButton-content { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
@@ -1024,13 +1021,13 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 #itemDetailPage .btnPlay.detailButton:hover { background: rgba(var(--gw-ink), .88); }
 #itemDetailPage .btnPlay.detailButton .detailButton-content { width: 26px; height: 26px; }
 #itemDetailPage p.overview { font-size: 16px; line-height: 1.65; color: var(--gw-text-2); max-width: 68ch; margin: 20px 0 0; }
-#itemDetailPage .trackSelections { display: flex; gap: 10px 28px; flex-wrap: wrap; margin: 0 0 8px; }
-#itemDetailPage .trackSelections .selectContainer { width: auto; min-width: 0; margin: 0; display: inline-flex; gap: 10px; align-items: center; }
+#itemDetailPage .trackSelections { display: flex; flex-wrap: wrap; margin: 0 0 8px; }
+#itemDetailPage .trackSelections .selectContainer { width: auto; min-width: 0; margin: 0; display: inline-flex; align-items: center; }
 #itemDetailPage .trackSelections .selectLabel { color: var(--gw-text-3); width: auto; margin: 0; }
 #itemDetailPage .itemTags, #itemDetailPage .itemExternalLinks { margin: 16px 0 0; max-width: 80ch; font-size: 13px; color: var(--gw-text-3); }
 #itemDetailPage .itemDetailsGroup { margin-top: 28px; max-width: 860px; display: grid; gap: 12px; }
 #itemDetailPage .itemDetailsGroup > div { display: block; }
-#itemDetailPage .detailsGroupItem { display: flex; gap: 16px; align-items: baseline; font-size: 14px; line-height: 1.55; }
+#itemDetailPage .detailsGroupItem { display: flex; align-items: baseline; font-size: 14px; line-height: 1.55; }
 #itemDetailPage .detailsGroupItem .label { flex: 0 0 104px; width: 104px; margin: 0; color: var(--gw-text-3); }
 #itemDetailPage .detailsGroupItem > div { flex: 1 1 auto; min-width: 0; display: block; }
 #itemDetailPage .detailsGroupItem a, #itemDetailPage .detailsGroupItem span { display: inline; color: var(--gw-text); }
@@ -1087,7 +1084,7 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
   #itemDetailPage .detailPagePrimaryContent .detailSection { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); column-gap: 64px; align-items: start; max-width: 1280px; }
   #itemDetailPage .detailSection > :not(.trackSelections):not(.detailSectionContent):not(.itemDetailsGroup) { grid-column: 1 / -1; }
   #itemDetailPage .detailSection > .detailSectionContent { grid-column: 1; grid-row: 1 / span 6; }
-  #itemDetailPage .detailSection > .trackSelections { grid-column: 2; grid-row: 1; flex-direction: column; flex-wrap: nowrap; gap: 10px; margin: 0; }
+  #itemDetailPage .detailSection > .trackSelections { grid-column: 2; grid-row: 1; flex-direction: column; flex-wrap: nowrap; margin: 0; }
   #itemDetailPage .detailSection > .trackSelections .selectContainer { width: 100%; display: flex; }
   #itemDetailPage .detailSection > .trackSelections .selectLabel { flex: 0 0 104px; width: 104px; font-size: 14px; }
   #itemDetailPage .detailSection > .itemDetailsGroup { grid-column: 2; grid-row: 2; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--gw-line); max-width: none; }
@@ -1101,12 +1098,12 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 .userPreferencesPage > .padded-bottom-page > form .verticalSection { margin-left: 0; margin-right: 0; }
 
 /* Search: pill field, suggestions as soft chips */
-.searchFieldsInner { max-width: 720px; margin: 8px auto 0; gap: 12px; }
+.searchFieldsInner { max-width: 720px; margin: 8px auto 0; }
 .searchFieldsInner .searchfields-icon { color: var(--gw-text-2); }
 .searchfields-txtSearch.emby-input { height: 48px; padding: 0 20px; border: 0 !important; border-radius: 999px; background: var(--gw-fill-2); box-shadow: inset 0 0 0 1px var(--gw-line); font-size: 16px; transition: box-shadow var(--gw-fast), background-color var(--gw-fast); }
 .searchfields-txtSearch.emby-input:focus { background: var(--gw-fill-3); box-shadow: inset 0 0 0 1px var(--gw-line-strong); outline: 0; }
 .searchSuggestions .sectionTitle { text-align: center; color: var(--gw-text-2); font-size: 14px; font-weight: 600; margin: 28px 0 14px; }
-.searchSuggestionsList { max-width: 880px; margin-left: auto; margin-right: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.searchSuggestionsList { max-width: 880px; margin-left: auto; margin-right: auto; display: flex; flex-wrap: wrap; justify-content: center; }
 .searchSuggestionsList > div { margin: 0 !important; padding: 0 !important; }
 .searchSuggestionsList .emby-button.button-link { display: block; padding: 8px 16px; margin: 0; border-radius: 999px; background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color var(--gw-fast); }
 .searchSuggestionsList .emby-button.button-link:hover { background: var(--gw-fill-3); }
@@ -1321,7 +1318,7 @@ html body .skinHeader.osdHeader {
   border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 html body .videoOsd-appBar {
-  min-height: var(--gw-header); padding-left: var(--gw-inset); padding-right: var(--gw-inset); gap: 12px; align-items: center; color: #fff;
+  min-height: var(--gw-header); padding-left: var(--gw-inset); padding-right: var(--gw-inset); align-items: center; color: #fff;
 }
 .videoOsd-appBar > .MuiTypography-root { font-size: 15px; font-weight: 600; letter-spacing: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
 
@@ -1336,7 +1333,7 @@ html body .videoOsd-appBar > button.MuiIconButton-root:first-child {
   width: var(--gw-pill); height: var(--gw-pill); padding: 0; border-radius: 50%; box-sizing: border-box; flex: 0 0 auto;
 }
 html body .videoOsd-appBar > .MuiBox-root {
-  margin-left: auto; flex: 0 0 auto; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
+  margin-left: auto; flex: 0 0 auto; display: flex; align-items: center; padding: 4px; border-radius: 999px;
   width: auto; height: auto;
 }
 html body .videoOsd-appBar > .MuiBox-root button,
@@ -1528,7 +1525,6 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
 /* Header on phones: one 44px button size, slimmer pill padding, tighter inset */
 @media (max-width: 600px) {
   :root { --gw-b: 44px; --gw-i: 22px; --gw-pp: 2px; --gw-inset: 8px; }
-  header.MuiAppBar-root > .MuiToolbar-root:first-child { gap: 6px; }
 }
 
 /* Library dock below the desktop breakpoint: the links never wrap, the dock
@@ -1542,6 +1538,22 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
     padding-top: 6px; padding-bottom: 6px; scroll-padding-left: 12px; scroll-padding-right: 12px; /* --gw-pp is never above 4px, so 6px is max(pp, 6px) */
   }
   header .MuiToolbar-root > .MuiStack-root::-webkit-scrollbar { display: none; }
+  /* Focus must be able to scroll the dock (live at 960 TV: focusing the last,
+     partly clipped link left scrollLeft at 0). Make the dock itself the
+     offsetParent of its links (Jellyfin's TV scrollManager focuses with
+     preventScroll and measures offsetLeft; without this the links measure from
+     the toolbar), start-aligned so overflow is never pushed off the
+     unreachable start side, and give it a real 12px end spacer: flex end
+     padding is not scrollable overflow in older Chromium, so the last link's
+     focus ring had nowhere to scroll to. So the side padding moves into two
+     spacer pseudo-elements (same look when nothing overflows); on TV they are
+     10px, room for the 3px ring + 6px halo at either end. Main header dock
+     only: the library toolbar's centre pill is absolutely positioned. */
+  header .MuiToolbar-root:first-child > .MuiStack-root { position: relative; justify-content: flex-start; padding-left: 0; padding-right: 0; }
+  header .MuiToolbar-root:first-child > .MuiStack-root::before,
+  header .MuiToolbar-root:first-child > .MuiStack-root::after { content: ""; flex: 0 0 var(--gw-pp); align-self: stretch; }
+  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root::before,
+  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root::after { flex-basis: 10px; }
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { flex: 0 0 auto; white-space: nowrap; }
 }
 /* Very narrow phones: library links collapse to their icons (the active one stays
@@ -1555,6 +1567,7 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child):has(.MuiButton-startIcon) {
     width: var(--gw-b); padding: 0; font-size: 0; gap: 0; justify-content: center;
   }
+  header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child):has(.MuiButton-startIcon) .MuiButton-startIcon { margin: 0; }
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-left: 10px; padding-right: 10px; }
   /* Exact identifiers (checked live on 12.4), and only in the main header: the
      player's own top bar keeps SyncPlay and streams. Cast and Search stay. */
@@ -1635,12 +1648,12 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
   #itemDetailPage .detailPagePrimaryContainer { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
   #itemDetailPage .detailRibbon { margin-top: 26vh; margin-top: 26svh; padding-left: var(--gw-gutter) !important; padding-right: var(--gw-gutter) !important; }
   #itemDetailPage .itemName { font-size: 30px; font-size: clamp(26px, 8vw, 34px); }
-  #itemDetailPage .mainDetailButtons { flex-wrap: wrap; gap: 10px; width: 100%; }
+  #itemDetailPage .mainDetailButtons { flex-wrap: wrap; width: 100%; }
   #itemDetailPage .detailButton { width: 48px; height: 48px; }
   #itemDetailPage .btnPlay.detailButton { width: 56px; height: 56px; }
   #itemDetailPage p.overview { font-size: 15px; line-height: 1.6; }
   #itemDetailPage .detailsGroupItem .label { flex-basis: 88px; width: 88px; }
-  #itemDetailPage .trackSelections { flex-direction: column; gap: 10px; }
+  #itemDetailPage .trackSelections { flex-direction: column; }
   #itemDetailPage .trackSelections .selectContainer { display: flex; width: 100%; }
   #itemDetailPage .trackSelections .selectContainer select { min-height: var(--gw-tap); }
 
@@ -1656,16 +1669,31 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
   .alphaPicker-fixed-right { right: 2px; right: max(2px, env(safe-area-inset-right, 0px)); }
   /* A-Z rail. Jellyfin 12's React library view renders it as a MUI
      ToggleButtonGroup (27 buttons, measured 19x20px), the legacy one as
-     .alphaPickerButton: both get the same treatment. The letters keep their
-     size; each one gets a 44px wide hit area that reaches 22px into the grid's
-     reserved gutter (the rail sits 2px from the edge). Vertically the hit area
-     is the full letter pitch: 27 letters at 32px would be 864px, taller than
-     any phone, and overlapping hit areas send taps to the wrong letter. On
-     phones at least 800px tall the pitch grows to 24px (27 x 24 = 648px). */
+     .alphaPickerButton. Live, the rail sat UNDER the grid's cards, so the
+     wide hit areas never got the taps: it now stacks above them (z-index 5,
+     below the header). The rail runs from under the library toolbar to above
+     the now-playing bar, and the letters share that height (flex: 1 1 0,
+     at most 32px each, the rail capped to fit 27 of them), so each letter is
+     as tall as the screen allows (about 22-26px on a 390x844 phone; 27 x
+     32px does not fit any phone). The letters keep their small look; each
+     gets a 44px wide hit area reaching 22px into the grid's reserved gutter,
+     and the full pitch tall, so neighbours never overlap. */
+  .alphaPicker-fixed-right {
+    z-index: 5; overflow: visible; -webkit-transform: none; transform: none;
+    top: calc(var(--gw-header) + 64px); top: calc(var(--gw-header) + 64px + env(safe-area-inset-top, 0px));
+    bottom: 72px; bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(27 * 32px + 14px);
+    display: flex; flex-direction: column; box-sizing: border-box;
+  }
+  .alphaPicker-fixed-right > .MuiToggleButtonGroup-root { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
   .alphaPicker-fixed-right .alphaPickerButton,
-  .alphaPicker-fixed-right .MuiToggleButton-root { padding: 1px 5px; font-size: 11px; line-height: 1.35; position: relative; }
+  .alphaPicker-fixed-right .MuiToggleButton-root {
+    flex: 1 1 0; min-height: 0; max-height: 32px; padding: 0 5px; margin: 0; border: 0;
+    font-size: 11px; line-height: 1; position: relative; pointer-events: auto;
+    display: flex; align-items: center; justify-content: center;
+  }
   .alphaPicker-fixed-right .alphaPickerButton::after,
-  .alphaPicker-fixed-right .MuiToggleButton-root::after { content: ""; position: absolute; top: 0; bottom: 0; left: -22px; right: -4px; }
+  .alphaPicker-fixed-right .MuiToggleButton-root::after { content: ""; position: absolute; top: 0; bottom: 0; left: -22px; right: -4px; pointer-events: auto; }
 
   /* Account and sort menus: comfortable rows, never taller than the screen */
   html body .MuiPopover-paper { max-height: calc(100vh - var(--gw-header) - 24px); max-height: calc(100dvh - var(--gw-header) - 24px); }
@@ -1700,10 +1728,7 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
 @media (max-width: 600px) {
   html:not(.layout-tv) #itemDetailPage .itemMiscInfo { font-size: 13px; }
 }
-@media (max-width: 600px) and (min-height: 800px) {
-  .alphaPicker-fixed-right .alphaPickerButton,
-  .alphaPicker-fixed-right .MuiToggleButton-root { min-height: 24px; box-sizing: border-box; }
-}
+
 
 /* ---- src/80-tv.css ---- */
 /* ==========================================================================
@@ -1781,6 +1806,33 @@ html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { padd
 /* A-Z picker: 27 letters must fit one column, so the box stays 40px; the 3px ring
    plus its 6px halo makes the focused target 52px across. */
 .layout-tv .alphaPickerButton { min-width: 40px; min-height: 40px; font-size: 18px; }
+/* Library toolbar on TV (live: the view select 32px, the toolbar buttons 36px):
+   every control in the second toolbar is 52px tall, buttons at least 52 wide. */
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiButtonBase-root,
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiInputBase-root { height: var(--gw-tap); min-height: var(--gw-tap); box-sizing: border-box; }
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiButtonBase-root { min-width: var(--gw-tap); }
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiSelect-select { min-height: 0; display: flex; align-items: center; font-size: 18px; }
+/* A-Z rail on TV (React rail, live 33px): inside the overscan safe area at the
+   right gutter, from under the library toolbar to the bottom safe line. The 27
+   letters share that height (flex, at most 52px each) and are 52px wide; the
+   focused letter carries the usual ring + halo. The grid reserves the rail's
+   width. */
+html.layout-tv .alphaPicker-fixed-right {
+  z-index: 5; right: var(--gw-tv-x); -webkit-transform: none; transform: none;
+  top: calc(var(--gw-header) + var(--gw-tap) + 28px); bottom: var(--gw-tv-y);
+  max-height: calc(27 * 52px + 14px);
+  display: flex; flex-direction: column; box-sizing: border-box; padding: 6px 0;
+}
+html.layout-tv .alphaPicker-fixed-right > .MuiToggleButtonGroup-root { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+html.layout-tv .alphaPicker-fixed-right .MuiToggleButton-root,
+html.layout-tv .alphaPicker-fixed-right .alphaPickerButton {
+  flex: 1 1 0; min-height: 0; max-height: 52px; width: var(--gw-tap); min-width: var(--gw-tap); padding: 0; margin: 0; border: 0;
+  font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px;
+}
+html.layout-tv .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,
+html.layout-tv .alphaPicker-fixed-right ~ * .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 16px); }
+html.layout-tv .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 16px); }
 .layout-tv #itemDetailPage .detailButton { width: 60px; height: 60px; }
 .layout-tv #itemDetailPage .detailButton .detailButton-content { width: 28px; height: 28px; }
 .layout-tv #itemDetailPage .btnPlay.detailButton { width: 72px; height: 72px; }
@@ -1917,7 +1969,7 @@ html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([
   html.layout-tv #itemDetailPage .detailRibbon {
     background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
     margin-top: 0; margin-bottom: 0; height: auto;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 22px;
+    display: flex; flex-direction: column; align-items: flex-start;
   }
   html.layout-tv #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 100%; min-width: 0; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
   html.layout-tv #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
@@ -1933,13 +1985,13 @@ html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([
   html.layout-tv #itemDetailPage .itemBackdrop { display: none; }
 }
 .layout-tv #itemDetailPage .itemName { font-size: 52px; text-shadow: none; }
-.layout-tv #itemDetailPage .itemMiscInfo { font-size: 20px; gap: 8px 20px; flex-wrap: wrap; }
+.layout-tv #itemDetailPage .itemMiscInfo { font-size: 20px; row-gap: 8px; flex-wrap: wrap; }
 .layout-tv #itemDetailPage .mediaInfoOfficialRating { font-size: 18px; }
 .layout-tv #itemDetailPage p.overview { font-size: 22px; line-height: 1.55; max-width: 60ch; }
 .layout-tv #itemDetailPage .detailsGroupItem { font-size: 20px; }
 .layout-tv #itemDetailPage .detailsGroupItem .label { flex-basis: 150px; width: 150px; }
 .layout-tv #itemDetailPage .trackSelections .selectLabel { font-size: 18px; }
-.layout-tv #itemDetailPage .mainDetailButtons { gap: 14px; flex-wrap: wrap; }
+.layout-tv #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
 .layout-tv #itemDetailPage .itemTags,
 .layout-tv #itemDetailPage .itemExternalLinks { font-size: 18px; }
 
@@ -1968,8 +2020,14 @@ html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)::befor
    52px tall. The dock also still scrolls sideways (70-touch, <= 1099px) if a
    server has more libraries than fit. */
 @media (max-width: 1100px) {
-  html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 17px; padding-left: 14px; padding-right: 14px; }
+  html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 17px; padding-left: 12px; padding-right: 12px; }
   html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child) .MuiButton-startIcon { display: none; }
+  /* The home / logo link becomes a 52px logo disc (live: the "Jellyfin" label
+     alone took ~120px of a 494px dock). font-size 0 hides the text node. */
+  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root > a.MuiButton-root:first-child {
+    font-size: 0; padding-left: 0; padding-right: 0; width: var(--gw-b); min-width: var(--gw-b); justify-content: center;
+  }
+  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root > a.MuiButton-root:first-child .MuiButton-startIcon { margin: 0; }
 }
 
 /* No ambient motion on TV (the login drift needs :has(), so this is a no-op on
@@ -2111,110 +2169,115 @@ html:root.layout-tv {
 .hide .mdl-spinner .mdl-spinner__layer, .hide .mdl-spinner .mdl-spinner__circle, .hide .mdl-spinner .mdl-spinner__circle-clipper,
 .docspinner.hide .mdl-spinner__layer, .docspinner.hide .mdl-spinner__circle, .docspinner.hide .mdl-spinner__circle-clipper { animation: none !important; }
 
-/* ---- src/95-legacy.css ---- */
+/* ---- src/95-compat.css ---- */
 /* ==========================================================================
-   Glasswork — 95 legacy: fallbacks for old TV engines (DESIGN.md "Browser
-   baseline"). Samsung Tizen 5.5 ~ Chromium 69, LG webOS 5 ~ Chromium 68.
+   Glasswork — 95 compat: spacing without flex gap, and old-engine fallbacks
+   (DESIGN.md "Browser baseline": Tizen 5.5 ~ Chromium 69, webOS 5 ~ 68).
 
-   Everything here sits in @supports not (inset: 0). `inset` shipped in
-   Chromium 87, so the block runs on 86 and older: every engine without flex
-   gap (84) or min() / max() / clamp() (79), plus 84-86, which do have flex
-   gap. Each container below is set to gap: 0 and spaced with margins, so
-   84-86 and 68-83 look the same instead of 84-86 getting both.
-   (@supports (gap: 1px) cannot tell: grid gap made `gap` a valid property in
-   Chromium 66, long before flex used it.)
-
-   Margins are physical (left / right): this only runs on old engines, where a
-   right-to-left UI is the rare case. Modern engines never read this file's
-   rules. Do not add anything outside the @supports block.
+   1. Spacing (every engine). Flex gap needs Chromium 84; without it the
+      details meta row ran together and icons touched their labels. So the
+      containers TV and phone depend on get gap: 0 and child margins, on
+      EVERY engine: one code path, testable in any browser by stripping gap.
+      `> :not(.hide) ~ *` puts the space before every child that follows a
+      visible one, so a hidden first child (.hide) never leaves a leading gap.
+      Margins are physical (left / right).
+   2. max(<designed>, var(--gw-tap)) -> var(--gw-tap) on TV and phone, only
+      under @supports not (inset: 0) (Chromium <= 86; max() needs 79).
    ========================================================================== */
 
+/* --- 1. Spacing ------------------------------------------------------------ */
+
+/* Header toolbar: dock, actions pill, avatar. margin-right on all but the
+   last child, because the actions pill uses margin-left: auto. */
+html body header.MuiAppBar-root > .MuiToolbar-root:first-child { gap: 0; }
+html body header.MuiAppBar-root > .MuiToolbar-root:first-child > *:not(:last-child) { margin-right: 10px; }
+@media (max-width: 600px) {
+  html body header.MuiAppBar-root > .MuiToolbar-root:first-child > *:not(:last-child) { margin-right: 6px; }
+}
+
+/* Nav dock (logo + library links) and the icon-to-label space inside a link.
+   (The icon-only phone links and the text-only TV links reset it.) */
+html body .MuiToolbar-root > .MuiStack-root,
+html body .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { gap: 0; }
+html body .MuiToolbar-root > .MuiStack-root > :not(.hide) ~ * { margin-left: 2px; }
+html body .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiButton-startIcon { margin: 0 8px 0 0; }
+
+/* Actions pill (stock box or Jellyfin Enhanced host + tray). Its buttons are
+   margin: 0 !important in 20-surfaces (plugin sizes), hence !important. */
+html body header .MuiToolbar-root > .je-header-actions-host,
+html body header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child),
+html body .je-header-actions-host .je-header-buttons-tray { gap: 0; }
+html body header .MuiToolbar-root > .je-header-actions-host > :not(.hide) ~ *,
+html body header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) > :not(.hide) ~ *,
+html body .je-header-actions-host .je-header-buttons-tray > :not(.hide) ~ * { margin-left: 2px !important; }
+
+/* Library toolbar: count chip, Play / shuffle pill, view button */
+html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { gap: 0; }
+html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root > :not(.hide) ~ * { margin-left: 6px; }
+html body .MuiButtonGroup-root { gap: 0; }
+html body .MuiButtonGroup-root > .MuiButtonGroup-grouped + .MuiButtonGroup-grouped { margin-left: 2px !important; }
+
+/* Library tabs */
+html body .emby-tabs-slider { gap: 0; }
+html body .emby-tabs-slider > :not(.hide) ~ * { margin-left: 2px; }
+
+/* Menus, action sheets, drawer rows: icon-to-label space */
+html body .MuiMenuItem-root,
+html body .actionSheetMenuItem,
+html body .actionSheetContent .actionSheetMenuItem,
+html body .navMenuOption,
+html body .MuiDrawer-paper .MuiListItemButton-root { gap: 0; }
+html body .MuiMenuItem-root > :not(.hide) ~ * { margin-left: 12px; }
+html body .actionSheetContent .actionSheetMenuItem > :not(.hide) ~ * { margin-left: 12px !important; } /* .listItemBody is margin: 0 !important */
+html body .navMenuOption > :not(.hide) ~ *,
+html body .MuiDrawer-paper .MuiListItemButton-root > :not(.hide) ~ * { margin-left: 14px; }
+
+/* Card and list indicators */
+html body .cardIndicators,
+html body .listItemIndicators { gap: 0; }
+html body .cardIndicators > :not(.hide) ~ *,
+html body .listItemIndicators > :not(.hide) ~ * { margin-left: 4px; }
+
+/* Details: meta row, buttons, track selectors, details list.
+   The meta row keeps row-gap (column-gap: 0 only): a missing row-gap just
+   sets wrapped lines closer. Trailing margins are harmless (left-aligned).
+   (The doubled class beats 50-pages' `#itemDetailPage .x .y { margin: 0 }`.) */
+html body #itemDetailPage .itemMiscInfo { column-gap: 0; }
+html body #itemDetailPage .mainDetailButtons,
+html body #itemDetailPage .trackSelections,
+html body #itemDetailPage .trackSelections .selectContainer,
+html body #itemDetailPage .detailsGroupItem { gap: 0; }
+html body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 14px; }
+html body #itemDetailPage .mainDetailButtons.mainDetailButtons > :not(.hide) ~ * { margin-left: 10px; }
+html body #itemDetailPage .trackSelections .selectContainer.selectContainer { margin: 0 28px 10px 0; }
+html body #itemDetailPage .trackSelections .selectContainer > :not(.hide) ~ * { margin-left: 10px; }
+html body #itemDetailPage .detailsGroupItem .label.label { margin-right: 16px; }
+html.layout-tv body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 20px; }
+html.layout-tv body #itemDetailPage .mainDetailButtons.mainDetailButtons > :not(.hide) ~ * { margin-left: 14px; }
+/* The ribbon is a column (title, meta, buttons) on desktop and on TV */
+@media (min-width: 900px) {
+  html.layout-tv body #itemDetailPage .detailRibbon { gap: 0; }
+  html.layout-tv body #itemDetailPage .detailRibbon > :not(.hide) ~ * { margin-top: 22px; }
+}
+@media (min-width: 1100px) {
+  html:not(.layout-tv) body #itemDetailPage .detailRibbon { gap: 0; }
+  html:not(.layout-tv) body #itemDetailPage .detailRibbon > :not(.hide) ~ * { margin-top: 22px; }
+}
+
+/* Search */
+html body .searchFieldsInner,
+html body .searchSuggestionsList { gap: 0; }
+html body .searchFieldsInner > :not(.hide) ~ * { margin-left: 12px; }
+html body .searchSuggestionsList > * { margin: 4px !important; } /* 50-pages: > div { margin: 0 !important } */
+
+/* Player top bar: back disc, title, pill (the pill uses margin-left: auto) */
+html body .videoOsd-appBar,
+html body .videoOsd-appBar > .MuiBox-root { gap: 0; }
+html body .videoOsd-appBar > *:not(:last-child) { margin-right: 12px; }
+html body .videoOsd-appBar > .MuiBox-root > :not(.hide) ~ * { margin-left: 2px !important; }
+
+/* --- 2. Old engines only ----------------------------------------------------- */
 @supports not (inset: 0) {
-
-  /* --- Flex gap -> margins ------------------------------------------------ */
-
-  /* Header toolbar: dock, actions pill, avatar. margin-right on all but the
-     last child, because the actions pill uses margin-left: auto. */
-  html body header.MuiAppBar-root > .MuiToolbar-root:first-child { gap: 0; }
-  html body header.MuiAppBar-root > .MuiToolbar-root:first-child > *:not(:last-child) { margin-right: 10px; }
-
-  /* Nav dock (logo + library links) and the icon-to-label space inside a link */
-  html body .MuiToolbar-root > .MuiStack-root,
-  html body .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { gap: 0; }
-  html body .MuiToolbar-root > .MuiStack-root > *:not(:first-child) { margin-left: 2px; }
-  html body .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiButton-startIcon { margin-right: 8px; }
-
-  /* Actions pill (stock box or Jellyfin Enhanced host + tray). Its buttons are
-     margin: 0 !important in 20-surfaces (plugin sizes), hence !important. */
-  html body header .MuiToolbar-root > .je-header-actions-host,
-  html body header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child),
-  html body .je-header-actions-host .je-header-buttons-tray { gap: 0; }
-  html body header .MuiToolbar-root > .je-header-actions-host > *:not(:first-child),
-  html body header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) > *:not(:first-child),
-  html body .je-header-actions-host .je-header-buttons-tray > *:not(:first-child) { margin-left: 2px !important; }
-
-  /* Library toolbar: count chip, Play / shuffle pill, view button */
-  html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { gap: 0; }
-  html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root > *:not(:first-child) { margin-left: 6px; }
-  html body .MuiButtonGroup-root { gap: 0; }
-  html body .MuiButtonGroup-root > .MuiButtonGroup-grouped + .MuiButtonGroup-grouped { margin-left: 2px !important; }
-
-  /* Library tabs */
-  html body .emby-tabs-slider { gap: 0; }
-  html body .emby-tabs-slider > *:not(:first-child) { margin-left: 2px; }
-
-  /* Menus, action sheets, drawer rows: icon-to-label space */
-  html body .MuiMenuItem-root,
-  html body .actionSheetMenuItem,
-  html body .actionSheetContent .actionSheetMenuItem,
-  html body .navMenuOption,
-  html body .MuiDrawer-paper .MuiListItemButton-root { gap: 0; }
-  html body .MuiMenuItem-root > *:not(:first-child) { margin-left: 12px; }
-  html body .actionSheetContent .actionSheetMenuItem > *:not(:first-child) { margin-left: 12px !important; } /* .listItemBody is margin: 0 !important */
-  html body .navMenuOption > *:not(:first-child),
-  html body .MuiDrawer-paper .MuiListItemButton-root > *:not(:first-child) { margin-left: 14px; }
-
-  /* Card and list indicators */
-  html body .cardIndicators,
-  html body .listItemIndicators { gap: 0; }
-  html body .cardIndicators > *:not(:first-child),
-  html body .listItemIndicators > *:not(:first-child) { margin-left: 4px; }
-
-  /* Details: meta row, buttons, track selectors, details list.
-     (The doubled class beats 50-pages' `#itemDetailPage .x .y { margin: 0 }`.) */
-  html body #itemDetailPage .itemMiscInfo,
-  html body #itemDetailPage .mainDetailButtons,
-  html body #itemDetailPage .trackSelections,
-  html body #itemDetailPage .trackSelections .selectContainer,
-  html body #itemDetailPage .detailsGroupItem { gap: 0; }
-  html body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 14px; margin-bottom: 6px; }
-  html body #itemDetailPage .mainDetailButtons.mainDetailButtons > *:not(:first-child) { margin-left: 10px; }
-  html body #itemDetailPage .trackSelections .selectContainer.selectContainer { margin: 0 28px 10px 0; }
-  html body #itemDetailPage .trackSelections .selectContainer > *:not(:first-child) { margin-left: 10px; }
-  html body #itemDetailPage .detailsGroupItem .label.label { margin-right: 16px; }
-  html.layout-tv body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 20px; margin-bottom: 8px; }
-  html.layout-tv body #itemDetailPage .mainDetailButtons.mainDetailButtons > *:not(:first-child) { margin-left: 14px; }
-  /* The ribbon is a column (title, meta, buttons) on desktop and on TV */
-  @media (min-width: 900px) {
-    html.layout-tv body #itemDetailPage .detailRibbon { gap: 0; }
-    html.layout-tv body #itemDetailPage .detailRibbon > *:not(:first-child) { margin-top: 22px; }
-  }
-  @media (min-width: 1100px) {
-    html:not(.layout-tv) body #itemDetailPage .detailRibbon { gap: 0; }
-    html:not(.layout-tv) body #itemDetailPage .detailRibbon > *:not(:first-child) { margin-top: 22px; }
-  }
-
-  /* Search */
-  html body .searchFieldsInner,
-  html body .searchSuggestionsList { gap: 0; }
-  html body .searchFieldsInner > *:not(:first-child) { margin-left: 12px; }
-  html body .searchSuggestionsList > * { margin: 4px !important; } /* 50-pages: > div { margin: 0 !important } */
-
-  /* Player top bar: back disc, title, pill (the pill uses margin-left: auto) */
-  html body .videoOsd-appBar,
-  html body .videoOsd-appBar > .MuiBox-root { gap: 0; }
-  html body .videoOsd-appBar > *:not(:last-child) { margin-right: 12px; }
-  html body .videoOsd-appBar > .MuiBox-root > *:not(:first-child) { margin-left: 2px !important; }
 
   /* --- max(<designed>, var(--gw-tap)) -------------------------------------
      Every such rule has the designed size as a plain line first, so old

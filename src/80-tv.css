@@ -73,6 +73,33 @@ html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { padd
 /* A-Z picker: 27 letters must fit one column, so the box stays 40px; the 3px ring
    plus its 6px halo makes the focused target 52px across. */
 .layout-tv .alphaPickerButton { min-width: 40px; min-height: 40px; font-size: 18px; }
+/* Library toolbar on TV (live: the view select 32px, the toolbar buttons 36px):
+   every control in the second toolbar is 52px tall, buttons at least 52 wide. */
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiButtonBase-root,
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiInputBase-root { height: var(--gw-tap); min-height: var(--gw-tap); box-sizing: border-box; }
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiButtonBase-root { min-width: var(--gw-tap); }
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiSelect-select { min-height: 0; display: flex; align-items: center; font-size: 18px; }
+/* A-Z rail on TV (React rail, live 33px): inside the overscan safe area at the
+   right gutter, from under the library toolbar to the bottom safe line. The 27
+   letters share that height (flex, at most 52px each) and are 52px wide; the
+   focused letter carries the usual ring + halo. The grid reserves the rail's
+   width. */
+html.layout-tv .alphaPicker-fixed-right {
+  z-index: 5; right: var(--gw-tv-x); -webkit-transform: none; transform: none;
+  top: calc(var(--gw-header) + var(--gw-tap) + 28px); bottom: var(--gw-tv-y);
+  max-height: calc(27 * 52px + 14px);
+  display: flex; flex-direction: column; box-sizing: border-box; padding: 6px 0;
+}
+html.layout-tv .alphaPicker-fixed-right > .MuiToggleButtonGroup-root { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+html.layout-tv .alphaPicker-fixed-right .MuiToggleButton-root,
+html.layout-tv .alphaPicker-fixed-right .alphaPickerButton {
+  flex: 1 1 0; min-height: 0; max-height: 52px; width: var(--gw-tap); min-width: var(--gw-tap); padding: 0; margin: 0; border: 0;
+  font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px;
+}
+html.layout-tv .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,
+html.layout-tv .alphaPicker-fixed-right ~ * .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 16px); }
+html.layout-tv .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 16px); }
 .layout-tv #itemDetailPage .detailButton { width: 60px; height: 60px; }
 .layout-tv #itemDetailPage .detailButton .detailButton-content { width: 28px; height: 28px; }
 .layout-tv #itemDetailPage .btnPlay.detailButton { width: 72px; height: 72px; }
@@ -209,7 +236,7 @@ html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([
   html.layout-tv #itemDetailPage .detailRibbon {
     background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
     margin-top: 0; margin-bottom: 0; height: auto;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 22px;
+    display: flex; flex-direction: column; align-items: flex-start;
   }
   html.layout-tv #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 100%; min-width: 0; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
   html.layout-tv #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
@@ -225,13 +252,13 @@ html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([
   html.layout-tv #itemDetailPage .itemBackdrop { display: none; }
 }
 .layout-tv #itemDetailPage .itemName { font-size: 52px; text-shadow: none; }
-.layout-tv #itemDetailPage .itemMiscInfo { font-size: 20px; gap: 8px 20px; flex-wrap: wrap; }
+.layout-tv #itemDetailPage .itemMiscInfo { font-size: 20px; row-gap: 8px; flex-wrap: wrap; }
 .layout-tv #itemDetailPage .mediaInfoOfficialRating { font-size: 18px; }
 .layout-tv #itemDetailPage p.overview { font-size: 22px; line-height: 1.55; max-width: 60ch; }
 .layout-tv #itemDetailPage .detailsGroupItem { font-size: 20px; }
 .layout-tv #itemDetailPage .detailsGroupItem .label { flex-basis: 150px; width: 150px; }
 .layout-tv #itemDetailPage .trackSelections .selectLabel { font-size: 18px; }
-.layout-tv #itemDetailPage .mainDetailButtons { gap: 14px; flex-wrap: wrap; }
+.layout-tv #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
 .layout-tv #itemDetailPage .itemTags,
 .layout-tv #itemDetailPage .itemExternalLinks { font-size: 18px; }
 
@@ -260,8 +287,14 @@ html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)::befor
    52px tall. The dock also still scrolls sideways (70-touch, <= 1099px) if a
    server has more libraries than fit. */
 @media (max-width: 1100px) {
-  html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 17px; padding-left: 14px; padding-right: 14px; }
+  html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 17px; padding-left: 12px; padding-right: 12px; }
   html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child) .MuiButton-startIcon { display: none; }
+  /* The home / logo link becomes a 52px logo disc (live: the "Jellyfin" label
+     alone took ~120px of a 494px dock). font-size 0 hides the text node. */
+  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root > a.MuiButton-root:first-child {
+    font-size: 0; padding-left: 0; padding-right: 0; width: var(--gw-b); min-width: var(--gw-b); justify-content: center;
+  }
+  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root > a.MuiButton-root:first-child .MuiButton-startIcon { margin: 0; }
 }
 
 /* No ambient motion on TV (the login drift needs :has(), so this is a no-op on
