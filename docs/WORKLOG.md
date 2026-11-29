@@ -460,3 +460,121 @@ menus outside the player; details two-column layout unchanged at ≥1100.
 **Known left as-is**: the settings-page panel rule uses a complex
 `:not(.verticalSection .verticalSection)` (Chromium 88+), so old TV browsers
 show those settings sections without the panel; harmless.
+
+## Fix batch 2
+
+From the live QA of be0fc03 on Jellyfin 12.4. Version not bumped, nothing
+tagged. Commits: 86c859a (lens tint, light halo), db830c6 (baseline, TV
+header, tap targets), and this worklog entry.
+
+New TV baseline: Samsung Tizen 5.5 ≈ Chromium 69 (the user's Frame), LG
+webOS 5 ≈ Chromium 68. DESIGN.md has a "Browser baseline" table and
+`scripts/baseline-check.cjs` (no dependencies; reads the sources, because the
+CSSOM keeps only the last of two declarations and hides fallbacks).
+
+### 1. `:has()` on TV / phone
+- **TV library band**: the `header:has(> second toolbar)` rule is gone. The
+  second toolbar (`position: relative`) draws the band as `::before`, from the
+  toolbar's bottom up to `-100vh`, `z-index: -1` (lands in the app bar's
+  stacking context: above its background, below both toolbars' content),
+  opaque to 48px above its bottom edge, then fading. Exists only when the
+  second toolbar does, on every engine.
+- **Details backdrop**: no plain selector exists for "details showing" outside
+  the page (the backdrop is a sibling of the pages). Old engines keep 10-base's
+  unconditional `.backgroundContainer.withBackdrop` 80% dim, so text is on a
+  dimmed backdrop, flat rather than the gradient. Documented in 90-adaptive.
+- **Phone nav icon collapse (≤480px)**: without `:has()` the links keep their
+  labels and the dock scrolls sideways (min-width 0, max-width 100%,
+  overflow-x auto at ≤1099px): nothing overflows. Documented in 70-touch.
+- **A–Z grid padding**: sibling fallbacks (`.alphaPicker-fixed-right ~
+  .itemsContainer…`, `~ * .itemsContainer…`), harmless if the rail comes after.
+- **`.innerCardFooter:has(.itemProgressBar)`**: no fallback needed;
+  `.card-hoverable` only exists where hover does (desktop).
+
+### 2. Flex gap (Chromium < 84) → `src/95-legacy.css`
+All inside `@supports not (inset: 0)` (Chromium ≤ 86). Each container gets
+`gap: 0` and its children margins (`> *:not(:first-child)`: one class more
+than `* + *`, needed to beat the `margin: 0 !important` on header and OSD
+pill buttons). Covered: header toolbar (margin-right, because the actions pill
+uses `margin-left: auto`), nav dock + icon-to-label, actions pill + Enhanced
+tray, library toolbar stack, button groups, tabs slider, menu rows, action
+sheet rows, drawer rows, card / list indicators, details meta row, buttons,
+track selectors, details list labels, ribbon column (TV ≥900, desktop ≥1100),
+search, player top bar and pill. Media Bar buttons and dots: same switch at the
+end of `addons/mediabar.css`. Checked by emulating a no-gap engine in a mock
+TV header at 960×540: identical positions to the modern build.
+
+### 3. `min()` / `max()` / `clamp()`
+Every declaration has a plain line first (`baseline-check` enforces it).
+`--gw-gutter` clamp and the desktop `--gw-poster` clamp are now media queries
+(exact same values). `dialog-small` is `width: 560px; max-width: 92vw`. The
+dock scroller padding is a plain 6px (`--gw-pp` is never above 4px).
+`max(<designed>, var(--gw-tap))`: the plain line is the designed size; 95-legacy
+sets `var(--gw-tap)` for TV and phone (menu / sheet / drawer rows, switches,
+checkbox labels, card overlay buttons, now-playing buttons, library toolbar
+chip / buttons / groups, toolbar 64px on TV).
+
+Found on the way (same baseline):
+- `padding-inline` / `margin-inline` / `padding-block` shorthands are Chromium
+  87: the TV header overscan insets, the TV row ring room (`.emby-scroller`),
+  the dock link padding and the player top-bar inset were all lost on old TVs.
+  Now physical sides (or `-inline-start/-end` longhands, fine from 69).
+- `:focus-visible` (86) in a selector list drops the whole list: the drawer
+  and popover `:focus { outline: none }` rules were dropped on old TVs (white
+  focus edge). 13 lists split.
+
+### 4. Phone tap targets
+- **A–Z rail**: the React rail is a MUI ToggleButtonGroup, which the old
+  `.alphaPickerButton` rule never matched (hence 19×20). Both get the small
+  letter look and a `::after` 44px+ wide (22px into the reserved gutter).
+  Vertically the hit area is the letter pitch: 27 × 32px = 864px is taller
+  than any phone, and overlapping areas send taps to the wrong letter. Phones
+  ≥ 800px tall get a 24px pitch (648px rail).
+- **Card title links**: title `::before` grows 26px up over its own poster
+  (same destination) and 2px down; the line under it 2px up and 26px down;
+  a title with no line under it also 13px down. Mock at 390px: 45px each, no
+  shared pixel. `.cardText` is `overflow-x: clip; overflow-y: visible` where
+  supported (ellipsis kept, checked in Chromium), so the area leaves the line.
+  `.btnCardOptions` stays on top (`z-index: 1`).
+
+### 5. TV header at 960
+`layout-tv` ≤1100px: library links text-only, 17px (34 physical px at the 2×
+TV scale), 14px padding, 52px tall; 5% overscan kept. Mock at 960×540 with
+logo + 4 libraries + 4 actions + avatar: dock 416px wide, no scroll needed.
+
+### 6–8
+- Lens menus 60% → 75% tint (light stays 85%); DESIGN updated.
+- DESIGN "Performance rules": never release `will-change` on core scrollers
+  (`.scrollSlider`, `.emby-scroller`) or the player. Nothing added.
+- Light `--gw-title-halo`: `0 0 2px base, 0 0 6px base/.9, 0 0 16px base/.85`.
+
+Checks: `node build.mjs`; `baseline-check.cjs` 0 failures (23 `:has()` rules
+listed, all desktop-only, enhancement-only or with the fallbacks above);
+`verify-minify.cjs` identical (814 core rules); `perf-count.cjs` 0 failures,
+13 blurring backdrop-filter rules (unchanged), 0 will-change.
+
+### Re-verify live (load `@db830c6` or later, dark and light)
+**TV (Samsung Frame, Tizen) — the real old-engine test**
+1. Header: dock, actions pill and avatar spaced (not touching); 2px between
+   dock links and action buttons; icon-to-label space in links; 5% side inset.
+2. Library page: near-opaque band behind both toolbars, posters not visible
+   through the pills; toolbar chip / Play / view buttons 52px tall and spaced.
+3. Menus, action sheets, drawer: rows 52px, icon-to-label space; no white
+   outline on the drawer or menu paper when it opens.
+4. Details: buttons spaced (14px), meta row items spaced, ribbon items
+   stacked with space; backdrop dimmed (flat on Tizen < 105).
+5. Home rows: focus ring not clipped top / bottom (row padding was lost).
+6. Media Bar: buttons and dots not touching.
+**TV at 960×540 (Android / Fire TV, or Chrome emulation with `layout-tv`)**
+7. Every library link visible, text-only, 52px tall; focus moves through all.
+**Phone (390)**
+8. A–Z rail: letters look the same; each easy to hit from the gutter side.
+9. Card title vs year: tap just above the title (bottom of poster) and just
+   below the year; each opens the right target; the ⋮ button still works;
+   long titles still end in "…".
+10. Header ≤480: icon dock unchanged on modern phones.
+**Desktop**
+11. Lens on: user menu over the Media Bar no longer shows text through.
+12. Light theme: "Continue Watching" over the Media Bar fade reads clearly.
+13. Gutters, details poster size, dialog-small width unchanged at 1280, 1440,
+    1920 (clamps rewritten as media queries).
