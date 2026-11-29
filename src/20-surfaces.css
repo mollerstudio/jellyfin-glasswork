@@ -73,6 +73,9 @@
 
 /* Notched phones: the header grows by the top inset and keeps clear of the sides */
 header.MuiAppBar-root { height: calc(var(--gw-header) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+/* The app bar is a flex column: its toolbars keep their own height instead of
+   being squeezed into the bar's height. */
+header.MuiAppBar-root > .MuiToolbar-root { -webkit-flex-shrink: 0; flex-shrink: 0; }
 header.MuiAppBar-root > .MuiToolbar-root:first-child {
   min-height: var(--gw-header); height: var(--gw-header); align-items: center;
   padding-left: var(--gw-inset); padding-right: var(--gw-inset);
@@ -233,8 +236,15 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
 html body .mainDrawer .navMenuOption,
 html body .MuiDrawer-paper .navMenuOption {
   display: flex; align-items: center; box-sizing: border-box; width: auto; max-width: none;
-  margin: 2px 8px; padding-left: 14px; padding-right: 14px; border-radius: var(--gw-radius-s);
+  margin: 2px 8px; padding: 8px 14px; border-radius: var(--gw-radius-s);
   min-width: 0; overflow: hidden;
+}
+/* One icon box for every drawer row (native ~21.6px, Enhanced ~19.6px: its
+   labels sat 2px left of the native ones) */
+html body .mainDrawer .navMenuOption .navMenuOptionIcon,
+html body .MuiDrawer-paper .navMenuOption .navMenuOptionIcon {
+  display: inline-flex; align-items: center; justify-content: center; -webkit-flex: 0 0 22px; flex: 0 0 22px;
+  width: 22px; min-width: 22px; height: 22px; font-size: 22px; line-height: 1; overflow: hidden;
 }
 html body .mainDrawer .navMenuOption .navMenuOptionText,
 html body .MuiDrawer-paper .navMenuOption .navMenuOptionText,

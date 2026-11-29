@@ -96,10 +96,10 @@ html body .cardScalable .rating-overlay-container { max-width: calc(100% - 40px)
    into the drawer paper, outside .drawerContent, with its own padding
    (.9em 0 .9em 2.4em) and full-width rows. The core theme styles every drawer
    row (20-surfaces); these win over Enhanced's own rules so the rows are the
-   same inset rounded pills as Home / Libraries, and the header lines up with
-   the native "Libraries" header. Vertical padding is left to the core. */
+   same inset rounded pills as Home / Libraries (8px 14px padding, like the
+   native rows), and the header lines up with the native "Libraries" header. */
 html body .jellyfinEnhancedSection .navMenuOption {
-  margin: 2px 8px !important; padding-left: 14px !important; padding-right: 14px !important;
+  margin: 2px 8px !important; padding: 8px 14px !important;
   width: auto !important; max-width: none !important; box-sizing: border-box !important; border-radius: var(--gw-radius-s) !important;
 }
 html body .jellyfinEnhancedSection .sidebarHeader {

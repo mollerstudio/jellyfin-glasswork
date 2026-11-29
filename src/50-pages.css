@@ -251,6 +251,10 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
    the height. The rail itself is the visible pill, so the Paper draws
    nothing. Phone (70-touch) and TV (80-tv) refine this. */
 .alphaPicker-fixed-right { display: flex; flex-direction: column; }
+/* jellyfin-web: .alphaPicker { align-self: center }. Current Chromium aligns
+   fixed boxes too, so a rail taller than its top..bottom space was centred
+   over it and ran off the top of the screen. Back to plain top anchoring. */
+.alphaPicker.alphaPicker-fixed-right, .alphaPicker-fixed-right { -webkit-align-self: auto; align-self: auto; justify-self: auto; }
 .alphaPicker-fixed-right > .MuiPaper-root,
 .alphaPicker-fixed-right .MuiToggleButtonGroup-root { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: visible; }
 .alphaPicker-fixed-right > .MuiPaper-root { background: transparent; box-shadow: none; border: 0; border-radius: 0; }

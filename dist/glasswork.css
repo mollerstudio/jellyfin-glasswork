@@ -343,6 +343,9 @@ a, a:hover, a:focus, a:active, a:visited, .listItem-border, .listItem-border:hov
 
 /* Notched phones: the header grows by the top inset and keeps clear of the sides */
 header.MuiAppBar-root { height: calc(var(--gw-header) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+/* The app bar is a flex column: its toolbars keep their own height instead of
+   being squeezed into the bar's height. */
+header.MuiAppBar-root > .MuiToolbar-root { -webkit-flex-shrink: 0; flex-shrink: 0; }
 header.MuiAppBar-root > .MuiToolbar-root:first-child {
   min-height: var(--gw-header); height: var(--gw-header); align-items: center;
   padding-left: var(--gw-inset); padding-right: var(--gw-inset);
@@ -503,8 +506,15 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
 html body .mainDrawer .navMenuOption,
 html body .MuiDrawer-paper .navMenuOption {
   display: flex; align-items: center; box-sizing: border-box; width: auto; max-width: none;
-  margin: 2px 8px; padding-left: 14px; padding-right: 14px; border-radius: var(--gw-radius-s);
+  margin: 2px 8px; padding: 8px 14px; border-radius: var(--gw-radius-s);
   min-width: 0; overflow: hidden;
+}
+/* One icon box for every drawer row (native ~21.6px, Enhanced ~19.6px: its
+   labels sat 2px left of the native ones) */
+html body .mainDrawer .navMenuOption .navMenuOptionIcon,
+html body .MuiDrawer-paper .navMenuOption .navMenuOptionIcon {
+  display: inline-flex; align-items: center; justify-content: center; -webkit-flex: 0 0 22px; flex: 0 0 22px;
+  width: 22px; min-width: 22px; height: 22px; font-size: 22px; line-height: 1; overflow: hidden;
 }
 html body .mainDrawer .navMenuOption .navMenuOptionText,
 html body .MuiDrawer-paper .navMenuOption .navMenuOptionText,
@@ -1257,6 +1267,10 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
    the height. The rail itself is the visible pill, so the Paper draws
    nothing. Phone (70-touch) and TV (80-tv) refine this. */
 .alphaPicker-fixed-right { display: flex; flex-direction: column; }
+/* jellyfin-web: .alphaPicker { align-self: center }. Current Chromium aligns
+   fixed boxes too, so a rail taller than its top..bottom space was centred
+   over it and ran off the top of the screen. Back to plain top anchoring. */
+.alphaPicker.alphaPicker-fixed-right, .alphaPicker-fixed-right { -webkit-align-self: auto; align-self: auto; justify-self: auto; }
 .alphaPicker-fixed-right > .MuiPaper-root,
 .alphaPicker-fixed-right .MuiToggleButtonGroup-root { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: visible; }
 .alphaPicker-fixed-right > .MuiPaper-root { background: transparent; box-shadow: none; border: 0; border-radius: 0; }
@@ -1770,6 +1784,10 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
   /* The toolbar grows with the wrapped line (live: it stayed ~68px tall and
      its box ended above the wrapped stack). */
   html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { height: auto; min-height: 56px; max-height: none; }
+  /* ...and the header grows with it. The app bar is a flex column with a
+     fixed height (20-surfaces), which squeezed row 2 back to its min-height
+     (live: 66-134 while the wrapped stack ran to 180). */
+  html body header.MuiAppBar-root { height: auto; min-height: var(--gw-header); min-height: calc(var(--gw-header) + env(safe-area-inset-top, 0px)); }
 
   /* Drawer: live it was 180px wide on phone, too narrow for plugin rows.
      280px, never more than 85% of the screen (plain values, no min()). */
@@ -1909,27 +1927,44 @@ html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiSe
    .MuiPaper-root > .MuiToggleButtonGroup-root > buttons. Letters are 52px
    wide and at least 40px tall (they grow to 52px when the screen allows).
    27 x 40px is taller than the space under the toolbars at 1080p, so the
-   Paper scrolls vertically; focus scrolls the focused letter into view. The
-   Paper's 10px padding and scroll-padding leave room for the 3px ring + 6px
+   rail scrolls vertically; focus scrolls the focused letter into view. The
+   rail's 10px padding and scroll-padding leave room for the 3px ring + 6px
    halo, which a scroller would otherwise clip. The grid reserves the width. */
+/* Real TV mode renders the LEGACY rail: .alphaPicker.alphaPicker-fixed
+   .alphaPicker-fixed-right.alphaPicker-vertical(.alphaPicker-tv) >
+   .alphaPickerRow.alphaPickerRow-vertical > button.alphaPickerButton (no MUI
+   Paper; jellyfin-web only sets `bottom` on it and lets it grow with its
+   letters). So the RAIL itself is the bounded scroller for both markups:
+   max-height = the viewport minus its top and bottom offsets (plain calc in
+   vh, no min()), overflow-y auto.
+   Why the rail's rect sat at y 0 although its computed top was 185-228px:
+   jellyfin-web gives .alphaPicker `align-self: center`, and current Chromium
+   applies align-self to fixed / absolute boxes, centring a box taller than
+   the space between top and bottom over that space (it overflowed upwards
+   to 0). align-self: auto (50-pages) puts it back at `top`. */
 html.layout-tv .alphaPicker-fixed-right {
-  z-index: 5; right: var(--gw-tv-x); -webkit-transform: none; transform: none;
-  top: calc(var(--gw-header) + var(--gw-tap) + 28px); bottom: var(--gw-tv-y);
-  max-height: calc(27 * 52px + 20px);
-  display: flex; flex-direction: column; box-sizing: border-box; padding: 0;
-}
-html.layout-tv .alphaPicker-fixed-right > .MuiPaper-root {
-  -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  z-index: 5; right: var(--gw-tv-x); left: auto; -webkit-transform: none; transform: none;
+  top: calc(var(--gw-header) + var(--gw-tap) + 28px); bottom: var(--gw-tv-y); height: auto;
+  max-height: calc(100vh - var(--gw-header) - var(--gw-tap) - 28px - var(--gw-tv-y));
+  display: flex; flex-direction: column; box-sizing: border-box; min-height: 0;
   overflow-x: hidden; overflow-y: auto; padding: 10px; scroll-padding-top: 10px; scroll-padding-bottom: 10px;
-  scrollbar-width: none; background: transparent; box-shadow: none; border: 0; border-radius: 0; box-sizing: border-box;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
-html.layout-tv .alphaPicker-fixed-right > .MuiPaper-root::-webkit-scrollbar { display: none; }
-/* The group grows to the Paper's height but never shrinks below its letters */
-html.layout-tv .alphaPicker-fixed-right .MuiToggleButtonGroup-root { -webkit-flex: 1 0 auto; flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; overflow: visible; }
+html.layout-tv .alphaPicker-fixed-right::-webkit-scrollbar { display: none; }
+/* Every level between the rail and the letters fills the rail but never
+   shrinks below its letters, so the rail (not a child) overflows and scrolls. */
+html.layout-tv .alphaPicker-fixed-right > .MuiPaper-root,
+html.layout-tv .alphaPicker-fixed-right .MuiToggleButtonGroup-root,
+html.layout-tv .alphaPicker-fixed-right .alphaPickerRow {
+  -webkit-flex: 1 0 auto; flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; align-items: center;
+  overflow: visible; padding: 0; margin: 0;
+}
+html.layout-tv .alphaPicker-fixed-right > .MuiPaper-root { background: transparent; box-shadow: none; border: 0; border-radius: 0; }
 html.layout-tv .alphaPicker-fixed-right .MuiToggleButton-root,
 html.layout-tv .alphaPicker-fixed-right .alphaPickerButton {
   -webkit-flex: 1 1 0; flex: 1 1 0; min-height: 40px; max-height: 52px; width: var(--gw-tap); min-width: var(--gw-tap); padding: 0; margin: 0; border: 0;
   font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px;
+  -webkit-flex-shrink: 0; flex-shrink: 0; box-sizing: border-box;
 }
 html.layout-tv .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,
 html.layout-tv .alphaPicker-fixed-right ~ * .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }

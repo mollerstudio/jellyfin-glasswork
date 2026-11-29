@@ -209,6 +209,10 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
   /* The toolbar grows with the wrapped line (live: it stayed ~68px tall and
      its box ended above the wrapped stack). */
   html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { height: auto; min-height: 56px; max-height: none; }
+  /* ...and the header grows with it. The app bar is a flex column with a
+     fixed height (20-surfaces), which squeezed row 2 back to its min-height
+     (live: 66-134 while the wrapped stack ran to 180). */
+  html body header.MuiAppBar-root { height: auto; min-height: var(--gw-header); min-height: calc(var(--gw-header) + env(safe-area-inset-top, 0px)); }
 
   /* Drawer: live it was 180px wide on phone, too narrow for plugin rows.
      280px, never more than 85% of the screen (plain values, no min()). */
