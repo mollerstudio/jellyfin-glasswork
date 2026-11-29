@@ -59,3 +59,64 @@ Needs live verification:
 - Light theme: dock and pills have a white top rim and a faint bottom rim
   (was a dark top line in light).
 - Card hover in light theme: the play disc turns white on hover (was black).
+
+## Phase 2: Phone and tablet
+
+Commit: `Phase 2: phone and tablet: 44px targets, header fit, safe areas, details`
+
+- `src/00-tokens.css`: `--gw-tap` (minimum hit size; 0 on desktop).
+- `src/70-touch.css` (new layer):
+  - `--gw-tap: 44px` on `layout-mobile` and any `pointer: coarse`.
+    `touch-action: manipulation` on all interactive controls.
+  - Phone header (≤600px): `--gw-b` 44px, pill padding 2px (pill 50px),
+    inset 8px.
+  - Dock below 1100px: shrinks, scrolls sideways, no scrollbar, links never
+    wrap. Below 480px links with an icon collapse to icon-only discs; the
+    Enhanced random / active-streams / SyncPlay buttons are hidden in the
+    header (matched by class/id/aria/title patterns, see verify list).
+  - `max(<designed>, var(--gw-tap))` on library count chip, view button,
+    ButtonGroup (Play All / shuffle / sort / filter), menu and sheet rows,
+    drawer rows, card overlay buttons. Card title links get a 12px taller hit
+    area via a pseudo-element (no layout change).
+  - Safe areas: now-playing bar, action sheets, fullscreen dialogs.
+  - Touch cards (`hover: none`): overlay shown in its final state, solid white
+    play disc, 0.97 press scale.
+  - Phone details: stacked primary container, ribbon at 26svh, meta row wraps
+    (each item nowrap), 48px buttons that wrap, track selects full width,
+    smaller detail labels, cast portraits 30vw.
+  - Phone library: grid reserves 30px for the A–Z rail; rail buttons compact.
+  - Popovers limited to the dynamic viewport height.
+  - Tablet (601–1099px): ribbon padding, wrapping buttons/meta, cast 18vw.
+- `src/20-surfaces.css`: header geometry uses `--gw-pp` (pill padding); header
+  and drawer pad with `env(safe-area-inset-*)`; the stock MUI actions box
+  (`.MuiBox-root:not(:last-child)` in the first toolbar) gets the same pill as
+  `.je-header-actions-host`, so the pill no longer depends on the plugin; the
+  avatar disc targets the last box only and never shrinks. Drawer: no border,
+  no rim (the white right-edge hairline), soft outer shadow. `dvh` with `vh`
+  fallback on the small dialog and the action-sheet scroller.
+- `src/50-pages.css`: phone ribbon offset `18svh` (vh fallback).
+- `addons/mediabar.css`: phone slide padding, plot clamped to 2 lines,
+  tagline hidden, logo ≤64px, 44px buttons, dots 8px (active 22px) with a
+  44px tall invisible hit area.
+- `addons/enhanced.css`: rating tags keep 40px clear of the top-right
+  indicators, wrap, and stack in a column on phones.
+- `scripts/gen-liquid-glass.mjs`: lens also on the stock actions pill.
+- `DESIGN.md`: touch targets 44px (was 40) with the `--gw-tap` rule, phone
+  header rule, viewport-unit and safe-area rule, new layers in the table.
+
+Needs live verification:
+- Phone 390px: header = menu disc, dock (scrolls), actions pill with 2 icons,
+  avatar; nothing overflows. Check that the three hidden Enhanced buttons are
+  the right ones (random, streams, SyncPlay) and nothing else disappeared.
+  If not, send me their real class names.
+- Phone without Jellyfin Enhanced: stock header buttons form one pill.
+- Drawer: no white right edge.
+- Details on phone: meta row wraps, no clipping; buttons 48px; poster/title
+  stacked; cast row three across.
+- Library grid on phone: third column clear of the A–Z rail; rating tags do
+  not cover the watched check.
+- Notched iPhone (if available): header and now-playing bar clear the notch
+  and home indicator. The page under the header may now start a few px lower
+  than the spacer Jellyfin reserves; tell me if content hides under it.
+- Media Bar on phone: shorter slide, 2-line plot, dots tappable.
+- Tablet 820px portrait and 1180px landscape: dock, details, grids.

@@ -59,7 +59,7 @@ The critic / TMDb tags on posters are part of the card: they stay in place and a
 
 ## Spacing rhythm
 
-- Menus, popovers and action sheets: **8px** inner padding on every side, **2px** between rows, rows at least 40px tall, row radius 10px, row padding 9px 14px, icon-to-label gap 12px.
+- Menus, popovers and action sheets: **8px** inner padding on every side, **2px** between rows, rows at least 40px tall (44px on touch, 52px on TV), row radius 10px, row padding 9px 14px, icon-to-label gap 12px.
 - Gap between a trigger and its menu: **8px visible**. The account menu hangs 8px under the avatar disc; menus anchored inside a toolbar pill (sort, filter) use 12px because the pill already adds 4px.
 - Page gutter: `--gw-gutter`. Header inset: `--gw-inset`.
 - Hover is a fill (`--gw-fill-2`), never a border or an underline.
@@ -71,7 +71,9 @@ The critic / TMDb tags on posters are part of the card: they stay in place and a
 - Hover on a row, pill or icon button: `--gw-fill-2`. Selected: `--gw-fill-3`. Primary or current page: ink fill.
 - Keyboard focus is always visible: a 2px ring at 90% ink (3:1 or better against any surface), on the element that takes the action, not on its container panel. Menu rows use an inset ring.
 - Motion is short (`--gw-fast` 150ms) and only answers an action. No entrance animations, no looping motion.
-- Touch targets are at least 40px (44px on forms), 52px on TV.
+- Touch targets are at least **44px on phone, tablet and any coarse pointer**, 52px on TV. Desktop keeps the designed sizes. One token does it: `--gw-tap` (0 on desktop, 44px touch, 52px TV); size rules write `max(<designed>, var(--gw-tap))`. Was 40px: 44px is the iOS / Material minimum and phone testing showed 32–38px controls were missed.
+- Phone header below 480px: library links collapse to icons and the dock scrolls sideways; Jellyfin Enhanced's random, streams and SyncPlay buttons are hidden from the header (they remain in the launcher / player).
+- Viewport units: `dvh` for max-heights (with a `vh` fallback line first), `svh` for layout offsets (stable while the address bar moves). Bars, sheets, header and drawer pad with `env(safe-area-inset-*)`.
 
 ## Motion on the login page
 
@@ -92,7 +94,9 @@ One family (`--gw-font`, Inter with system fallbacks). Sentence case. 14px for m
 | `40-cards.css` | Cards, badges, indicators, hover overlay |
 | `50-pages.css` | Details, settings, login, search, section titles |
 | `60-player.css` | Video OSD and the now-playing bar |
-| `90-adaptive.css` | Mobile and TV tiers |
+| `70-touch.css` | Phone and tablet: hit sizes (`--gw-tap`), header fit, safe areas, details and library layout |
+| `80-tv.css` | TV (`layout-tv`): focus, 10-foot sizes, overscan, details layout |
+| `90-adaptive.css` | Performance tiers (blur, shadows) and OS preferences |
 | `addons/*.css` | Media Bar, Jellyfin Enhanced, liquid glass (optional imports) |
 
 ## Writing selectors safely

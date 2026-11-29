@@ -32,7 +32,7 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 }
 /* Phones and tablets: transparent ribbon over the hero, everything left-aligned */
 @media (max-width: 1099px) {
-  #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; }
+  #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; margin-top: 18svh; }
   #itemDetailPage .infoWrapper, #itemDetailPage .nameContainer, #itemDetailPage .itemMiscInfo, #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
   #itemDetailPage .itemName { font-size: clamp(26px, 7vw, 36px); text-align: left; }
   #itemDetailPage .detailLogo { display: none; }

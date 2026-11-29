@@ -28,7 +28,7 @@
    the css-xxxxx emotion classes change every build.
    The nav Stack becomes a floating glass dock, centred on wide screens. ---- */
 .MuiToolbar-root > .MuiStack-root {
-  align-self: center; flex: 0 0 auto; align-items: center; gap: 2px; padding: 4px;
+  align-self: center; flex: 0 0 auto; align-items: center; gap: 2px; padding: var(--gw-pp);
   border-radius: 999px;
   /* "lens cues": diagonal sheen + bright top rim + dark bottom rim + soft inner glow */
   background: var(--gw-sheen), var(--gw-glass);
@@ -56,19 +56,23 @@
 /* Header geometry ------------------------------------------------------------
    Everything is derived from one button size so the dock, the actions pill and
    the avatar disc are always exactly the same height.
-     pill   = button + 2 x 4px padding + 2 x 1px border
-     header = pill + 2 x inset (the same gap to the top and to both sides)  */
+     pill   = button + 2 x pill padding (--gw-pp) + 2 x 1px border
+     header = pill + 2 x inset (the same gap to the top and to both sides)
+   Phone and TV sizes live in 70-touch.css and 80-tv.css.                    */
 :root {
-  --gw-b: 38px; --gw-i: 20px; --gw-inset: 20px;
-  --gw-pill: calc(var(--gw-b) + 10px);
+  --gw-b: 38px; --gw-i: 20px; --gw-pp: 4px; --gw-inset: 20px;
+  --gw-pill: calc(var(--gw-b) + 2 * var(--gw-pp) + 2px);
   --gw-header: calc(var(--gw-pill) + 2 * var(--gw-inset));
   --gw-gutter: clamp(16px, 3.4vw, 56px);
 }
 @media (max-width: 1099px) { :root { --gw-b: 36px; --gw-inset: 10px; } }
-.layout-tv { --gw-b: 52px; --gw-i: 26px; --gw-inset: 32px; --gw-gutter: 64px; }
 
-header.MuiAppBar-root { height: var(--gw-header); }
-header.MuiAppBar-root > .MuiToolbar-root:first-child { min-height: var(--gw-header); height: var(--gw-header); padding-inline: var(--gw-inset); align-items: center; gap: 10px; }
+/* Notched phones: the header grows by the top inset and keeps clear of the sides */
+header.MuiAppBar-root { height: calc(var(--gw-header) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+header.MuiAppBar-root > .MuiToolbar-root:first-child {
+  min-height: var(--gw-header); height: var(--gw-header); align-items: center; gap: 10px;
+  padding-inline: max(var(--gw-inset), env(safe-area-inset-left, 0px)) max(var(--gw-inset), env(safe-area-inset-right, 0px));
+}
 /* Library pages add a second, slimmer toolbar (title, count, Play All / filter / sort) */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; height: 56px; padding-inline: var(--gw-gutter); margin-top: 0; align-items: center; }
 /* One centre line for chip, Play pill and view button (the pill was nudged 4px down by an inherited margin) */
@@ -82,41 +86,45 @@ body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPag
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-inline: 14px 18px; }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child img { width: 22px; height: 22px; }
 
-/* Actions: one glass pill. Plugin buttons set their own sizes and colours,
-   so these rules are deliberately forceful. */
-header .MuiToolbar-root > .je-header-actions-host {
-  flex: 0 0 auto; margin-left: auto; gap: 2px; padding: 4px; border-radius: 999px;
+/* Actions: one glass pill. Jellyfin Enhanced turns the actions box into
+   .je-header-actions-host; without the plugin it is the stock .MuiBox-root that
+   is not the last one (the last box holds the avatar). Plugin buttons set their
+   own sizes and colours, so these rules are deliberately forceful. */
+header .MuiToolbar-root > .je-header-actions-host,
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) {
+  flex: 0 0 auto; margin-left: auto; gap: 2px; padding: var(--gw-pp); border-radius: 999px;
   background: var(--gw-sheen), var(--gw-glass);
   -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
   border: 1px solid var(--gw-line);
   box-shadow: var(--gw-rim-hi), var(--gw-rim-lo), var(--gw-shadow-s);
 }
 .je-header-actions-host .je-header-buttons-tray { gap: 2px; }
-header .je-header-actions-host :is(button, a, .headerButton, .MuiIconButton-root) {
+header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child):empty { display: none; }
+header :is(.je-header-actions-host, .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child)) :is(button, a, .headerButton, .MuiIconButton-root) {
   width: var(--gw-b) !important; height: var(--gw-b) !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important;
   display: inline-flex; align-items: center; justify-content: center; position: relative;
   background: transparent; box-shadow: none; border-radius: 50% !important; color: var(--gw-text-2) !important;
 }
-header .je-header-actions-host :is(button, a):hover { background: var(--gw-fill-2); color: var(--gw-text) !important; }
-header .je-header-actions-host :is(svg, i, .material-icons) { width: var(--gw-i) !important; height: var(--gw-i) !important; font-size: var(--gw-i) !important; line-height: 1; color: inherit !important; }
+header :is(.je-header-actions-host, .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child)) :is(button, a):hover { background: var(--gw-fill-2); color: var(--gw-text) !important; }
+header :is(.je-header-actions-host, .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child)) :is(svg, i, .material-icons) { width: var(--gw-i) !important; height: var(--gw-i) !important; font-size: var(--gw-i) !important; line-height: 1; color: inherit !important; }
 html body header .je-header-actions-host button.headerButton.headerButtonRight.paper-icon-button-light { width: var(--gw-b) !important; height: var(--gw-b) !important; max-width: var(--gw-b) !important; flex: 0 0 var(--gw-b) !important; box-sizing: border-box !important; }
 
 /* Avatar (and phone menu button): a faux-glass disc (no blur) exactly as tall as
    the pills. The image sits inside with the same 4px padding the pills use. */
-header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(button, .MuiIconButton-root, .headerUserButton),
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) :is(button, .MuiIconButton-root, .headerUserButton),
 header .MuiToolbar-root > button.MuiIconButton-root {
-  width: var(--gw-pill) !important; height: var(--gw-pill) !important; min-width: 0; padding: 0 !important; margin: 0;
+  width: var(--gw-pill) !important; height: var(--gw-pill) !important; min-width: 0; padding: 0 !important; margin: 0; flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 50%; border: 1px solid var(--gw-line); box-sizing: border-box; color: var(--gw-text-2);
   background: var(--gw-sheen), var(--gw-glass);
   box-shadow: var(--gw-rim-hi), var(--gw-shadow-s);
 }
 header .MuiToolbar-root > button.MuiIconButton-root svg { width: var(--gw-i); height: var(--gw-i); }
-header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .MuiAvatar-root) { width: var(--gw-b); height: var(--gw-b); border-radius: 50%; object-fit: cover; box-shadow: none; }
+header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) :is(img, .MuiAvatar-root) { width: var(--gw-b); height: var(--gw-b); border-radius: 50%; object-fit: cover; box-shadow: none; }
 
 /* Wide screens: avatar left (like Abyss), dock centred on the page */
 @media (min-width: 1100px) {
-  header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) { order: -1; margin-right: auto; }
+  header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) { order: -1; margin-right: auto; }
 }
 
 /* Secondary tab rows inside library pages (Movies / Suggestions / Genres) */
@@ -155,7 +163,10 @@ header .MuiToolbar-root > .MuiBox-root:not(.je-header-actions-host) :is(img, .Mu
   box-shadow: var(--gw-edge), var(--gw-shadow);
   color: var(--gw-text);
 }
-.mainDrawer { border-width: 0 1px 0 0; border-radius: 0; box-shadow: none; }
+/* The drawer is edge-to-edge: no border (its right edge read as a bright white line)
+   and no rim; the tint and a soft outer shadow separate it from the page. */
+.mainDrawer, .MuiDrawer-paper { border: 0; border-radius: 0; box-shadow: var(--gw-shadow); }
+.mainDrawer, .MuiDrawer-paper { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); }
 .dialog, .actionSheetContent, .MuiPopover-paper, .MuiDialog-paper { border-radius: var(--gw-radius-l); }
 .dialogBackdrop, .dialogBackdropOpened { background: rgba(var(--gw-base), .55); }
 
@@ -244,7 +255,7 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-ro
 html body .dialog.actionSheet { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
 html body .actionSheetContent { border-radius: var(--gw-radius-l); padding: 0; min-width: 220px; background-color: rgba(var(--gw-raise), .9); }
 /* The scroller's padding must not widen it past the panel (it did, clipping the right edge) */
-html body .actionSheetScroller { padding: 8px; box-sizing: border-box; width: 100%; max-height: calc(100vh - 170px); }
+html body .actionSheetScroller { padding: 8px; box-sizing: border-box; width: 100%; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px - env(safe-area-inset-bottom, 0px)); }
 html body .actionSheetContent .actionSheetMenuItem { min-height: 40px; padding: 9px 14px; margin: 2px 0; border-radius: 10px; gap: 12px; font-size: 14px; }
 html body .actionSheetContent .actionSheetMenuItem .actionsheetMenuItemIcon { width: 20px; min-width: 20px; margin: 0 !important; font-size: 20px; color: var(--gw-text-2); }
 html body .actionSheetContent .actionSheetMenuItem .listItemBody { padding: 0 !important; margin: 0 !important; }
@@ -258,7 +269,7 @@ html body .formDialogHeader, html body .formDialogFooter { background: transpare
 html body .formDialogHeader { border-bottom: 1px solid var(--gw-line); padding: 10px 14px; }
 html body .formDialogFooter { border-top: 1px solid var(--gw-line); padding: 14px 20px; }
 html body .formDialogHeaderTitle { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
-html body .dialog-fixedSize.dialog-small { width: min(560px, 92vw); height: auto; max-height: 86vh; }
+html body .dialog-fixedSize.dialog-small { width: min(560px, 92vw); height: auto; max-height: 86vh; max-height: 86dvh; }
 
 /* Popovers (filter, SyncPlay, streams anchor): accordion rows in the same rhythm as menus */
 .MuiPopover-paper:has(> .MuiAccordion-root) { padding: 8px; }

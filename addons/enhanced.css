@@ -79,3 +79,11 @@ html body .je-as-sup { background: rgb(var(--gw-ink)) !important; color: rgb(var
 
 /* Card rating tags (critic / TMDb) stay above the hover overlay: only the poster sits behind the effect */
 html body .card-hoverable .je-tag-host { z-index: 2; pointer-events: none; }
+
+/* Phone posters are narrow: the rating tags must not run into the watched check
+   or count badge (top right). They wrap, and on phones stack in a column. */
+html body .cardScalable :is(.je-tag-host, .rating-overlay-container) { max-width: calc(100% - 40px); flex-wrap: wrap; }
+@media (max-width: 600px) {
+  html body .cardScalable :is(.je-tag-host, .rating-overlay-container) { flex-direction: column; align-items: flex-start; gap: 3px; }
+  html body .cardScalable .rating-tag { font-size: 10px; padding: 1px 5px; }
+}

@@ -42,6 +42,7 @@ const css = `/*! Glasswork add-on: Liquid Glass (optional) ---------------------
      (2px blur). The avatar disc is faux glass and gets nothing. */
   .layout-desktop header .MuiToolbar-root > .MuiStack-root,
   .layout-desktop header .MuiToolbar-root > .je-header-actions-host,
+  .layout-desktop header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child),
   .layout-desktop header .MuiToolbar-root:not(:first-child) .MuiChip-root,
   .layout-desktop header .MuiToolbar-root:not(:first-child) > button.MuiButton-root {
     -webkit-backdrop-filter: var(--gw-lens) blur(2px) saturate(1.4);

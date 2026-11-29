@@ -61,6 +61,11 @@
      90-adaptive sets this to none on phone, tablet-touch and TV.            */
   --gw-backdrop-minor: var(--gw-backdrop);
 
+  /* minimum hit size. 0 on desktop (controls keep their designed size);
+     44px on phone / touch (70-touch.css), 52px on TV (80-tv.css). Rules use
+     max(<designed size>, var(--gw-tap)) so one variable scales every target. */
+  --gw-tap: 0px;
+
   /* shape + motion ---------------------------------------------------------- */
   --gw-radius-s: 8px;
   --gw-radius: 12px;
