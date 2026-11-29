@@ -521,7 +521,7 @@ Found on the way (same baseline):
   Now physical sides (or `-inline-start/-end` longhands, fine from 69).
 - `:focus-visible` (86) in a selector list drops the whole list: the drawer
   and popover `:focus { outline: none }` rules were dropped on old TVs (white
-  focus edge). 13 lists split.
+  focus edge). 11 lists split.
 
 ### 4. Phone tap targets
 - **A–Z rail**: the React rail is a MUI ToggleButtonGroup, which the old
