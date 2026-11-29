@@ -900,3 +900,74 @@ perf-count 0 failures, 0 will-change.
    stack (check it did not jump down by a header's height).
 3. Drawer: Enhanced rows' text x = native (57.6 / 58), padding 8px.
 4. Phone / desktop rails as before.
+
+## Fix batch 8
+
+From the old-engine simulation of 7ed69f2 (every modern-engine check passed
+in the real TV and mobile layouts). Code commit 1560f40. Version not bumped,
+nothing tagged.
+
+### 1. Offsets that existed only behind :has()
+- Library grid `padding-top: 72px` (20-surfaces): a plain
+  `html.layout-mobile .libraryPage .itemsContainer.vertical-wrap` rule now
+  comes before the `:has()` one, so old tablets in layout-mobile at
+  601–1099px keep the first cards below toolbar row 2. Phone (136px, 70-touch)
+  and TV (80-tv) already had plain rules, which come later and win.
+- A–Z gutter: plain `.libraryPage` rules first. On phone that is 30px right
+  padding; on TV it is tv-x + 52 + 36px. The `:has()` and sibling forms stay
+  for pages outside `.libraryPage`. A library sorted by something other than
+  name (no rail) just keeps that gutter.
+- Audit of the other `:has()` rules (26):
+  - Details backdrop gradient: flat 80% dim fallback, documented in batch 2.
+  - Login drift and centring: decorative; the login page works without it.
+  - Player: header hiding, action sheets docked, opaque menus. In real TV mode
+    the legacy OSD header is Jellyfin's own; elsewhere the menus fall back to
+    the normal centred sheets.
+  - Popover accordion padding: cosmetic.
+  - Progress bar z-index: desktop-only class.
+  - Phone icon-only dock: the dock scrolls instead.
+  None of these is a padding or offset that content depends on.
+
+### 2. max(<designed>, var(--gw-tap)) fallbacks
+The 95-compat rules that set `var(--gw-tap)` for TV and phone (menu, sheet and
+drawer rows, switches, checkbox labels, card overlay buttons, library
+toolbar chip, buttons and groups, the toolbar's 64px on TV) are now
+**unconditional**, no longer under `@supports not (inset: 0)`. They give the same
+values as `max()` on modern engines (tap ≥ designed size there), and they do
+not depend on a feature query, so any engine that drops `max()` gets 44px on
+phone and 52px on TV. Added: paging buttons and now-playing bar icon buttons.
+Mock with every `max()` declaration stripped: phone drawer rows 44px.
+
+### 3. Legacy TV header at small TVs
+Real TV mode renders the legacy header: `.skinHeader` > `.headerTop` +
+`.headerTabs`. jellyfin-web lifts the tabs into the top row only from 100em
+(1600px), which is why 1080p measured 84px and 960×540 measured 160px. At ≤1100px
+on TV the theme now sets:
+- `.headerTop` padding 2px
+- `.pageTitle` margin-top / margin-bottom 0
+- `.headerTabs` margin and padding 0
+- tab slider padding 2px
+- header button margins 0
+
+Buttons and tabs stay 52px. The TV header is in normal flow (jellyfin-web
+sets `.layout-tv .skinHeader { position: relative }`), so the page simply
+starts higher. Mock with jellyfin-web's header CSS at 960×540: 142 → 115px
+(top row 57, tabs 58). 1080p is untouched.
+
+### 4. Enhanced drawer header
+Padding 0 16px (native "Libraries" text measured at x 24, Enhanced at 22).
+
+Re-checked in the mocks: toolbar 0 overlap (phone, TV 960 / 1920, desktop);
+TV rail bounded (185→518 at 540p, 228→1037 at 1080p), "#" focus in view;
+phone header 0→188 encloses row 2; drawer labels at x 58 for native and
+Enhanced; A–Z phone 47px hit areas.
+Checks: build; baseline-check 0 failures; verify-minify identical;
+perf-count 0 failures, 0 will-change.
+
+### Re-verify (old-engine simulation + real layouts)
+1. Old engine, layout-mobile 601–1099px: first library card below toolbar
+   row 2.
+2. Old engine, touch: drawer and menu rows 44px (52px TV).
+3. Real TV 960×540: header ≤ ~120px, tabs and buttons 52px, nothing
+   overlaps; 1080p unchanged.
+4. Drawer: "Jellyfin Enhanced" header text x = "Libraries" (24).
