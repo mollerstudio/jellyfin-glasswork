@@ -128,6 +128,9 @@ html.layout-tv .alphaPicker-fixed-right .alphaPickerButton {
   font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px;
   -webkit-flex-shrink: 0; flex-shrink: 0; box-sizing: border-box;
 }
+/* Plain rule first: library grids on TV always reserve the rail's width (no
+   :has() needed; without a rail it is just a wider right gutter) */
+html.layout-tv .libraryPage .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }
 html.layout-tv .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,
 html.layout-tv .alphaPicker-fixed-right ~ * .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }
 html.layout-tv .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }
@@ -309,6 +312,23 @@ html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { posi
 html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)::before {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: -100vh; z-index: -1; pointer-events: none;
   background: linear-gradient(to top, rgba(var(--gw-base), 0), rgba(var(--gw-base), .97) 48px);
+}
+
+/* Legacy header (real TV mode renders .skinHeader > .headerTop + .headerTabs).
+   jellyfin-web pulls the tabs up into the top row only from 100em (1600px):
+   below that they take a second row, and at 960x540 the header was 160px,
+   30% of the screen. At <= 1100px on TV the rows are tightened (top row
+   padding 2px, title margins 0, tab slider padding 2px, no extra margins):
+   about 57 + 58px.
+   Buttons and tabs stay 52px. The TV header is in normal flow
+   (jellyfin-web: .layout-tv .skinHeader { position: relative }), so the page
+   simply starts higher; nothing overlaps. 1080p is untouched. */
+@media (max-width: 1100px) {
+  html.layout-tv .skinHeader .headerTop { padding-top: 2px; padding-bottom: 2px; }
+  html.layout-tv .skinHeader .pageTitle { margin-top: 0; margin-bottom: 0; }
+  html.layout-tv .skinHeader .headerTabs { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
+  html.layout-tv .skinHeader .emby-tabs-slider { padding: 2px; }
+  html.layout-tv .skinHeader .headerButton { margin-top: 0; margin-bottom: 0; }
 }
 
 /* Header at Android / Fire TV size (about 960x540 CSS px): the full 20px labels

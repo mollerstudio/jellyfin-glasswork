@@ -104,6 +104,11 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-label { whit
     position: static; left: auto; top: auto; -webkit-transform: none; transform: none; margin-left: auto !important;
   }
 }
+/* The grid starts below the library toolbar. Plain rule first for engines
+   without :has() (old tablets in layout-mobile at 601-1099px had the first
+   cards under row 2); 12.4's React library pages always have that toolbar.
+   Phone (70-touch) and TV (80-tv) set their own, larger values. */
+html.layout-mobile .libraryPage .itemsContainer.vertical-wrap { padding-top: 72px; }
 body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 72px; }
 .MuiToolbar-root > .MuiBox-root, .je-header-buttons-tray { display: flex; align-items: center; }
 

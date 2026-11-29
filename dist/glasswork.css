@@ -374,6 +374,11 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-label { whit
     position: static; left: auto; top: auto; -webkit-transform: none; transform: none; margin-left: auto !important;
   }
 }
+/* The grid starts below the library toolbar. Plain rule first for engines
+   without :has() (old tablets in layout-mobile at 601-1099px had the first
+   cards under row 2); 12.4's React library pages always have that toolbar.
+   Phone (70-touch) and TV (80-tv) set their own, larger values. */
+html.layout-mobile .libraryPage .itemsContainer.vertical-wrap { padding-top: 72px; }
 body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 72px; }
 .MuiToolbar-root > .MuiBox-root, .je-header-buttons-tray { display: flex; align-items: center; }
 
@@ -1730,7 +1735,11 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
   #itemDetailPage #castContent .card.overflowPortraitCard { width: 30vw; max-width: 132px; }
   #itemDetailPage #castContent .cardText { font-size: 12px; }
 
-  /* Library grid: reserve the A-Z rail so it never covers the third column */
+  /* Library grid: reserve the A-Z rail so it never covers the third column.
+     Plain rule first (every engine; a library sorted by something other than
+     name, with no rail, just keeps a 30px right gutter), then the :has() and
+     sibling forms for pages outside .libraryPage. */
+  html.layout-mobile .libraryPage .itemsContainer.vertical-wrap { padding-right: 30px; box-sizing: border-box; }
   .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-inline-end: 30px; box-sizing: border-box; }
   /* (same without :has(), where the rail comes before the grid in the DOM) */
   .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,
@@ -1966,6 +1975,9 @@ html.layout-tv .alphaPicker-fixed-right .alphaPickerButton {
   font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px;
   -webkit-flex-shrink: 0; flex-shrink: 0; box-sizing: border-box;
 }
+/* Plain rule first: library grids on TV always reserve the rail's width (no
+   :has() needed; without a rail it is just a wider right gutter) */
+html.layout-tv .libraryPage .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }
 html.layout-tv .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,
 html.layout-tv .alphaPicker-fixed-right ~ * .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }
 html.layout-tv .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }
@@ -2149,6 +2161,23 @@ html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)::befor
   background: linear-gradient(to top, rgba(var(--gw-base), 0), rgba(var(--gw-base), .97) 48px);
 }
 
+/* Legacy header (real TV mode renders .skinHeader > .headerTop + .headerTabs).
+   jellyfin-web pulls the tabs up into the top row only from 100em (1600px):
+   below that they take a second row, and at 960x540 the header was 160px,
+   30% of the screen. At <= 1100px on TV the rows are tightened (top row
+   padding 2px, title margins 0, tab slider padding 2px, no extra margins):
+   about 57 + 58px.
+   Buttons and tabs stay 52px. The TV header is in normal flow
+   (jellyfin-web: .layout-tv .skinHeader { position: relative }), so the page
+   simply starts higher; nothing overlaps. 1080p is untouched. */
+@media (max-width: 1100px) {
+  html.layout-tv .skinHeader .headerTop { padding-top: 2px; padding-bottom: 2px; }
+  html.layout-tv .skinHeader .pageTitle { margin-top: 0; margin-bottom: 0; }
+  html.layout-tv .skinHeader .headerTabs { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
+  html.layout-tv .skinHeader .emby-tabs-slider { padding: 2px; }
+  html.layout-tv .skinHeader .headerButton { margin-top: 0; margin-bottom: 0; }
+}
+
 /* Header at Android / Fire TV size (about 960x540 CSS px): the full 20px labels
    with icons did not fit (live: "Anime" cut, two links off screen). Up to
    1100px the links drop their icons and use 17px type with 14px padding; at
@@ -2317,8 +2346,8 @@ html:root.layout-tv {
       `> :not(.hide) ~ *` puts the space before every child that follows a
       visible one, so a hidden first child (.hide) never leaves a leading gap.
       Margins are physical (left / right).
-   2. max(<designed>, var(--gw-tap)) -> var(--gw-tap) on TV and phone, only
-      under @supports not (inset: 0) (Chromium <= 86; max() needs 79).
+   2. max(<designed>, var(--gw-tap)) -> var(--gw-tap) on TV and phone, as
+      plain rules on every engine (max() needs Chromium 79).
    ========================================================================== */
 
 /* --- 1. Spacing ------------------------------------------------------------ */
@@ -2412,38 +2441,46 @@ html body .videoOsd-appBar > .MuiBox-root { gap: 0; }
 html body .videoOsd-appBar > *:not(:last-child) { margin-right: 12px; }
 html body .videoOsd-appBar > .MuiBox-root > :not(.hide) ~ * { margin-left: 2px !important; }
 
-/* --- 2. Old engines only ----------------------------------------------------- */
-@supports not (inset: 0) {
-
-  /* --- max(<designed>, var(--gw-tap)) -------------------------------------
-     Every such rule has the designed size as a plain line first, so old
-     engines keep the desktop size. On TV and phone --gw-tap is at least the
-     designed size, so the max() is simply --gw-tap there. */
-  html.layout-tv body .MuiMenuItem-root, html.layout-mobile body .MuiMenuItem-root,
-  html.layout-tv body .actionSheetMenuItem, html.layout-mobile body .actionSheetMenuItem,
-  html.layout-tv body .actionSheetContent .actionSheetMenuItem, html.layout-mobile body .actionSheetContent .actionSheetMenuItem,
-  html.layout-tv body .MuiPopover-paper .MuiMenuItem-root, html.layout-mobile body .MuiPopover-paper .MuiMenuItem-root,
-  html.layout-tv body .navMenuOption, html.layout-mobile body .navMenuOption,
-  html.layout-tv body .MuiListItemButton-root, html.layout-mobile body .MuiListItemButton-root,
-  html.layout-tv body .mdl-switch, html.layout-mobile body .mdl-switch,
-  html.layout-tv body .checkboxContainer .emby-checkbox-label, html.layout-mobile body .checkboxContainer .emby-checkbox-label,
-  html.layout-tv body .checkboxList .emby-checkbox-label, html.layout-mobile body .checkboxList .emby-checkbox-label,
-  html.layout-tv body .homeLibraryButton,
-  html.layout-tv body .nowPlayingBar .mediaButton, html.layout-mobile body .nowPlayingBar .mediaButton,
-  html.layout-tv body .formDialogFooter .button-submit { min-height: var(--gw-tap); }
-  html.layout-tv body .cardOverlayButton, html.layout-mobile body .cardOverlayButton,
-  html.layout-tv body .nowPlayingBar .mediaButton, html.layout-mobile body .nowPlayingBar .mediaButton { min-width: var(--gw-tap); }
-  html.layout-tv body .cardOverlayButton, html.layout-mobile body .cardOverlayButton { min-height: var(--gw-tap); }
-  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
-  html.layout-mobile body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
-  html.layout-tv body .MuiButtonGroup-root .MuiButtonGroup-grouped,
-  html.layout-mobile body .MuiButtonGroup-root .MuiButtonGroup-grouped { height: var(--gw-tap); }
-  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root,
-  html.layout-mobile body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { height: var(--gw-tap); min-height: var(--gw-tap); }
-  html.layout-tv body .MuiButtonGroup-text .MuiButtonGroup-grouped,
-  html.layout-mobile body .MuiButtonGroup-text .MuiButtonGroup-grouped,
-  html.layout-tv body .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type),
-  html.layout-mobile body .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: var(--gw-tap); }
-  /* max(56px, tap + 12px): 64px on TV; phone keeps the plain 56px */
-  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: calc(var(--gw-tap) + 12px); }
-}
+/* --- 2. max(<designed>, var(--gw-tap)) on TV and phone -------------------
+   Every such rule has the designed size as a plain line first (the desktop
+   size). On TV and phone --gw-tap is at least the designed size, so the max()
+   is simply --gw-tap there: these rules say so with plain values, on EVERY
+   engine (old ones drop max(); live, old-engine drawer rows fell to 40px).
+   Same result as max() on modern engines, one code path. */
+html.layout-tv body .MuiMenuItem-root, html.layout-mobile body .MuiMenuItem-root,
+html.layout-tv body .actionSheetMenuItem, html.layout-mobile body .actionSheetMenuItem,
+html.layout-tv body .actionSheetContent .actionSheetMenuItem, html.layout-mobile body .actionSheetContent .actionSheetMenuItem,
+html.layout-tv body .MuiPopover-paper .MuiMenuItem-root, html.layout-mobile body .MuiPopover-paper .MuiMenuItem-root,
+html.layout-tv body .navMenuOption, html.layout-mobile body .navMenuOption,
+html.layout-tv body .MuiListItemButton-root, html.layout-mobile body .MuiListItemButton-root,
+html.layout-tv body .mdl-switch, html.layout-mobile body .mdl-switch,
+html.layout-tv body .checkboxContainer .emby-checkbox-label, html.layout-mobile body .checkboxContainer .emby-checkbox-label,
+html.layout-tv body .checkboxList .emby-checkbox-label, html.layout-mobile body .checkboxList .emby-checkbox-label,
+html.layout-tv body .homeLibraryButton,
+html.layout-tv body .nowPlayingBar .mediaButton, html.layout-mobile body .nowPlayingBar .mediaButton,
+html.layout-tv body .formDialogFooter .button-submit,
+html.layout-tv body .paging .paper-icon-button-light, html.layout-mobile body .paging .paper-icon-button-light,
+html.layout-tv body .listPaging .paper-icon-button-light, html.layout-mobile body .listPaging .paper-icon-button-light,
+html.layout-tv body .btnPreviousPage, html.layout-mobile body .btnPreviousPage,
+html.layout-tv body .btnNextPage, html.layout-mobile body .btnNextPage,
+html.layout-tv body .nowPlayingBar .paper-icon-button-light, html.layout-mobile body .nowPlayingBar .paper-icon-button-light { min-height: var(--gw-tap); }
+html.layout-tv body .cardOverlayButton, html.layout-mobile body .cardOverlayButton,
+html.layout-tv body .nowPlayingBar .mediaButton, html.layout-mobile body .nowPlayingBar .mediaButton,
+html.layout-tv body .nowPlayingBar .paper-icon-button-light, html.layout-mobile body .nowPlayingBar .paper-icon-button-light,
+html.layout-tv body .paging .paper-icon-button-light, html.layout-mobile body .paging .paper-icon-button-light,
+html.layout-tv body .listPaging .paper-icon-button-light, html.layout-mobile body .listPaging .paper-icon-button-light,
+html.layout-tv body .btnPreviousPage, html.layout-mobile body .btnPreviousPage,
+html.layout-tv body .btnNextPage, html.layout-mobile body .btnNextPage { min-width: var(--gw-tap); }
+html.layout-tv body .cardOverlayButton, html.layout-mobile body .cardOverlayButton { min-height: var(--gw-tap); }
+html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+html.layout-mobile body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+html.layout-tv body .MuiButtonGroup-root .MuiButtonGroup-grouped,
+html.layout-mobile body .MuiButtonGroup-root .MuiButtonGroup-grouped { height: var(--gw-tap); }
+html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root,
+html.layout-mobile body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { height: var(--gw-tap); min-height: var(--gw-tap); }
+html.layout-tv body .MuiButtonGroup-text .MuiButtonGroup-grouped,
+html.layout-mobile body .MuiButtonGroup-text .MuiButtonGroup-grouped,
+html.layout-tv body .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type),
+html.layout-mobile body .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: var(--gw-tap); }
+/* max(56px, tap + 12px): 64px on TV; phone keeps the plain 56px */
+html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: calc(var(--gw-tap) + 12px); }

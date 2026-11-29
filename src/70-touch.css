@@ -155,7 +155,11 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
   #itemDetailPage #castContent .card.overflowPortraitCard { width: 30vw; max-width: 132px; }
   #itemDetailPage #castContent .cardText { font-size: 12px; }
 
-  /* Library grid: reserve the A-Z rail so it never covers the third column */
+  /* Library grid: reserve the A-Z rail so it never covers the third column.
+     Plain rule first (every engine; a library sorted by something other than
+     name, with no rail, just keeps a 30px right gutter), then the :has() and
+     sibling forms for pages outside .libraryPage. */
+  html.layout-mobile .libraryPage .itemsContainer.vertical-wrap { padding-right: 30px; box-sizing: border-box; }
   .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-inline-end: 30px; box-sizing: border-box; }
   /* (same without :has(), where the rail comes before the grid in the DOM) */
   .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,

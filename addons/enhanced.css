@@ -103,5 +103,5 @@ html body .jellyfinEnhancedSection .navMenuOption {
   width: auto !important; max-width: none !important; box-sizing: border-box !important; border-radius: var(--gw-radius-s) !important;
 }
 html body .jellyfinEnhancedSection .sidebarHeader {
-  margin: 16px 8px 6px !important; padding: 0 14px !important; font-size: 13px !important; font-weight: 600 !important; color: var(--gw-text-3) !important;
+  margin: 16px 8px 6px !important; padding: 0 16px !important; /* live: native "Libraries" text at x 24, Enhanced at 22 */ font-size: 13px !important; font-weight: 600 !important; color: var(--gw-text-3) !important;
 }
