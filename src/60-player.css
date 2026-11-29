@@ -18,7 +18,7 @@ html body .skinHeader.osdHeader {
   border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 html body .videoOsd-appBar {
-  min-height: var(--gw-header); padding-inline: var(--gw-inset); gap: 12px; align-items: center; color: #fff;
+  min-height: var(--gw-header); padding-left: var(--gw-inset); padding-right: var(--gw-inset); gap: 12px; align-items: center; color: #fff;
 }
 .videoOsd-appBar > .MuiTypography-root { font-size: 15px; font-weight: 600; letter-spacing: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
 
@@ -62,9 +62,8 @@ html body .videoOsdBottom {
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
 html body .videoOsdBottom .paper-icon-button-light:focus { color: #fff; }
-html body .videoOsdBottom .paper-icon-button-light:hover,
-html body .videoOsdBottom .paper-icon-button-light:focus-visible,
-html body .videoOsdBottom .paper-icon-button-light.show-focus:focus { color: #fff; background: rgba(255, 255, 255, .16); }
+html body .videoOsdBottom .paper-icon-button-light:hover, html body .videoOsdBottom .paper-icon-button-light.show-focus:focus { color: #fff; background: rgba(255, 255, 255, .16); }
+html body .videoOsdBottom .paper-icon-button-light:focus-visible { color: #fff; background: rgba(255, 255, 255, .16); }
 .videoOsdBottom .mdl-slider-background-lower { background: #fff; border-radius: 999px; }
 .videoOsdBottom .mdl-slider-background-upper { background: rgba(255, 255, 255, .26); border-radius: 999px; }
 .osdTitle, .osdMediaInfo { text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
@@ -157,7 +156,7 @@ html body .playerStats {
 .nowPlayingBar .mediaButton,
 .nowPlayingBar .paper-icon-button-light {
   border-radius: 50%; color: var(--gw-text-2);
-  min-width: max(40px, var(--gw-tap)); min-height: max(40px, var(--gw-tap));
+  min-width: 40px; min-height: 40px; min-width: max(40px, var(--gw-tap)); min-height: max(40px, var(--gw-tap));
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
 .nowPlayingBar .mediaButton:hover,
@@ -178,7 +177,7 @@ html body .playerStats {
 #nowPlayingPage .nowPlayingAlbum { color: var(--gw-text-2); }
 #nowPlayingPage .positionTime,
 #nowPlayingPage .runtime { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
-#nowPlayingPage .paper-icon-button-light { border-radius: 50%; min-width: max(44px, var(--gw-tap)); min-height: max(44px, var(--gw-tap)); }
+#nowPlayingPage .paper-icon-button-light { border-radius: 50%; min-width: 44px; min-height: 44px; min-width: max(44px, var(--gw-tap)); min-height: max(44px, var(--gw-tap)); }
 #nowPlayingPage .btnPlayPause { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); width: 64px; height: 64px; }
 #nowPlayingPage .btnPlayPause:hover { background: rgba(var(--gw-ink), .88); color: rgb(var(--gw-base)); }
 #nowPlayingPage .mdl-slider-background-lower { background: rgb(var(--gw-ink)); }
@@ -186,7 +185,7 @@ html body .playerStats {
 #nowPlayingPage .playlistSection .listItem,
 #nowPlayingPage .remoteControlSection .listItem { border-radius: var(--gw-radius); }
 #nowPlayingPage .nowPlayingPageUserDataButtons .ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
-#nowPlayingPage .nowPlayingTabs, #nowPlayingPage .headerTabs { margin-block: 12px; }
+#nowPlayingPage .nowPlayingTabs, #nowPlayingPage .headerTabs { margin-top: 12px; margin-bottom: 12px; }
 
 /* ---------------------------------------------------------------------------
    No blur over video (blur budget). Menus, popovers, action sheets and the

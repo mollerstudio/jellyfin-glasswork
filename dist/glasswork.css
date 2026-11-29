@@ -101,7 +101,7 @@
   --gw-rim-lo: inset 0 -1px 0 rgba(var(--gw-ink), .06);
   --gw-text-halo: 0 1px 2px rgba(255, 255, 255, .55);
   /* dark titles over a dark home backdrop: a soft base-coloured glow behind them */
-  --gw-title-halo: 0 0 2px rgba(var(--gw-base), .9), 0 0 12px rgba(var(--gw-base), .85);
+  --gw-title-halo: 0 0 2px rgb(var(--gw-base)), 0 0 6px rgba(var(--gw-base), .9), 0 0 16px rgba(var(--gw-base), .85);
 }
 
 /* ==========================================================================
@@ -333,18 +333,23 @@ a, a:hover, a:focus, a:active, a:visited, .listItem-border, .listItem-border:hov
   --gw-b: 38px; --gw-i: 20px; --gw-pp: 4px; --gw-inset: 20px;
   --gw-pill: calc(var(--gw-b) + 2 * var(--gw-pp) + 2px);
   --gw-header: calc(var(--gw-pill) + 2 * var(--gw-inset));
-  --gw-gutter: clamp(16px, 3.4vw, 56px);
+  /* clamp(16px, 3.4vw, 56px), written as media queries: a custom property
+     cannot fall back by repetition, and old TV engines have no clamp() */
+  --gw-gutter: 3.4vw;
 }
+@media (max-width: 470px) { :root { --gw-gutter: 16px; } }
+@media (min-width: 1648px) { :root { --gw-gutter: 56px; } }
 @media (max-width: 1099px) { :root { --gw-b: 36px; --gw-inset: 10px; } }
 
 /* Notched phones: the header grows by the top inset and keeps clear of the sides */
 header.MuiAppBar-root { height: calc(var(--gw-header) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
 header.MuiAppBar-root > .MuiToolbar-root:first-child {
   min-height: var(--gw-header); height: var(--gw-header); align-items: center; gap: 10px;
-  padding-inline: max(var(--gw-inset), env(safe-area-inset-left, 0px)) max(var(--gw-inset), env(safe-area-inset-right, 0px));
+  padding-left: var(--gw-inset); padding-right: var(--gw-inset);
+  padding-left: max(var(--gw-inset), env(safe-area-inset-left, 0px)); padding-right: max(var(--gw-inset), env(safe-area-inset-right, 0px));
 }
 /* Library pages add a second, slimmer toolbar (title, count, Play All / filter / sort) */
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; height: 56px; padding-inline: var(--gw-gutter); margin-top: 0; align-items: center; }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; height: 56px; padding-left: var(--gw-gutter); padding-right: var(--gw-gutter); margin-top: 0; align-items: center; }
 /* One centre line for chip, Play pill and view button (the pill was nudged 4px down by an inherited margin) */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; gap: 6px; }
 /* The library toolbar's centre pill is a minor surface (blur budget): it matched
@@ -356,7 +361,7 @@ body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPag
 /* Centre dock (logo + library links) */
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiButton-startIcon { margin: 0; }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiSvgIcon-root { width: var(--gw-i); height: var(--gw-i); font-size: var(--gw-i); }
-.MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-inline: 14px 18px; }
+.MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-inline-start: 14px; padding-inline-end: 18px; }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child img { width: 22px; height: 22px; }
 
 /* Actions: one glass pill. Jellyfin Enhanced turns the actions box into
@@ -460,7 +465,8 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
 .mainDrawer, .MuiDrawer-paper { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); }
 /* MUI focuses the drawer paper when it opens; the browser ring drew a white
    edge down the screen. The rows inside keep their own visible focus. */
-.MuiDrawer-paper:focus, .MuiDrawer-paper:focus-visible { outline: none; }
+.MuiDrawer-paper:focus { outline: none; }
+.MuiDrawer-paper:focus-visible { outline: none; }
 .dialog, .actionSheetContent, .MuiPopover-paper, .MuiDialog-paper { border-radius: var(--gw-radius-l); }
 .dialogBackdrop, .dialogBackdropOpened { background: rgba(var(--gw-base), .55); }
 
@@ -483,8 +489,8 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
   border-radius: 10px; color: var(--gw-text); font-size: 14px; line-height: 1.3;
   transition: background-color var(--gw-fast);
 }
-.MuiMenuItem-root:hover, .MuiMenuItem-root:focus-visible, .MuiMenuItem-root.Mui-focusVisible,
-.actionSheetMenuItem:hover, .actionSheetMenuItem:focus-visible { background: var(--gw-fill-2); }
+.MuiMenuItem-root:hover, .MuiMenuItem-root.Mui-focusVisible, .actionSheetMenuItem:hover { background: var(--gw-fill-2); }
+.MuiMenuItem-root:focus-visible, .actionSheetMenuItem:focus-visible { background: var(--gw-fill-2); }
 .MuiMenuItem-root.Mui-selected, .MuiMenuItem-root.Mui-selected:hover { background: var(--gw-fill-3); }
 .MuiMenuItem-root .MuiListItemIcon-root { min-width: 0; color: var(--gw-text-2); }
 .MuiMenuItem-root .MuiListItemIcon-root svg { width: 20px; height: 20px; }
@@ -566,7 +572,7 @@ html body .formDialogHeader, html body .formDialogFooter { background: transpare
 html body .formDialogHeader { border-bottom: 1px solid var(--gw-line); padding: 10px 14px; }
 html body .formDialogFooter { border-top: 1px solid var(--gw-line); padding: 14px 20px; }
 html body .formDialogHeaderTitle { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
-html body .dialog-fixedSize.dialog-small { width: min(560px, 92vw); height: auto; max-height: 86vh; max-height: 86dvh; }
+html body .dialog-fixedSize.dialog-small { width: 560px; max-width: 92vw; height: auto; max-height: 86vh; max-height: 86dvh; }
 
 /* Popovers (filter, SyncPlay, streams anchor): accordion rows in the same rhythm as menus */
 .MuiPopover-paper:has(> .MuiAccordion-root) { padding: 8px; }
@@ -597,9 +603,8 @@ html body .MuiPopover-paper .MuiMenuItem-root { margin: 2px 0; padding: 9px 14px
 html body .MuiPopover-paper { margin-top: 12px; }
 html body .MuiPopover-paper.MuiMenu-paper { margin-top: 8px; }
 /* Menu panels are focus targets for the keyboard; the rows carry the visible focus state, so the panel needs no ring */
-html body .MuiPopover-paper:focus, html body .MuiPopover-paper:focus-visible,
-html body .MuiMenu-list:focus, html body .MuiMenu-list:focus-visible,
-html body .MuiPopover-paper > .MuiList-root:focus, html body .MuiPopover-paper > .MuiList-root:focus-visible { outline: 0; }
+html body .MuiPopover-paper:focus, html body .MuiMenu-list:focus, html body .MuiPopover-paper > .MuiList-root:focus { outline: 0; }
+html body .MuiPopover-paper:focus-visible, html body .MuiMenu-list:focus-visible, html body .MuiPopover-paper > .MuiList-root:focus-visible { outline: 0; }
 
 /* Visible keyboard focus on menu rows (a fill alone is not enough contrast) */
 html body .MuiMenuItem-root:focus-visible,
@@ -625,14 +630,14 @@ html body .actionSheetItemAsideText { color: var(--gw-text-2); font-size: 13px; 
 /* ---------------------------------------------------------------------------
    Coverage: drawer contents, full-screen dialogs, clear dialog bands
    --------------------------------------------------------------------------- */
-.navMenuOption { min-height: 40px; display: flex; align-items: center; gap: 14px; padding-inline: 14px; }
+.navMenuOption { min-height: 40px; display: flex; align-items: center; gap: 14px; padding-left: 14px; padding-right: 14px; }
 .navMenuOptionIcon { color: var(--gw-text-2); margin: 0 !important; }
 .navMenuOptionText { color: inherit; font-weight: 500; }
 .navMenuOption-selected .navMenuOptionIcon, .navMenuOption:hover .navMenuOptionIcon { color: var(--gw-text); }
 .navMenuOption-selected { font-weight: 600; }
 /* MUI drawer (Jellyfin 12 user and admin drawers) */
 .MuiDrawer-paper .MuiList-root { padding: 8px; }
-.MuiDrawer-paper .MuiListItemButton-root { margin: 2px 0; padding-inline: 14px; gap: 14px; color: var(--gw-text-2); transition: background-color var(--gw-fast), color var(--gw-fast); }
+.MuiDrawer-paper .MuiListItemButton-root { margin: 2px 0; padding-left: 14px; padding-right: 14px; gap: 14px; color: var(--gw-text-2); transition: background-color var(--gw-fast), color var(--gw-fast); }
 .MuiDrawer-paper .MuiListItemButton-root:hover, .MuiDrawer-paper .MuiListItemButton-root.Mui-selected { color: var(--gw-text); }
 .MuiDrawer-paper .MuiListItemIcon-root { min-width: 0; color: inherit; }
 .MuiDrawer-paper .MuiListItemText-primary { font-size: 14px; font-weight: 500; }
@@ -647,7 +652,7 @@ html body .dialog.dialog-fullscreen {
 }
 html body .formDialogHeader-clear,
 html body .formDialogFooter-clear { background: transparent; border: 0; box-shadow: none; }
-html body .formDialogFooter .button-submit { min-height: max(44px, var(--gw-tap)); }
+html body .formDialogFooter .button-submit { min-height: 44px; min-height: max(44px, var(--gw-tap)); }
 
 /* ---- src/30-controls.css ---- */
 /* ==========================================================================
@@ -739,7 +744,7 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
 }
 
 /* Field rhythm: selects and inputs share height and label gap */
-.emby-select-withcolor, .emby-input:not(.searchfields-txtSearch) { min-height: 44px; padding-inline: 14px; }
+.emby-select-withcolor, .emby-input:not(.searchfields-txtSearch) { min-height: 44px; padding-left: 14px; padding-right: 14px; }
 .selectContainer, .inputContainer { margin-bottom: 20px; }
 .selectLabel, .inputLabel { margin-bottom: 6px; font-size: 13px; }
 
@@ -763,7 +768,7 @@ html body .mdl-switch__input:checked ~ .mdl-switch__trackContainer .mdl-switch__
 .mdl-switch__focus-helper { background: transparent; }
 .mdl-switch__input:focus-visible ~ .mdl-switch__trackContainer .mdl-switch__track { box-shadow: 0 0 0 2px rgb(var(--gw-base)), 0 0 0 4px rgba(var(--gw-ink), .9); }
 .mdl-switch__label, .toggleButtonLabel { color: var(--gw-text); }
-.mdl-switch { min-height: max(32px, var(--gw-tap)); }
+.mdl-switch { min-height: 32px; min-height: max(32px, var(--gw-tap)); }
 
 /* Radios */
 html body .mdl-radio__outer-circle { border-color: var(--gw-line-strong); }
@@ -771,7 +776,7 @@ html body .mdl-radio__button:checked + .mdl-radio__label + .mdl-radio__outer-cir
 html body .mdl-radio__inner-circle { background: rgb(var(--gw-ink)); }
 
 /* Plain checkboxes: label rows are full-height touch targets */
-.checkboxContainer .emby-checkbox-label, .checkboxList .emby-checkbox-label { min-height: max(28px, var(--gw-tap)); display: inline-flex; align-items: center; }
+.checkboxContainer .emby-checkbox-label, .checkboxList .emby-checkbox-label { min-height: 28px; min-height: max(28px, var(--gw-tap)); display: inline-flex; align-items: center; }
 .checkboxLabel { color: var(--gw-text); }
 .checkboxContainer .fieldDescription { margin-top: 2px; }
 .checkboxOutline { background: var(--gw-fill-1); transition: background-color var(--gw-fast), border-color var(--gw-fast); }
@@ -906,7 +911,9 @@ html body .card-hoverable .cardOverlayFab-primary:hover { background: rgb(var(--
 html body .card-hoverable .cardOverlayFab-primary:hover .cardOverlayButtonIcon { color: rgb(var(--gw-scrim)); }
 html body .card-hoverable .cardOverlayButton-br .cardOverlayButton { color: rgba(var(--gw-on-art), .88); transition: color var(--gw-fast), background-color var(--gw-fast); }
 html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color: rgb(var(--gw-on-art)); background: rgba(var(--gw-on-art), .16); }
-/* The watch progress bar stays visible above the overlay */
+/* The watch progress bar stays visible above the overlay. No plain fallback
+   needed: .card-hoverable is only set where hover exists (desktop), never on
+   the old TV engines that lack :has(). */
 .card-hoverable .innerCardFooter:has(.itemProgressBar) { z-index: 3; }
 @media (hover: hover) {
   .card-hoverable .cardOverlayFab-primary { scale: .78; transition: scale var(--gw-med) var(--gw-ease), background-color var(--gw-fast), color var(--gw-fast); }
@@ -949,7 +956,7 @@ html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color
 .homeLibraryButton {
   background: var(--gw-sheen), var(--gw-fill-1) !important; color: var(--gw-text);
   border-radius: var(--gw-radius) !important; box-shadow: var(--gw-rim-hi), var(--gw-hairline) !important;
-  min-height: max(48px, var(--gw-tap)); transition: background-color var(--gw-fast);
+  min-height: 48px; min-height: max(48px, var(--gw-tap)); transition: background-color var(--gw-fast);
 }
 .homeLibraryButton:hover { background-color: var(--gw-fill-3) !important; }
 .homeLibraryIcon { color: var(--gw-text-2); }
@@ -965,7 +972,12 @@ html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color
    Poster pinned left, one content column right (layout idea borrowed from
    Abyss, built from cheap properties only: no blur, no filters, no scaling). */
 @media (min-width: 1100px) {
-  :root { --gw-poster: clamp(220px, 19vw, 340px); }
+  /* clamp(220px, 19vw, 340px) as media queries (no clamp() on old engines) */
+  :root { --gw-poster: 19vw; }
+}
+@media (min-width: 1100px) and (max-width: 1157px) { :root { --gw-poster: 220px; } }
+@media (min-width: 1790px) { :root { --gw-poster: 340px; } }
+@media (min-width: 1100px) {
   html:not(.layout-tv) #itemDetailPage .detailPageWrapperContainer { padding: 18vh var(--gw-gutter) 64px calc(var(--gw-gutter) + var(--gw-poster) + 56px); position: relative; }
   html:not(.layout-tv) #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; height: 0; }
   html:not(.layout-tv) #itemDetailPage .detailImageContainer.hide-mobile .card { position: fixed; left: var(--gw-gutter); top: calc(var(--gw-header) + 12vh); width: var(--gw-poster); height: auto; }
@@ -992,14 +1004,14 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 @media (max-width: 1099px) {
   html:not(.layout-tv) #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; margin-top: 18svh; }
   html:not(.layout-tv) #itemDetailPage .infoWrapper, html:not(.layout-tv) #itemDetailPage .nameContainer, html:not(.layout-tv) #itemDetailPage .itemMiscInfo, html:not(.layout-tv) #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
-  html:not(.layout-tv) #itemDetailPage .itemName { font-size: clamp(26px, 7vw, 36px); text-align: left; }
+  html:not(.layout-tv) #itemDetailPage .itemName { font-size: 30px; font-size: clamp(26px, 7vw, 36px); text-align: left; }
   html:not(.layout-tv) #itemDetailPage .detailLogo { display: none; }
   html:not(.layout-tv) #itemDetailPage .itemBackdrop { display: none; }
   html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius); }
 }
 #itemDetailPage .detailPageWrapperContainer { background: none !important; }
 #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); }
-#itemDetailPage .itemName { font-size: clamp(32px, 3.6vw, 54px); font-weight: 650; letter-spacing: -.025em; line-height: 1.05; margin: 0 0 10px; color: var(--gw-text); text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
+#itemDetailPage .itemName { font-size: 44px; font-size: clamp(32px, 3.6vw, 54px); font-weight: 650; letter-spacing: -.025em; line-height: 1.05; margin: 0 0 10px; color: var(--gw-text); text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
 :root[data-theme="light"] #itemDetailPage .itemName { text-shadow: none; }
 #itemDetailPage .itemMiscInfo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; font-size: 14px; color: var(--gw-text-2); justify-content: flex-start; }
 #itemDetailPage .itemMiscInfo .mediaInfoItem { margin: 0; padding: 0; background: none; border: 0; color: inherit; }
@@ -1058,16 +1070,17 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 .MuiChip-root { background: var(--gw-fill-2); color: var(--gw-text); border-radius: 999px; }
 
 /* Settings menu: one calm panel, rounded rows, no divider lines ---------------- */
-.userPreferencesPage .readOnlyContent { max-width: 640px; margin-inline: auto; padding: 8px; border-radius: var(--gw-radius-l); background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); }
+.userPreferencesPage .readOnlyContent { max-width: 640px; margin-left: auto; margin-right: auto; padding: 8px; border-radius: var(--gw-radius-l); background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); }
 .userPreferencesPage .readOnlyContent .verticalSection { margin: 0; padding: 8px 8px 4px; }
 .userPreferencesPage .readOnlyContent .sectionTitle { font-size: 22px; font-weight: 650; letter-spacing: -.02em; margin: 6px 12px 10px; }
 .userPreferencesPage .readOnlyContent a.listItem-border { display: block; border: 0; border-radius: var(--gw-radius); margin: 2px 0; transition: background-color var(--gw-fast); }
 .userPreferencesPage .readOnlyContent .listItem { padding: 13px 14px; min-height: 0; align-items: center; height: auto; }
 .userPreferencesPage .readOnlyContent .listItemBody { padding: 0; padding-inline-start: 16px; min-height: 0; display: flex; align-items: flex-start; justify-content: center; text-align: start; }
 .userPreferencesPage .readOnlyContent .listItemBodyText { margin: 0; line-height: 1.3; text-align: start; }
-.userPreferencesPage .readOnlyContent a.listItem-border:hover, .userPreferencesPage .readOnlyContent a.listItem-border:focus-visible { background: var(--gw-fill-2); }
+.userPreferencesPage .readOnlyContent a.listItem-border:hover { background: var(--gw-fill-2); }
+.userPreferencesPage .readOnlyContent a.listItem-border:focus-visible { background: var(--gw-fill-2); }
 .userPreferencesPage .readOnlyContent .listItemIcon { color: var(--gw-text-2); }
-@media (max-width: 1099px) { .userPreferencesPage .readOnlyContent { margin-inline: 0; max-width: none; } .userPreferencesPage .readOnlyContent .listItem { padding-block: 16px; } }
+@media (max-width: 1099px) { .userPreferencesPage .readOnlyContent { margin-left: 0; margin-right: 0; max-width: none; } .userPreferencesPage .readOnlyContent .listItem { padding-top: 16px; padding-bottom: 16px; } }
 
 /* Details, wide screens: story on the left, facts on the right ------------------- */
 @media (min-width: 1100px) {
@@ -1084,8 +1097,8 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 #itemDetailPage .itemName, #itemDetailPage .nameContainer { white-space: normal; overflow: visible; text-overflow: clip; max-width: 100%; }
 
 /* Standalone forms on preference-style pages (Quick Connect etc.): centred column, matches Display settings */
-.userPreferencesPage > .padded-bottom-page > form { max-width: 656px; margin-inline: auto; }
-.userPreferencesPage > .padded-bottom-page > form .verticalSection { margin-inline: 0; }
+.userPreferencesPage > .padded-bottom-page > form { max-width: 656px; margin-left: auto; margin-right: auto; }
+.userPreferencesPage > .padded-bottom-page > form .verticalSection { margin-left: 0; margin-right: 0; }
 
 /* Search: pill field, suggestions as soft chips */
 .searchFieldsInner { max-width: 720px; margin: 8px auto 0; gap: 12px; }
@@ -1093,10 +1106,11 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 .searchfields-txtSearch.emby-input { height: 48px; padding: 0 20px; border: 0 !important; border-radius: 999px; background: var(--gw-fill-2); box-shadow: inset 0 0 0 1px var(--gw-line); font-size: 16px; transition: box-shadow var(--gw-fast), background-color var(--gw-fast); }
 .searchfields-txtSearch.emby-input:focus { background: var(--gw-fill-3); box-shadow: inset 0 0 0 1px var(--gw-line-strong); outline: 0; }
 .searchSuggestions .sectionTitle { text-align: center; color: var(--gw-text-2); font-size: 14px; font-weight: 600; margin: 28px 0 14px; }
-.searchSuggestionsList { max-width: 880px; margin-inline: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.searchSuggestionsList { max-width: 880px; margin-left: auto; margin-right: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .searchSuggestionsList > div { margin: 0 !important; padding: 0 !important; }
 .searchSuggestionsList .emby-button.button-link { display: block; padding: 8px 16px; margin: 0; border-radius: 999px; background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color var(--gw-fast); }
-.searchSuggestionsList .emby-button.button-link:hover, .searchSuggestionsList .emby-button.button-link:focus-visible { background: var(--gw-fill-3); }
+.searchSuggestionsList .emby-button.button-link:hover { background: var(--gw-fill-3); }
+.searchSuggestionsList .emby-button.button-link:focus-visible { background: var(--gw-fill-3); }
 
 /* Episode/season titles: no inherited indent, aligned with the series link above */
 .nameContainer .itemName, .nameContainer h3.itemName { padding-left: 0 !important; margin-left: 0 !important; text-indent: 0; }
@@ -1105,11 +1119,14 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 
 /* Login: one primary (ink pill), secondary pills, centred wordmark */
 html body #loginPage .button-submit { height: 46px; margin-top: 8px; border-radius: 999px !important; background: rgb(var(--gw-ink)) !important; color: rgb(var(--gw-base)) !important; font-weight: 650; border: 0 !important; box-shadow: none !important; }
-html body #loginPage .button-submit:hover, #loginPage .button-submit:focus-visible { background: rgba(var(--gw-ink), .88); }
+html body #loginPage .button-submit:hover { background: rgba(var(--gw-ink), .88); }
+#loginPage .button-submit:focus-visible { background: rgba(var(--gw-ink), .88); }
 html body #loginPage .btnQuick { height: 44px; border-radius: 999px !important; background: var(--gw-fill-2) !important; color: var(--gw-text); border: 0 !important; box-shadow: none !important; }
-html body #loginPage .btnQuick:hover, #loginPage .btnQuick:focus-visible { background: var(--gw-fill-3); }
+html body #loginPage .btnQuick:hover { background: var(--gw-fill-3); }
+#loginPage .btnQuick:focus-visible { background: var(--gw-fill-3); }
 html body #loginPage .btnForgotPassword { height: 40px; border-radius: 999px !important; background: transparent !important; color: var(--gw-text-2); border: 0 !important; box-shadow: none !important; }
-html body #loginPage .btnForgotPassword:hover, #loginPage .btnForgotPassword:focus-visible { background: var(--gw-fill-1); color: var(--gw-text); }
+html body #loginPage .btnForgotPassword:hover { background: var(--gw-fill-1); color: var(--gw-text); }
+#loginPage .btnForgotPassword:focus-visible { background: var(--gw-fill-1); color: var(--gw-text); }
 #loginPage .checkboxContainer { margin: 4px 0 12px; }
 body:has(#loginPage:not(.hide)) .skinHeader .headerTop { justify-content: center; }
 body:has(#loginPage:not(.hide)) .skinHeader .headerLeft { margin: 0 auto; }
@@ -1121,9 +1138,11 @@ html body .sectionTitleTextButton:focus,
 html body .sectionTitleTextButton:active,
 html body .sectionTitleTextButton * { background: transparent !important; box-shadow: none; }
 .sectionTitleTextButton { color: rgba(var(--gw-ink), .84); border-radius: var(--gw-radius-s); transition: color var(--gw-fast); }
-.sectionTitleTextButton:hover, .sectionTitleTextButton:focus-visible { color: rgb(var(--gw-ink)); }
+.sectionTitleTextButton:hover { color: rgb(var(--gw-ink)); }
+.sectionTitleTextButton:focus-visible { color: rgb(var(--gw-ink)); }
 .sectionTitleTextButton .material-icons { transition: transform var(--gw-fast); }
-.sectionTitleTextButton:hover .material-icons, .sectionTitleTextButton:focus-visible .material-icons { transform: translateX(3px); }
+.sectionTitleTextButton:hover .material-icons { transform: translateX(3px); }
+.sectionTitleTextButton:focus-visible .material-icons { transform: translateX(3px); }
 .sectionTitleTextButton:focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: 4px; }
 /* Light theme: section titles at the top of home sit over the dark backdrop art.
    --gw-title-halo is a soft base-coloured glow there, and none in dark theme. */
@@ -1180,7 +1199,7 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 .paging, .listPaging { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
 .paging .paper-icon-button-light, .listPaging .paper-icon-button-light, .btnPreviousPage, .btnNextPage {
   border-radius: 50%; background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line);
-  min-width: max(36px, var(--gw-tap)); min-height: max(36px, var(--gw-tap));
+  min-width: 36px; min-height: 36px; min-width: max(36px, var(--gw-tap)); min-height: max(36px, var(--gw-tap));
 }
 .paging .paper-icon-button-light:disabled, .btnPreviousPage:disabled, .btnNextPage:disabled { opacity: .35; }
 
@@ -1211,7 +1230,7 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 #controlsPreferencesPage .sectionTitle,
 #userProfilePage .sectionTitle { font-size: 17px; font-weight: 650; margin-top: 4px; }
 .homeScreenSettingsContainer .selectContainer, .perLibrarySettings .selectContainer { margin-bottom: 14px; }
-.perLibrarySettings .verticalSection { background: transparent; box-shadow: none; padding-inline: 0; border-top: 1px solid var(--gw-line); border-radius: 0; }
+.perLibrarySettings .verticalSection { background: transparent; box-shadow: none; padding-left: 0; padding-right: 0; border-top: 1px solid var(--gw-line); border-radius: 0; }
 .perLibrarySettings h3, .perLibrarySettings .sectionTitle { color: var(--gw-text-2); font-size: 14px; font-weight: 600; }
 /* Profile avatar */
 #userProfilePage #image, #userProfilePage .userProfileImage { border-radius: 50%; box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow-s); background-color: var(--gw-fill-2); }
@@ -1302,7 +1321,7 @@ html body .skinHeader.osdHeader {
   border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 html body .videoOsd-appBar {
-  min-height: var(--gw-header); padding-inline: var(--gw-inset); gap: 12px; align-items: center; color: #fff;
+  min-height: var(--gw-header); padding-left: var(--gw-inset); padding-right: var(--gw-inset); gap: 12px; align-items: center; color: #fff;
 }
 .videoOsd-appBar > .MuiTypography-root { font-size: 15px; font-weight: 600; letter-spacing: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
 
@@ -1346,9 +1365,8 @@ html body .videoOsdBottom {
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
 html body .videoOsdBottom .paper-icon-button-light:focus { color: #fff; }
-html body .videoOsdBottom .paper-icon-button-light:hover,
-html body .videoOsdBottom .paper-icon-button-light:focus-visible,
-html body .videoOsdBottom .paper-icon-button-light.show-focus:focus { color: #fff; background: rgba(255, 255, 255, .16); }
+html body .videoOsdBottom .paper-icon-button-light:hover, html body .videoOsdBottom .paper-icon-button-light.show-focus:focus { color: #fff; background: rgba(255, 255, 255, .16); }
+html body .videoOsdBottom .paper-icon-button-light:focus-visible { color: #fff; background: rgba(255, 255, 255, .16); }
 .videoOsdBottom .mdl-slider-background-lower { background: #fff; border-radius: 999px; }
 .videoOsdBottom .mdl-slider-background-upper { background: rgba(255, 255, 255, .26); border-radius: 999px; }
 .osdTitle, .osdMediaInfo { text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
@@ -1441,7 +1459,7 @@ html body .playerStats {
 .nowPlayingBar .mediaButton,
 .nowPlayingBar .paper-icon-button-light {
   border-radius: 50%; color: var(--gw-text-2);
-  min-width: max(40px, var(--gw-tap)); min-height: max(40px, var(--gw-tap));
+  min-width: 40px; min-height: 40px; min-width: max(40px, var(--gw-tap)); min-height: max(40px, var(--gw-tap));
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
 .nowPlayingBar .mediaButton:hover,
@@ -1462,7 +1480,7 @@ html body .playerStats {
 #nowPlayingPage .nowPlayingAlbum { color: var(--gw-text-2); }
 #nowPlayingPage .positionTime,
 #nowPlayingPage .runtime { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
-#nowPlayingPage .paper-icon-button-light { border-radius: 50%; min-width: max(44px, var(--gw-tap)); min-height: max(44px, var(--gw-tap)); }
+#nowPlayingPage .paper-icon-button-light { border-radius: 50%; min-width: 44px; min-height: 44px; min-width: max(44px, var(--gw-tap)); min-height: max(44px, var(--gw-tap)); }
 #nowPlayingPage .btnPlayPause { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); width: 64px; height: 64px; }
 #nowPlayingPage .btnPlayPause:hover { background: rgba(var(--gw-ink), .88); color: rgb(var(--gw-base)); }
 #nowPlayingPage .mdl-slider-background-lower { background: rgb(var(--gw-ink)); }
@@ -1470,7 +1488,7 @@ html body .playerStats {
 #nowPlayingPage .playlistSection .listItem,
 #nowPlayingPage .remoteControlSection .listItem { border-radius: var(--gw-radius); }
 #nowPlayingPage .nowPlayingPageUserDataButtons .ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
-#nowPlayingPage .nowPlayingTabs, #nowPlayingPage .headerTabs { margin-block: 12px; }
+#nowPlayingPage .nowPlayingTabs, #nowPlayingPage .headerTabs { margin-top: 12px; margin-bottom: 12px; }
 
 /* ---------------------------------------------------------------------------
    No blur over video (blur budget). Menus, popovers, action sheets and the
@@ -1521,7 +1539,7 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
     overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
     /* the scroller clips: leave room for the 3px ring + 6px halo of a focused link */
-    padding-block: max(var(--gw-pp), 6px); scroll-padding-inline: 12px;
+    padding-top: 6px; padding-bottom: 6px; scroll-padding-left: 12px; scroll-padding-right: 12px; /* --gw-pp is never above 4px, so 6px is max(pp, 6px) */
   }
   header .MuiToolbar-root > .MuiStack-root::-webkit-scrollbar { display: none; }
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { flex: 0 0 auto; white-space: nowrap; }
@@ -1530,11 +1548,14 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
    an ink disc); Jellyfin Enhanced's random, active-streams and SyncPlay buttons
    leave the header. They stay reachable: random and streams from the Enhanced
    launcher, SyncPlay from the player. */
+/* Without :has() (Chromium < 105) the links keep their labels and the dock
+   scrolls sideways (the <= 1099px rule above: min-width 0, max-width 100%,
+   overflow-x auto), so nothing overflows the viewport. */
 @media (max-width: 480px) {
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child):has(.MuiButton-startIcon) {
     width: var(--gw-b); padding: 0; font-size: 0; gap: 0; justify-content: center;
   }
-  header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-inline: 10px; }
+  header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-left: 10px; padding-right: 10px; }
   /* Exact identifiers (checked live on 12.4), and only in the main header: the
      player's own top bar keeps SyncPlay and streams. Cast and Search stay. */
   html body header.MuiAppBar-root:not(.videoOsd-appBar) #randomItemButton,
@@ -1545,29 +1566,41 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
 
 /* Touch-size controls ------------------------------------------------------- */
 /* Library toolbar: count chip, view button, Play All / shuffle / sort / filter */
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root { height: max(32px, var(--gw-tap)); }
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { height: max(32px, var(--gw-tap)); min-height: max(32px, var(--gw-tap)); }
-.MuiButtonGroup-root .MuiButtonGroup-grouped { height: max(36px, var(--gw-tap)); }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root { height: 32px; height: max(32px, var(--gw-tap)); }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { height: 32px; min-height: 32px; height: max(32px, var(--gw-tap)); min-height: max(32px, var(--gw-tap)); }
+.MuiButtonGroup-root .MuiButtonGroup-grouped { height: 36px; height: max(36px, var(--gw-tap)); }
 .MuiButtonGroup-text .MuiButtonGroup-grouped,
-.MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: max(36px, var(--gw-tap)); }
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: max(56px, calc(var(--gw-tap) + 12px)); height: auto; }
+.MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: 36px; width: max(36px, var(--gw-tap)); }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; min-height: max(56px, calc(var(--gw-tap) + 12px)); height: auto; }
 
 /* Menus and sheets */
 .MuiMenuItem-root, .actionSheetMenuItem,
 html body .actionSheetContent .actionSheetMenuItem,
-html body .MuiPopover-paper .MuiMenuItem-root { min-height: max(40px, var(--gw-tap)); }
-.navMenuOption, .MuiListItemButton-root { min-height: max(40px, var(--gw-tap)); }
+html body .MuiPopover-paper .MuiMenuItem-root { min-height: 40px; min-height: max(40px, var(--gw-tap)); }
+.navMenuOption, .MuiListItemButton-root { min-height: 40px; min-height: max(40px, var(--gw-tap)); }
 
 /* Card overlay buttons and the card title link */
-.cardOverlayButton { min-width: max(38px, var(--gw-tap)); min-height: max(38px, var(--gw-tap)); }
-/* Title links under posters are one text line tall. On touch the hit area grows
-   6px up and down without moving the layout, which is as far as it can go before
-   the title and year links of the same card overlap (clip margin lets it escape
-   the ellipsis clip where supported; elsewhere the poster is the bigger target). */
+.cardOverlayButton { min-width: 38px; min-height: 38px; min-width: max(38px, var(--gw-tap)); min-height: max(38px, var(--gw-tap)); }
+/* Title links under posters are one text line (15-18px) tall. On touch each
+   link gets a 44px hit area from a transparent pseudo-element, without moving
+   the layout, split so neighbours never share a pixel:
+   - the title grows UP over the bottom of its own poster (same destination)
+     and 2px down; with no line under it, 13px down as well;
+   - the line under it (year, series name: often a different link) grows 2px
+     up and DOWN into the space under the card.
+   Overlaps that remain go to the later element in the DOM (the next row's
+   poster), which is what the user sees there. .cardText clips the text
+   sideways only (overflow-x: clip keeps the ellipsis), so the hit area can
+   leave it vertically; without overflow: clip it stays clipped to the line.
+   The options button on mobile cards stays above both. */
 @media (pointer: coarse) {
-  .cardText { overflow: clip; overflow-clip-margin: 6px; }
+  @supports (overflow-x: clip) { .cardText { overflow: visible; overflow-x: clip; overflow-y: visible; } }
   .cardText a.textActionButton { position: relative; }
-  .cardText a.textActionButton::before { content: ""; position: absolute; top: -6px; right: -4px; bottom: -6px; left: -4px; }
+  .cardText a.textActionButton::before { content: ""; position: absolute; top: -2px; right: -4px; bottom: -2px; left: -4px; }
+  .cardText-first a.textActionButton::before { top: -26px; }
+  .cardText-first:last-child a.textActionButton::before { bottom: -13px; }
+  .cardText-secondary a.textActionButton::before { bottom: -26px; }
+  .cardFooter .btnCardOptions { position: relative; z-index: 1; }
   /* "Movies >" section links: a 44px tall target */
   .sectionTitleTextButton { min-height: 44px; display: inline-flex; align-items: center; }
 }
@@ -1600,8 +1633,8 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
 
   /* Details: stacked poster / title, meta row wraps instead of clipping */
   #itemDetailPage .detailPagePrimaryContainer { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
-  #itemDetailPage .detailRibbon { margin-top: 26vh; margin-top: 26svh; padding-inline: var(--gw-gutter) !important; }
-  #itemDetailPage .itemName { font-size: clamp(26px, 8vw, 34px); }
+  #itemDetailPage .detailRibbon { margin-top: 26vh; margin-top: 26svh; padding-left: var(--gw-gutter) !important; padding-right: var(--gw-gutter) !important; }
+  #itemDetailPage .itemName { font-size: 30px; font-size: clamp(26px, 8vw, 34px); }
   #itemDetailPage .mainDetailButtons { flex-wrap: wrap; gap: 10px; width: 100%; }
   #itemDetailPage .detailButton { width: 48px; height: 48px; }
   #itemDetailPage .btnPlay.detailButton { width: 56px; height: 56px; }
@@ -1617,12 +1650,22 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
 
   /* Library grid: reserve the A-Z rail so it never covers the third column */
   .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-inline-end: 30px; box-sizing: border-box; }
-  .alphaPicker-fixed-right { right: max(2px, env(safe-area-inset-right, 0px)); }
-  .alphaPicker-fixed-right .alphaPickerButton { padding: 1px 5px; font-size: 11px; line-height: 1.35; position: relative; }
-  /* 32px+ wide hit area without changing the look. Vertically the letters
-     already share the rail's full height (27 per column), so the hit area grows
-     sideways into the gutter only; neighbours never overlap. */
-  .alphaPicker-fixed-right .alphaPickerButton::after { content: ""; position: absolute; top: 0; bottom: 0; left: -10px; right: -6px; }
+  /* (same without :has(), where the rail comes before the grid in the DOM) */
+  .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,
+  .alphaPicker-fixed-right ~ * .itemsContainer.vertical-wrap { padding-inline-end: 30px; box-sizing: border-box; }
+  .alphaPicker-fixed-right { right: 2px; right: max(2px, env(safe-area-inset-right, 0px)); }
+  /* A-Z rail. Jellyfin 12's React library view renders it as a MUI
+     ToggleButtonGroup (27 buttons, measured 19x20px), the legacy one as
+     .alphaPickerButton: both get the same treatment. The letters keep their
+     size; each one gets a 44px wide hit area that reaches 22px into the grid's
+     reserved gutter (the rail sits 2px from the edge). Vertically the hit area
+     is the full letter pitch: 27 letters at 32px would be 864px, taller than
+     any phone, and overlapping hit areas send taps to the wrong letter. On
+     phones at least 800px tall the pitch grows to 24px (27 x 24 = 648px). */
+  .alphaPicker-fixed-right .alphaPickerButton,
+  .alphaPicker-fixed-right .MuiToggleButton-root { padding: 1px 5px; font-size: 11px; line-height: 1.35; position: relative; }
+  .alphaPicker-fixed-right .alphaPickerButton::after,
+  .alphaPicker-fixed-right .MuiToggleButton-root::after { content: ""; position: absolute; top: 0; bottom: 0; left: -22px; right: -4px; }
 
   /* Account and sort menus: comfortable rows, never taller than the screen */
   html body .MuiPopover-paper { max-height: calc(100vh - var(--gw-header) - 24px); max-height: calc(100dvh - var(--gw-header) - 24px); }
@@ -1631,7 +1674,7 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
 /* Tablet (601-1099px): phone hit sizes, desktop-like density. Not on TV, which
    has its own two-column details layout from 900px (80-tv.css). */
 @media (min-width: 601px) and (max-width: 1099px) {
-  html:not(.layout-tv) #itemDetailPage .detailRibbon { padding-inline: var(--gw-gutter) !important; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { padding-left: var(--gw-gutter) !important; padding-right: var(--gw-gutter) !important; }
   html:not(.layout-tv) #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
   html:not(.layout-tv) #itemDetailPage #castContent .card.overflowPortraitCard { width: 18vw; max-width: 150px; }
 }
@@ -1656,6 +1699,10 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
 }
 @media (max-width: 600px) {
   html:not(.layout-tv) #itemDetailPage .itemMiscInfo { font-size: 13px; }
+}
+@media (max-width: 600px) and (min-height: 800px) {
+  .alphaPicker-fixed-right .alphaPickerButton,
+  .alphaPicker-fixed-right .MuiToggleButton-root { min-height: 24px; box-sizing: border-box; }
 }
 
 /* ---- src/80-tv.css ---- */
@@ -1701,7 +1748,7 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
 .layout-tv .listItemBodyText,
 .layout-tv .emby-tab-button { font-size: 21px; }
 html.layout-tv body .actionSheetContent .actionSheetMenuItem { font-size: 21px; }
-.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 20px; padding-inline: 22px; }
+.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 20px; padding-left: 22px; padding-right: 22px; }
 .layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
 .layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { font-size: 18px; }
 .layout-tv .fieldDescription,
@@ -1712,8 +1759,8 @@ html.layout-tv body .actionSheetContent .actionSheetMenuItem { font-size: 21px; 
 html.layout-tv body .MuiTooltip-tooltip { font-size: 18px; padding: 8px 14px; }
 
 /* Header: title-safe insets on both sides */
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:first-child { padding-inline: var(--gw-tv-x); }
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { padding-inline: var(--gw-tv-x); }
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:first-child { padding-left: var(--gw-tv-x); padding-right: var(--gw-tv-x); }
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { padding-left: var(--gw-tv-x); padding-right: var(--gw-tv-x); }
 
 /* Page gutters: Jellyfin's own padded-* helpers move to the safe area */
 .layout-tv .padded-left { padding-left: var(--gw-tv-x); }
@@ -1836,7 +1883,7 @@ html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([
 }
 
 /* The ring would be clipped by the row scroller: give rows room to show it */
-.layout-tv .emby-scroller { padding-block: 16px; }
+.layout-tv .emby-scroller { padding-top: 16px; padding-bottom: 16px; }
 
 /* Details page on TV --------------------------------------------------------
    A stable two-column layout from 900px (Android / Fire TV report ~960x540 CSS
@@ -1898,12 +1945,31 @@ html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([
 
 /* Library pages: the second toolbar does not float over the posters. The grid
    starts below both toolbars (unconditional, so old TV browsers without :has()
-   get it too); the app bar gets a near-opaque band where :has() exists. */
+   get it too). */
 html.layout-tv .libraryPage .itemsContainer.vertical-wrap { padding-top: calc(var(--gw-tap) + 48px); }
 /* (and the same where :has() exists, to beat 20-surfaces' 72px :has() rule) */
 html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: calc(var(--gw-tap) + 48px); }
-html.layout-tv header.MuiAppBar-root:has(> .MuiToolbar-root:not(:first-child)) {
-  background: linear-gradient(to bottom, rgba(var(--gw-base), .97) 78%, rgba(var(--gw-base), 0));
+/* A near-opaque band behind both toolbars, so posters never show through the
+   pills. No :has() (was header:has(> second toolbar), dropped by Chromium < 105):
+   the SECOND toolbar draws the band as a pseudo-element that reaches up past the
+   top of the screen, so it exists only when that toolbar exists. z-index -1
+   lands in the app bar's stacking context: above its own background, below
+   both toolbars' content. Opaque down to 48px above its bottom edge, then fades. */
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { position: relative; }
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: -100vh; z-index: -1; pointer-events: none;
+  background: linear-gradient(to top, rgba(var(--gw-base), 0), rgba(var(--gw-base), .97) 48px);
+}
+
+/* Header at Android / Fire TV size (about 960x540 CSS px): the full 20px labels
+   with icons did not fit (live: "Anime" cut, two links off screen). Up to
+   1100px the links drop their icons and use 17px type with 14px padding; at
+   960 CSS px the TV scales 2x, so that is still 34 physical px. Buttons stay
+   52px tall. The dock also still scrolls sideways (70-touch, <= 1099px) if a
+   server has more libraries than fit. */
+@media (max-width: 1100px) {
+  html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 17px; padding-left: 14px; padding-right: 14px; }
+  html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child) .MuiButton-startIcon { display: none; }
 }
 
 /* No ambient motion on TV (the login drift needs :has(), so this is a no-op on
@@ -2020,7 +2086,13 @@ html:root.layout-tv {
    effect. Phone and TV get a static gradient over the backdrop instead (no mask
    layer, no per-scroll animation). */
 /* (The masked hero itself needs :has(), so old browsers never get it; these
-   overrides only have to beat it where :has() exists.) */
+   overrides only have to beat it where :has() exists.)
+   Old engines (no :has(), Chromium < 105): the plain fallback is 10-base's
+   unconditional `.backgroundContainer.withBackdrop` 80% dim, so the details
+   text still sits on a dimmed backdrop; it is flat instead of this gradient.
+   There is no plain selector for "the details page is showing" outside the
+   page itself (the backdrop is a sibling of the pages), and an unconditional
+   gradient would also hit every other page with a backdrop. */
 .layout-mobile body:has(#itemDetailPage:not(.hide)) .backdropContainer,
 .layout-tv body:has(#itemDetailPage:not(.hide)) .backdropContainer {
   -webkit-mask-image: none; mask-image: none; animation: none;
@@ -2038,3 +2110,141 @@ html:root.layout-tv {
 .mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__layer, .mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__circle, .mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__circle-clipper,
 .hide .mdl-spinner .mdl-spinner__layer, .hide .mdl-spinner .mdl-spinner__circle, .hide .mdl-spinner .mdl-spinner__circle-clipper,
 .docspinner.hide .mdl-spinner__layer, .docspinner.hide .mdl-spinner__circle, .docspinner.hide .mdl-spinner__circle-clipper { animation: none !important; }
+
+/* ---- src/95-legacy.css ---- */
+/* ==========================================================================
+   Glasswork — 95 legacy: fallbacks for old TV engines (DESIGN.md "Browser
+   baseline"). Samsung Tizen 5.5 ~ Chromium 69, LG webOS 5 ~ Chromium 68.
+
+   Everything here sits in @supports not (inset: 0). `inset` shipped in
+   Chromium 87, so the block runs on 86 and older: every engine without flex
+   gap (84) or min() / max() / clamp() (79), plus 84-86, which do have flex
+   gap. Each container below is set to gap: 0 and spaced with margins, so
+   84-86 and 68-83 look the same instead of 84-86 getting both.
+   (@supports (gap: 1px) cannot tell: grid gap made `gap` a valid property in
+   Chromium 66, long before flex used it.)
+
+   Margins are physical (left / right): this only runs on old engines, where a
+   right-to-left UI is the rare case. Modern engines never read this file's
+   rules. Do not add anything outside the @supports block.
+   ========================================================================== */
+
+@supports not (inset: 0) {
+
+  /* --- Flex gap -> margins ------------------------------------------------ */
+
+  /* Header toolbar: dock, actions pill, avatar. margin-right on all but the
+     last child, because the actions pill uses margin-left: auto. */
+  html body header.MuiAppBar-root > .MuiToolbar-root:first-child { gap: 0; }
+  html body header.MuiAppBar-root > .MuiToolbar-root:first-child > *:not(:last-child) { margin-right: 10px; }
+
+  /* Nav dock (logo + library links) and the icon-to-label space inside a link */
+  html body .MuiToolbar-root > .MuiStack-root,
+  html body .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { gap: 0; }
+  html body .MuiToolbar-root > .MuiStack-root > *:not(:first-child) { margin-left: 2px; }
+  html body .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiButton-startIcon { margin-right: 8px; }
+
+  /* Actions pill (stock box or Jellyfin Enhanced host + tray). Its buttons are
+     margin: 0 !important in 20-surfaces (plugin sizes), hence !important. */
+  html body header .MuiToolbar-root > .je-header-actions-host,
+  html body header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child),
+  html body .je-header-actions-host .je-header-buttons-tray { gap: 0; }
+  html body header .MuiToolbar-root > .je-header-actions-host > *:not(:first-child),
+  html body header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) > *:not(:first-child),
+  html body .je-header-actions-host .je-header-buttons-tray > *:not(:first-child) { margin-left: 2px !important; }
+
+  /* Library toolbar: count chip, Play / shuffle pill, view button */
+  html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { gap: 0; }
+  html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root > *:not(:first-child) { margin-left: 6px; }
+  html body .MuiButtonGroup-root { gap: 0; }
+  html body .MuiButtonGroup-root > .MuiButtonGroup-grouped + .MuiButtonGroup-grouped { margin-left: 2px !important; }
+
+  /* Library tabs */
+  html body .emby-tabs-slider { gap: 0; }
+  html body .emby-tabs-slider > *:not(:first-child) { margin-left: 2px; }
+
+  /* Menus, action sheets, drawer rows: icon-to-label space */
+  html body .MuiMenuItem-root,
+  html body .actionSheetMenuItem,
+  html body .actionSheetContent .actionSheetMenuItem,
+  html body .navMenuOption,
+  html body .MuiDrawer-paper .MuiListItemButton-root { gap: 0; }
+  html body .MuiMenuItem-root > *:not(:first-child) { margin-left: 12px; }
+  html body .actionSheetContent .actionSheetMenuItem > *:not(:first-child) { margin-left: 12px !important; } /* .listItemBody is margin: 0 !important */
+  html body .navMenuOption > *:not(:first-child),
+  html body .MuiDrawer-paper .MuiListItemButton-root > *:not(:first-child) { margin-left: 14px; }
+
+  /* Card and list indicators */
+  html body .cardIndicators,
+  html body .listItemIndicators { gap: 0; }
+  html body .cardIndicators > *:not(:first-child),
+  html body .listItemIndicators > *:not(:first-child) { margin-left: 4px; }
+
+  /* Details: meta row, buttons, track selectors, details list.
+     (The doubled class beats 50-pages' `#itemDetailPage .x .y { margin: 0 }`.) */
+  html body #itemDetailPage .itemMiscInfo,
+  html body #itemDetailPage .mainDetailButtons,
+  html body #itemDetailPage .trackSelections,
+  html body #itemDetailPage .trackSelections .selectContainer,
+  html body #itemDetailPage .detailsGroupItem { gap: 0; }
+  html body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 14px; margin-bottom: 6px; }
+  html body #itemDetailPage .mainDetailButtons.mainDetailButtons > *:not(:first-child) { margin-left: 10px; }
+  html body #itemDetailPage .trackSelections .selectContainer.selectContainer { margin: 0 28px 10px 0; }
+  html body #itemDetailPage .trackSelections .selectContainer > *:not(:first-child) { margin-left: 10px; }
+  html body #itemDetailPage .detailsGroupItem .label.label { margin-right: 16px; }
+  html.layout-tv body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 20px; margin-bottom: 8px; }
+  html.layout-tv body #itemDetailPage .mainDetailButtons.mainDetailButtons > *:not(:first-child) { margin-left: 14px; }
+  /* The ribbon is a column (title, meta, buttons) on desktop and on TV */
+  @media (min-width: 900px) {
+    html.layout-tv body #itemDetailPage .detailRibbon { gap: 0; }
+    html.layout-tv body #itemDetailPage .detailRibbon > *:not(:first-child) { margin-top: 22px; }
+  }
+  @media (min-width: 1100px) {
+    html:not(.layout-tv) body #itemDetailPage .detailRibbon { gap: 0; }
+    html:not(.layout-tv) body #itemDetailPage .detailRibbon > *:not(:first-child) { margin-top: 22px; }
+  }
+
+  /* Search */
+  html body .searchFieldsInner,
+  html body .searchSuggestionsList { gap: 0; }
+  html body .searchFieldsInner > *:not(:first-child) { margin-left: 12px; }
+  html body .searchSuggestionsList > * { margin: 4px !important; } /* 50-pages: > div { margin: 0 !important } */
+
+  /* Player top bar: back disc, title, pill (the pill uses margin-left: auto) */
+  html body .videoOsd-appBar,
+  html body .videoOsd-appBar > .MuiBox-root { gap: 0; }
+  html body .videoOsd-appBar > *:not(:last-child) { margin-right: 12px; }
+  html body .videoOsd-appBar > .MuiBox-root > *:not(:first-child) { margin-left: 2px !important; }
+
+  /* --- max(<designed>, var(--gw-tap)) -------------------------------------
+     Every such rule has the designed size as a plain line first, so old
+     engines keep the desktop size. On TV and phone --gw-tap is at least the
+     designed size, so the max() is simply --gw-tap there. */
+  html.layout-tv body .MuiMenuItem-root, html.layout-mobile body .MuiMenuItem-root,
+  html.layout-tv body .actionSheetMenuItem, html.layout-mobile body .actionSheetMenuItem,
+  html.layout-tv body .actionSheetContent .actionSheetMenuItem, html.layout-mobile body .actionSheetContent .actionSheetMenuItem,
+  html.layout-tv body .MuiPopover-paper .MuiMenuItem-root, html.layout-mobile body .MuiPopover-paper .MuiMenuItem-root,
+  html.layout-tv body .navMenuOption, html.layout-mobile body .navMenuOption,
+  html.layout-tv body .MuiListItemButton-root, html.layout-mobile body .MuiListItemButton-root,
+  html.layout-tv body .mdl-switch, html.layout-mobile body .mdl-switch,
+  html.layout-tv body .checkboxContainer .emby-checkbox-label, html.layout-mobile body .checkboxContainer .emby-checkbox-label,
+  html.layout-tv body .checkboxList .emby-checkbox-label, html.layout-mobile body .checkboxList .emby-checkbox-label,
+  html.layout-tv body .homeLibraryButton,
+  html.layout-tv body .nowPlayingBar .mediaButton, html.layout-mobile body .nowPlayingBar .mediaButton,
+  html.layout-tv body .formDialogFooter .button-submit { min-height: var(--gw-tap); }
+  html.layout-tv body .cardOverlayButton, html.layout-mobile body .cardOverlayButton,
+  html.layout-tv body .nowPlayingBar .mediaButton, html.layout-mobile body .nowPlayingBar .mediaButton { min-width: var(--gw-tap); }
+  html.layout-tv body .cardOverlayButton, html.layout-mobile body .cardOverlayButton { min-height: var(--gw-tap); }
+  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+  html.layout-mobile body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+  html.layout-tv body .MuiButtonGroup-root .MuiButtonGroup-grouped,
+  html.layout-mobile body .MuiButtonGroup-root .MuiButtonGroup-grouped { height: var(--gw-tap); }
+  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root,
+  html.layout-mobile body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { height: var(--gw-tap); min-height: var(--gw-tap); }
+  html.layout-tv body .MuiButtonGroup-text .MuiButtonGroup-grouped,
+  html.layout-mobile body .MuiButtonGroup-text .MuiButtonGroup-grouped,
+  html.layout-tv body .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type),
+  html.layout-mobile body .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: var(--gw-tap); }
+  /* max(56px, tap + 12px): 64px on TV; phone keeps the plain 56px */
+  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: calc(var(--gw-tap) + 12px); }
+}

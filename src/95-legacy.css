@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Glasswork — 95 legacy: fallbacks for old TV engines (DESIGN.md "Browser
+   baseline"). Samsung Tizen 5.5 ~ Chromium 69, LG webOS 5 ~ Chromium 68.
+
+   Everything here sits in @supports not (inset: 0). `inset` shipped in
+   Chromium 87, so the block runs on 86 and older: every engine without flex
+   gap (84) or min() / max() / clamp() (79), plus 84-86, which do have flex
+   gap. Each container below is set to gap: 0 and spaced with margins, so
+   84-86 and 68-83 look the same instead of 84-86 getting both.
+   (@supports (gap: 1px) cannot tell: grid gap made `gap` a valid property in
+   Chromium 66, long before flex used it.)
+
+   Margins are physical (left / right): this only runs on old engines, where a
+   right-to-left UI is the rare case. Modern engines never read this file's
+   rules. Do not add anything outside the @supports block.
+   ========================================================================== */
+
+@supports not (inset: 0) {
+
+  /* --- Flex gap -> margins ------------------------------------------------ */
+
+  /* Header toolbar: dock, actions pill, avatar. margin-right on all but the
+     last child, because the actions pill uses margin-left: auto. */
+  html body header.MuiAppBar-root > .MuiToolbar-root:first-child { gap: 0; }
+  html body header.MuiAppBar-root > .MuiToolbar-root:first-child > *:not(:last-child) { margin-right: 10px; }
+
+  /* Nav dock (logo + library links) and the icon-to-label space inside a link */
+  html body .MuiToolbar-root > .MuiStack-root,
+  html body .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { gap: 0; }
+  html body .MuiToolbar-root > .MuiStack-root > *:not(:first-child) { margin-left: 2px; }
+  html body .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiButton-startIcon { margin-right: 8px; }
+
+  /* Actions pill (stock box or Jellyfin Enhanced host + tray). Its buttons are
+     margin: 0 !important in 20-surfaces (plugin sizes), hence !important. */
+  html body header .MuiToolbar-root > .je-header-actions-host,
+  html body header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child),
+  html body .je-header-actions-host .je-header-buttons-tray { gap: 0; }
+  html body header .MuiToolbar-root > .je-header-actions-host > *:not(:first-child),
+  html body header .MuiToolbar-root:first-child > .MuiBox-root:not(:last-child) > *:not(:first-child),
+  html body .je-header-actions-host .je-header-buttons-tray > *:not(:first-child) { margin-left: 2px !important; }
+
+  /* Library toolbar: count chip, Play / shuffle pill, view button */
+  html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { gap: 0; }
+  html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root > *:not(:first-child) { margin-left: 6px; }
+  html body .MuiButtonGroup-root { gap: 0; }
+  html body .MuiButtonGroup-root > .MuiButtonGroup-grouped + .MuiButtonGroup-grouped { margin-left: 2px !important; }
+
+  /* Library tabs */
+  html body .emby-tabs-slider { gap: 0; }
+  html body .emby-tabs-slider > *:not(:first-child) { margin-left: 2px; }
+
+  /* Menus, action sheets, drawer rows: icon-to-label space */
+  html body .MuiMenuItem-root,
+  html body .actionSheetMenuItem,
+  html body .actionSheetContent .actionSheetMenuItem,
+  html body .navMenuOption,
+  html body .MuiDrawer-paper .MuiListItemButton-root { gap: 0; }
+  html body .MuiMenuItem-root > *:not(:first-child) { margin-left: 12px; }
+  html body .actionSheetContent .actionSheetMenuItem > *:not(:first-child) { margin-left: 12px !important; } /* .listItemBody is margin: 0 !important */
+  html body .navMenuOption > *:not(:first-child),
+  html body .MuiDrawer-paper .MuiListItemButton-root > *:not(:first-child) { margin-left: 14px; }
+
+  /* Card and list indicators */
+  html body .cardIndicators,
+  html body .listItemIndicators { gap: 0; }
+  html body .cardIndicators > *:not(:first-child),
+  html body .listItemIndicators > *:not(:first-child) { margin-left: 4px; }
+
+  /* Details: meta row, buttons, track selectors, details list.
+     (The doubled class beats 50-pages' `#itemDetailPage .x .y { margin: 0 }`.) */
+  html body #itemDetailPage .itemMiscInfo,
+  html body #itemDetailPage .mainDetailButtons,
+  html body #itemDetailPage .trackSelections,
+  html body #itemDetailPage .trackSelections .selectContainer,
+  html body #itemDetailPage .detailsGroupItem { gap: 0; }
+  html body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 14px; margin-bottom: 6px; }
+  html body #itemDetailPage .mainDetailButtons.mainDetailButtons > *:not(:first-child) { margin-left: 10px; }
+  html body #itemDetailPage .trackSelections .selectContainer.selectContainer { margin: 0 28px 10px 0; }
+  html body #itemDetailPage .trackSelections .selectContainer > *:not(:first-child) { margin-left: 10px; }
+  html body #itemDetailPage .detailsGroupItem .label.label { margin-right: 16px; }
+  html.layout-tv body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 20px; margin-bottom: 8px; }
+  html.layout-tv body #itemDetailPage .mainDetailButtons.mainDetailButtons > *:not(:first-child) { margin-left: 14px; }
+  /* The ribbon is a column (title, meta, buttons) on desktop and on TV */
+  @media (min-width: 900px) {
+    html.layout-tv body #itemDetailPage .detailRibbon { gap: 0; }
+    html.layout-tv body #itemDetailPage .detailRibbon > *:not(:first-child) { margin-top: 22px; }
+  }
+  @media (min-width: 1100px) {
+    html:not(.layout-tv) body #itemDetailPage .detailRibbon { gap: 0; }
+    html:not(.layout-tv) body #itemDetailPage .detailRibbon > *:not(:first-child) { margin-top: 22px; }
+  }
+
+  /* Search */
+  html body .searchFieldsInner,
+  html body .searchSuggestionsList { gap: 0; }
+  html body .searchFieldsInner > *:not(:first-child) { margin-left: 12px; }
+  html body .searchSuggestionsList > * { margin: 4px !important; } /* 50-pages: > div { margin: 0 !important } */
+
+  /* Player top bar: back disc, title, pill (the pill uses margin-left: auto) */
+  html body .videoOsd-appBar,
+  html body .videoOsd-appBar > .MuiBox-root { gap: 0; }
+  html body .videoOsd-appBar > *:not(:last-child) { margin-right: 12px; }
+  html body .videoOsd-appBar > .MuiBox-root > *:not(:first-child) { margin-left: 2px !important; }
+
+  /* --- max(<designed>, var(--gw-tap)) -------------------------------------
+     Every such rule has the designed size as a plain line first, so old
+     engines keep the desktop size. On TV and phone --gw-tap is at least the
+     designed size, so the max() is simply --gw-tap there. */
+  html.layout-tv body .MuiMenuItem-root, html.layout-mobile body .MuiMenuItem-root,
+  html.layout-tv body .actionSheetMenuItem, html.layout-mobile body .actionSheetMenuItem,
+  html.layout-tv body .actionSheetContent .actionSheetMenuItem, html.layout-mobile body .actionSheetContent .actionSheetMenuItem,
+  html.layout-tv body .MuiPopover-paper .MuiMenuItem-root, html.layout-mobile body .MuiPopover-paper .MuiMenuItem-root,
+  html.layout-tv body .navMenuOption, html.layout-mobile body .navMenuOption,
+  html.layout-tv body .MuiListItemButton-root, html.layout-mobile body .MuiListItemButton-root,
+  html.layout-tv body .mdl-switch, html.layout-mobile body .mdl-switch,
+  html.layout-tv body .checkboxContainer .emby-checkbox-label, html.layout-mobile body .checkboxContainer .emby-checkbox-label,
+  html.layout-tv body .checkboxList .emby-checkbox-label, html.layout-mobile body .checkboxList .emby-checkbox-label,
+  html.layout-tv body .homeLibraryButton,
+  html.layout-tv body .nowPlayingBar .mediaButton, html.layout-mobile body .nowPlayingBar .mediaButton,
+  html.layout-tv body .formDialogFooter .button-submit { min-height: var(--gw-tap); }
+  html.layout-tv body .cardOverlayButton, html.layout-mobile body .cardOverlayButton,
+  html.layout-tv body .nowPlayingBar .mediaButton, html.layout-mobile body .nowPlayingBar .mediaButton { min-width: var(--gw-tap); }
+  html.layout-tv body .cardOverlayButton, html.layout-mobile body .cardOverlayButton { min-height: var(--gw-tap); }
+  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+  html.layout-mobile body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
+  html.layout-tv body .MuiButtonGroup-root .MuiButtonGroup-grouped,
+  html.layout-mobile body .MuiButtonGroup-root .MuiButtonGroup-grouped { height: var(--gw-tap); }
+  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root,
+  html.layout-mobile body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { height: var(--gw-tap); min-height: var(--gw-tap); }
+  html.layout-tv body .MuiButtonGroup-text .MuiButtonGroup-grouped,
+  html.layout-mobile body .MuiButtonGroup-text .MuiButtonGroup-grouped,
+  html.layout-tv body .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type),
+  html.layout-mobile body .MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: var(--gw-tap); }
+  /* max(56px, tap + 12px): 64px on TV; phone keeps the plain 56px */
+  html.layout-tv body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: calc(var(--gw-tap) + 12px); }
+}

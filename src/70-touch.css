@@ -30,7 +30,7 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
     overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
     /* the scroller clips: leave room for the 3px ring + 6px halo of a focused link */
-    padding-block: max(var(--gw-pp), 6px); scroll-padding-inline: 12px;
+    padding-top: 6px; padding-bottom: 6px; scroll-padding-left: 12px; scroll-padding-right: 12px; /* --gw-pp is never above 4px, so 6px is max(pp, 6px) */
   }
   header .MuiToolbar-root > .MuiStack-root::-webkit-scrollbar { display: none; }
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { flex: 0 0 auto; white-space: nowrap; }
@@ -39,11 +39,14 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
    an ink disc); Jellyfin Enhanced's random, active-streams and SyncPlay buttons
    leave the header. They stay reachable: random and streams from the Enhanced
    launcher, SyncPlay from the player. */
+/* Without :has() (Chromium < 105) the links keep their labels and the dock
+   scrolls sideways (the <= 1099px rule above: min-width 0, max-width 100%,
+   overflow-x auto), so nothing overflows the viewport. */
 @media (max-width: 480px) {
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child):has(.MuiButton-startIcon) {
     width: var(--gw-b); padding: 0; font-size: 0; gap: 0; justify-content: center;
   }
-  header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-inline: 10px; }
+  header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-left: 10px; padding-right: 10px; }
   /* Exact identifiers (checked live on 12.4), and only in the main header: the
      player's own top bar keeps SyncPlay and streams. Cast and Search stay. */
   html body header.MuiAppBar-root:not(.videoOsd-appBar) #randomItemButton,
@@ -54,29 +57,41 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
 
 /* Touch-size controls ------------------------------------------------------- */
 /* Library toolbar: count chip, view button, Play All / shuffle / sort / filter */
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root { height: max(32px, var(--gw-tap)); }
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { height: max(32px, var(--gw-tap)); min-height: max(32px, var(--gw-tap)); }
-.MuiButtonGroup-root .MuiButtonGroup-grouped { height: max(36px, var(--gw-tap)); }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root { height: 32px; height: max(32px, var(--gw-tap)); }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { height: 32px; min-height: 32px; height: max(32px, var(--gw-tap)); min-height: max(32px, var(--gw-tap)); }
+.MuiButtonGroup-root .MuiButtonGroup-grouped { height: 36px; height: max(36px, var(--gw-tap)); }
 .MuiButtonGroup-text .MuiButtonGroup-grouped,
-.MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: max(36px, var(--gw-tap)); }
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: max(56px, calc(var(--gw-tap) + 12px)); height: auto; }
+.MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: 36px; width: max(36px, var(--gw-tap)); }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; min-height: max(56px, calc(var(--gw-tap) + 12px)); height: auto; }
 
 /* Menus and sheets */
 .MuiMenuItem-root, .actionSheetMenuItem,
 html body .actionSheetContent .actionSheetMenuItem,
-html body .MuiPopover-paper .MuiMenuItem-root { min-height: max(40px, var(--gw-tap)); }
-.navMenuOption, .MuiListItemButton-root { min-height: max(40px, var(--gw-tap)); }
+html body .MuiPopover-paper .MuiMenuItem-root { min-height: 40px; min-height: max(40px, var(--gw-tap)); }
+.navMenuOption, .MuiListItemButton-root { min-height: 40px; min-height: max(40px, var(--gw-tap)); }
 
 /* Card overlay buttons and the card title link */
-.cardOverlayButton { min-width: max(38px, var(--gw-tap)); min-height: max(38px, var(--gw-tap)); }
-/* Title links under posters are one text line tall. On touch the hit area grows
-   6px up and down without moving the layout, which is as far as it can go before
-   the title and year links of the same card overlap (clip margin lets it escape
-   the ellipsis clip where supported; elsewhere the poster is the bigger target). */
+.cardOverlayButton { min-width: 38px; min-height: 38px; min-width: max(38px, var(--gw-tap)); min-height: max(38px, var(--gw-tap)); }
+/* Title links under posters are one text line (15-18px) tall. On touch each
+   link gets a 44px hit area from a transparent pseudo-element, without moving
+   the layout, split so neighbours never share a pixel:
+   - the title grows UP over the bottom of its own poster (same destination)
+     and 2px down; with no line under it, 13px down as well;
+   - the line under it (year, series name: often a different link) grows 2px
+     up and DOWN into the space under the card.
+   Overlaps that remain go to the later element in the DOM (the next row's
+   poster), which is what the user sees there. .cardText clips the text
+   sideways only (overflow-x: clip keeps the ellipsis), so the hit area can
+   leave it vertically; without overflow: clip it stays clipped to the line.
+   The options button on mobile cards stays above both. */
 @media (pointer: coarse) {
-  .cardText { overflow: clip; overflow-clip-margin: 6px; }
+  @supports (overflow-x: clip) { .cardText { overflow: visible; overflow-x: clip; overflow-y: visible; } }
   .cardText a.textActionButton { position: relative; }
-  .cardText a.textActionButton::before { content: ""; position: absolute; top: -6px; right: -4px; bottom: -6px; left: -4px; }
+  .cardText a.textActionButton::before { content: ""; position: absolute; top: -2px; right: -4px; bottom: -2px; left: -4px; }
+  .cardText-first a.textActionButton::before { top: -26px; }
+  .cardText-first:last-child a.textActionButton::before { bottom: -13px; }
+  .cardText-secondary a.textActionButton::before { bottom: -26px; }
+  .cardFooter .btnCardOptions { position: relative; z-index: 1; }
   /* "Movies >" section links: a 44px tall target */
   .sectionTitleTextButton { min-height: 44px; display: inline-flex; align-items: center; }
 }
@@ -109,8 +124,8 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
 
   /* Details: stacked poster / title, meta row wraps instead of clipping */
   #itemDetailPage .detailPagePrimaryContainer { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
-  #itemDetailPage .detailRibbon { margin-top: 26vh; margin-top: 26svh; padding-inline: var(--gw-gutter) !important; }
-  #itemDetailPage .itemName { font-size: clamp(26px, 8vw, 34px); }
+  #itemDetailPage .detailRibbon { margin-top: 26vh; margin-top: 26svh; padding-left: var(--gw-gutter) !important; padding-right: var(--gw-gutter) !important; }
+  #itemDetailPage .itemName { font-size: 30px; font-size: clamp(26px, 8vw, 34px); }
   #itemDetailPage .mainDetailButtons { flex-wrap: wrap; gap: 10px; width: 100%; }
   #itemDetailPage .detailButton { width: 48px; height: 48px; }
   #itemDetailPage .btnPlay.detailButton { width: 56px; height: 56px; }
@@ -126,12 +141,22 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
 
   /* Library grid: reserve the A-Z rail so it never covers the third column */
   .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-inline-end: 30px; box-sizing: border-box; }
-  .alphaPicker-fixed-right { right: max(2px, env(safe-area-inset-right, 0px)); }
-  .alphaPicker-fixed-right .alphaPickerButton { padding: 1px 5px; font-size: 11px; line-height: 1.35; position: relative; }
-  /* 32px+ wide hit area without changing the look. Vertically the letters
-     already share the rail's full height (27 per column), so the hit area grows
-     sideways into the gutter only; neighbours never overlap. */
-  .alphaPicker-fixed-right .alphaPickerButton::after { content: ""; position: absolute; top: 0; bottom: 0; left: -10px; right: -6px; }
+  /* (same without :has(), where the rail comes before the grid in the DOM) */
+  .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,
+  .alphaPicker-fixed-right ~ * .itemsContainer.vertical-wrap { padding-inline-end: 30px; box-sizing: border-box; }
+  .alphaPicker-fixed-right { right: 2px; right: max(2px, env(safe-area-inset-right, 0px)); }
+  /* A-Z rail. Jellyfin 12's React library view renders it as a MUI
+     ToggleButtonGroup (27 buttons, measured 19x20px), the legacy one as
+     .alphaPickerButton: both get the same treatment. The letters keep their
+     size; each one gets a 44px wide hit area that reaches 22px into the grid's
+     reserved gutter (the rail sits 2px from the edge). Vertically the hit area
+     is the full letter pitch: 27 letters at 32px would be 864px, taller than
+     any phone, and overlapping hit areas send taps to the wrong letter. On
+     phones at least 800px tall the pitch grows to 24px (27 x 24 = 648px). */
+  .alphaPicker-fixed-right .alphaPickerButton,
+  .alphaPicker-fixed-right .MuiToggleButton-root { padding: 1px 5px; font-size: 11px; line-height: 1.35; position: relative; }
+  .alphaPicker-fixed-right .alphaPickerButton::after,
+  .alphaPicker-fixed-right .MuiToggleButton-root::after { content: ""; position: absolute; top: 0; bottom: 0; left: -22px; right: -4px; }
 
   /* Account and sort menus: comfortable rows, never taller than the screen */
   html body .MuiPopover-paper { max-height: calc(100vh - var(--gw-header) - 24px); max-height: calc(100dvh - var(--gw-header) - 24px); }
@@ -140,7 +165,7 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
 /* Tablet (601-1099px): phone hit sizes, desktop-like density. Not on TV, which
    has its own two-column details layout from 900px (80-tv.css). */
 @media (min-width: 601px) and (max-width: 1099px) {
-  html:not(.layout-tv) #itemDetailPage .detailRibbon { padding-inline: var(--gw-gutter) !important; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { padding-left: var(--gw-gutter) !important; padding-right: var(--gw-gutter) !important; }
   html:not(.layout-tv) #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
   html:not(.layout-tv) #itemDetailPage #castContent .card.overflowPortraitCard { width: 18vw; max-width: 150px; }
 }
@@ -165,4 +190,8 @@ html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0
 }
 @media (max-width: 600px) {
   html:not(.layout-tv) #itemDetailPage .itemMiscInfo { font-size: 13px; }
+}
+@media (max-width: 600px) and (min-height: 800px) {
+  .alphaPicker-fixed-right .alphaPickerButton,
+  .alphaPicker-fixed-right .MuiToggleButton-root { min-height: 24px; box-sizing: border-box; }
 }

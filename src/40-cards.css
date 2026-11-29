@@ -93,7 +93,9 @@ html body .card-hoverable .cardOverlayFab-primary:hover { background: rgb(var(--
 html body .card-hoverable .cardOverlayFab-primary:hover .cardOverlayButtonIcon { color: rgb(var(--gw-scrim)); }
 html body .card-hoverable .cardOverlayButton-br .cardOverlayButton { color: rgba(var(--gw-on-art), .88); transition: color var(--gw-fast), background-color var(--gw-fast); }
 html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color: rgb(var(--gw-on-art)); background: rgba(var(--gw-on-art), .16); }
-/* The watch progress bar stays visible above the overlay */
+/* The watch progress bar stays visible above the overlay. No plain fallback
+   needed: .card-hoverable is only set where hover exists (desktop), never on
+   the old TV engines that lack :has(). */
 .card-hoverable .innerCardFooter:has(.itemProgressBar) { z-index: 3; }
 @media (hover: hover) {
   .card-hoverable .cardOverlayFab-primary { scale: .78; transition: scale var(--gw-med) var(--gw-ease), background-color var(--gw-fast), color var(--gw-fast); }
@@ -136,7 +138,7 @@ html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color
 .homeLibraryButton {
   background: var(--gw-sheen), var(--gw-fill-1) !important; color: var(--gw-text);
   border-radius: var(--gw-radius) !important; box-shadow: var(--gw-rim-hi), var(--gw-hairline) !important;
-  min-height: max(48px, var(--gw-tap)); transition: background-color var(--gw-fast);
+  min-height: 48px; min-height: max(48px, var(--gw-tap)); transition: background-color var(--gw-fast);
 }
 .homeLibraryButton:hover { background-color: var(--gw-fill-3) !important; }
 .homeLibraryIcon { color: var(--gw-text-2); }

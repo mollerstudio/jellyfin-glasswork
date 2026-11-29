@@ -106,7 +106,13 @@ html:root.layout-tv {
    effect. Phone and TV get a static gradient over the backdrop instead (no mask
    layer, no per-scroll animation). */
 /* (The masked hero itself needs :has(), so old browsers never get it; these
-   overrides only have to beat it where :has() exists.) */
+   overrides only have to beat it where :has() exists.)
+   Old engines (no :has(), Chromium < 105): the plain fallback is 10-base's
+   unconditional `.backgroundContainer.withBackdrop` 80% dim, so the details
+   text still sits on a dimmed backdrop; it is flat instead of this gradient.
+   There is no plain selector for "the details page is showing" outside the
+   page itself (the backdrop is a sibling of the pages), and an unconditional
+   gradient would also hit every other page with a backdrop. */
 .layout-mobile body:has(#itemDetailPage:not(.hide)) .backdropContainer,
 .layout-tv body:has(#itemDetailPage:not(.hide)) .backdropContainer {
   -webkit-mask-image: none; mask-image: none; animation: none;

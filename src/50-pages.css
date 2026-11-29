@@ -7,7 +7,12 @@
    Poster pinned left, one content column right (layout idea borrowed from
    Abyss, built from cheap properties only: no blur, no filters, no scaling). */
 @media (min-width: 1100px) {
-  :root { --gw-poster: clamp(220px, 19vw, 340px); }
+  /* clamp(220px, 19vw, 340px) as media queries (no clamp() on old engines) */
+  :root { --gw-poster: 19vw; }
+}
+@media (min-width: 1100px) and (max-width: 1157px) { :root { --gw-poster: 220px; } }
+@media (min-width: 1790px) { :root { --gw-poster: 340px; } }
+@media (min-width: 1100px) {
   html:not(.layout-tv) #itemDetailPage .detailPageWrapperContainer { padding: 18vh var(--gw-gutter) 64px calc(var(--gw-gutter) + var(--gw-poster) + 56px); position: relative; }
   html:not(.layout-tv) #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; height: 0; }
   html:not(.layout-tv) #itemDetailPage .detailImageContainer.hide-mobile .card { position: fixed; left: var(--gw-gutter); top: calc(var(--gw-header) + 12vh); width: var(--gw-poster); height: auto; }
@@ -34,14 +39,14 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 @media (max-width: 1099px) {
   html:not(.layout-tv) #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; margin-top: 18svh; }
   html:not(.layout-tv) #itemDetailPage .infoWrapper, html:not(.layout-tv) #itemDetailPage .nameContainer, html:not(.layout-tv) #itemDetailPage .itemMiscInfo, html:not(.layout-tv) #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
-  html:not(.layout-tv) #itemDetailPage .itemName { font-size: clamp(26px, 7vw, 36px); text-align: left; }
+  html:not(.layout-tv) #itemDetailPage .itemName { font-size: 30px; font-size: clamp(26px, 7vw, 36px); text-align: left; }
   html:not(.layout-tv) #itemDetailPage .detailLogo { display: none; }
   html:not(.layout-tv) #itemDetailPage .itemBackdrop { display: none; }
   html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius); }
 }
 #itemDetailPage .detailPageWrapperContainer { background: none !important; }
 #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); }
-#itemDetailPage .itemName { font-size: clamp(32px, 3.6vw, 54px); font-weight: 650; letter-spacing: -.025em; line-height: 1.05; margin: 0 0 10px; color: var(--gw-text); text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
+#itemDetailPage .itemName { font-size: 44px; font-size: clamp(32px, 3.6vw, 54px); font-weight: 650; letter-spacing: -.025em; line-height: 1.05; margin: 0 0 10px; color: var(--gw-text); text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
 :root[data-theme="light"] #itemDetailPage .itemName { text-shadow: none; }
 #itemDetailPage .itemMiscInfo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; font-size: 14px; color: var(--gw-text-2); justify-content: flex-start; }
 #itemDetailPage .itemMiscInfo .mediaInfoItem { margin: 0; padding: 0; background: none; border: 0; color: inherit; }
@@ -100,16 +105,17 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 .MuiChip-root { background: var(--gw-fill-2); color: var(--gw-text); border-radius: 999px; }
 
 /* Settings menu: one calm panel, rounded rows, no divider lines ---------------- */
-.userPreferencesPage .readOnlyContent { max-width: 640px; margin-inline: auto; padding: 8px; border-radius: var(--gw-radius-l); background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); }
+.userPreferencesPage .readOnlyContent { max-width: 640px; margin-left: auto; margin-right: auto; padding: 8px; border-radius: var(--gw-radius-l); background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); }
 .userPreferencesPage .readOnlyContent .verticalSection { margin: 0; padding: 8px 8px 4px; }
 .userPreferencesPage .readOnlyContent .sectionTitle { font-size: 22px; font-weight: 650; letter-spacing: -.02em; margin: 6px 12px 10px; }
 .userPreferencesPage .readOnlyContent a.listItem-border { display: block; border: 0; border-radius: var(--gw-radius); margin: 2px 0; transition: background-color var(--gw-fast); }
 .userPreferencesPage .readOnlyContent .listItem { padding: 13px 14px; min-height: 0; align-items: center; height: auto; }
 .userPreferencesPage .readOnlyContent .listItemBody { padding: 0; padding-inline-start: 16px; min-height: 0; display: flex; align-items: flex-start; justify-content: center; text-align: start; }
 .userPreferencesPage .readOnlyContent .listItemBodyText { margin: 0; line-height: 1.3; text-align: start; }
-.userPreferencesPage .readOnlyContent a.listItem-border:hover, .userPreferencesPage .readOnlyContent a.listItem-border:focus-visible { background: var(--gw-fill-2); }
+.userPreferencesPage .readOnlyContent a.listItem-border:hover { background: var(--gw-fill-2); }
+.userPreferencesPage .readOnlyContent a.listItem-border:focus-visible { background: var(--gw-fill-2); }
 .userPreferencesPage .readOnlyContent .listItemIcon { color: var(--gw-text-2); }
-@media (max-width: 1099px) { .userPreferencesPage .readOnlyContent { margin-inline: 0; max-width: none; } .userPreferencesPage .readOnlyContent .listItem { padding-block: 16px; } }
+@media (max-width: 1099px) { .userPreferencesPage .readOnlyContent { margin-left: 0; margin-right: 0; max-width: none; } .userPreferencesPage .readOnlyContent .listItem { padding-top: 16px; padding-bottom: 16px; } }
 
 /* Details, wide screens: story on the left, facts on the right ------------------- */
 @media (min-width: 1100px) {
@@ -126,8 +132,8 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 #itemDetailPage .itemName, #itemDetailPage .nameContainer { white-space: normal; overflow: visible; text-overflow: clip; max-width: 100%; }
 
 /* Standalone forms on preference-style pages (Quick Connect etc.): centred column, matches Display settings */
-.userPreferencesPage > .padded-bottom-page > form { max-width: 656px; margin-inline: auto; }
-.userPreferencesPage > .padded-bottom-page > form .verticalSection { margin-inline: 0; }
+.userPreferencesPage > .padded-bottom-page > form { max-width: 656px; margin-left: auto; margin-right: auto; }
+.userPreferencesPage > .padded-bottom-page > form .verticalSection { margin-left: 0; margin-right: 0; }
 
 /* Search: pill field, suggestions as soft chips */
 .searchFieldsInner { max-width: 720px; margin: 8px auto 0; gap: 12px; }
@@ -135,10 +141,11 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 .searchfields-txtSearch.emby-input { height: 48px; padding: 0 20px; border: 0 !important; border-radius: 999px; background: var(--gw-fill-2); box-shadow: inset 0 0 0 1px var(--gw-line); font-size: 16px; transition: box-shadow var(--gw-fast), background-color var(--gw-fast); }
 .searchfields-txtSearch.emby-input:focus { background: var(--gw-fill-3); box-shadow: inset 0 0 0 1px var(--gw-line-strong); outline: 0; }
 .searchSuggestions .sectionTitle { text-align: center; color: var(--gw-text-2); font-size: 14px; font-weight: 600; margin: 28px 0 14px; }
-.searchSuggestionsList { max-width: 880px; margin-inline: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.searchSuggestionsList { max-width: 880px; margin-left: auto; margin-right: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .searchSuggestionsList > div { margin: 0 !important; padding: 0 !important; }
 .searchSuggestionsList .emby-button.button-link { display: block; padding: 8px 16px; margin: 0; border-radius: 999px; background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color var(--gw-fast); }
-.searchSuggestionsList .emby-button.button-link:hover, .searchSuggestionsList .emby-button.button-link:focus-visible { background: var(--gw-fill-3); }
+.searchSuggestionsList .emby-button.button-link:hover { background: var(--gw-fill-3); }
+.searchSuggestionsList .emby-button.button-link:focus-visible { background: var(--gw-fill-3); }
 
 /* Episode/season titles: no inherited indent, aligned with the series link above */
 .nameContainer .itemName, .nameContainer h3.itemName { padding-left: 0 !important; margin-left: 0 !important; text-indent: 0; }
@@ -147,11 +154,14 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 
 /* Login: one primary (ink pill), secondary pills, centred wordmark */
 html body #loginPage .button-submit { height: 46px; margin-top: 8px; border-radius: 999px !important; background: rgb(var(--gw-ink)) !important; color: rgb(var(--gw-base)) !important; font-weight: 650; border: 0 !important; box-shadow: none !important; }
-html body #loginPage .button-submit:hover, #loginPage .button-submit:focus-visible { background: rgba(var(--gw-ink), .88); }
+html body #loginPage .button-submit:hover { background: rgba(var(--gw-ink), .88); }
+#loginPage .button-submit:focus-visible { background: rgba(var(--gw-ink), .88); }
 html body #loginPage .btnQuick { height: 44px; border-radius: 999px !important; background: var(--gw-fill-2) !important; color: var(--gw-text); border: 0 !important; box-shadow: none !important; }
-html body #loginPage .btnQuick:hover, #loginPage .btnQuick:focus-visible { background: var(--gw-fill-3); }
+html body #loginPage .btnQuick:hover { background: var(--gw-fill-3); }
+#loginPage .btnQuick:focus-visible { background: var(--gw-fill-3); }
 html body #loginPage .btnForgotPassword { height: 40px; border-radius: 999px !important; background: transparent !important; color: var(--gw-text-2); border: 0 !important; box-shadow: none !important; }
-html body #loginPage .btnForgotPassword:hover, #loginPage .btnForgotPassword:focus-visible { background: var(--gw-fill-1); color: var(--gw-text); }
+html body #loginPage .btnForgotPassword:hover { background: var(--gw-fill-1); color: var(--gw-text); }
+#loginPage .btnForgotPassword:focus-visible { background: var(--gw-fill-1); color: var(--gw-text); }
 #loginPage .checkboxContainer { margin: 4px 0 12px; }
 body:has(#loginPage:not(.hide)) .skinHeader .headerTop { justify-content: center; }
 body:has(#loginPage:not(.hide)) .skinHeader .headerLeft { margin: 0 auto; }
@@ -163,9 +173,11 @@ html body .sectionTitleTextButton:focus,
 html body .sectionTitleTextButton:active,
 html body .sectionTitleTextButton * { background: transparent !important; box-shadow: none; }
 .sectionTitleTextButton { color: rgba(var(--gw-ink), .84); border-radius: var(--gw-radius-s); transition: color var(--gw-fast); }
-.sectionTitleTextButton:hover, .sectionTitleTextButton:focus-visible { color: rgb(var(--gw-ink)); }
+.sectionTitleTextButton:hover { color: rgb(var(--gw-ink)); }
+.sectionTitleTextButton:focus-visible { color: rgb(var(--gw-ink)); }
 .sectionTitleTextButton .material-icons { transition: transform var(--gw-fast); }
-.sectionTitleTextButton:hover .material-icons, .sectionTitleTextButton:focus-visible .material-icons { transform: translateX(3px); }
+.sectionTitleTextButton:hover .material-icons { transform: translateX(3px); }
+.sectionTitleTextButton:focus-visible .material-icons { transform: translateX(3px); }
 .sectionTitleTextButton:focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: 4px; }
 /* Light theme: section titles at the top of home sit over the dark backdrop art.
    --gw-title-halo is a soft base-coloured glow there, and none in dark theme. */
@@ -222,7 +234,7 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 .paging, .listPaging { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
 .paging .paper-icon-button-light, .listPaging .paper-icon-button-light, .btnPreviousPage, .btnNextPage {
   border-radius: 50%; background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line);
-  min-width: max(36px, var(--gw-tap)); min-height: max(36px, var(--gw-tap));
+  min-width: 36px; min-height: 36px; min-width: max(36px, var(--gw-tap)); min-height: max(36px, var(--gw-tap));
 }
 .paging .paper-icon-button-light:disabled, .btnPreviousPage:disabled, .btnNextPage:disabled { opacity: .35; }
 
@@ -253,7 +265,7 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 #controlsPreferencesPage .sectionTitle,
 #userProfilePage .sectionTitle { font-size: 17px; font-weight: 650; margin-top: 4px; }
 .homeScreenSettingsContainer .selectContainer, .perLibrarySettings .selectContainer { margin-bottom: 14px; }
-.perLibrarySettings .verticalSection { background: transparent; box-shadow: none; padding-inline: 0; border-top: 1px solid var(--gw-line); border-radius: 0; }
+.perLibrarySettings .verticalSection { background: transparent; box-shadow: none; padding-left: 0; padding-right: 0; border-top: 1px solid var(--gw-line); border-radius: 0; }
 .perLibrarySettings h3, .perLibrarySettings .sectionTitle { color: var(--gw-text-2); font-size: 14px; font-weight: 600; }
 /* Profile avatar */
 #userProfilePage #image, #userProfilePage .userProfileImage { border-radius: 50%; box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow-s); background-color: var(--gw-fill-2); }

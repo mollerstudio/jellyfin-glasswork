@@ -63,18 +63,23 @@
   --gw-b: 38px; --gw-i: 20px; --gw-pp: 4px; --gw-inset: 20px;
   --gw-pill: calc(var(--gw-b) + 2 * var(--gw-pp) + 2px);
   --gw-header: calc(var(--gw-pill) + 2 * var(--gw-inset));
-  --gw-gutter: clamp(16px, 3.4vw, 56px);
+  /* clamp(16px, 3.4vw, 56px), written as media queries: a custom property
+     cannot fall back by repetition, and old TV engines have no clamp() */
+  --gw-gutter: 3.4vw;
 }
+@media (max-width: 470px) { :root { --gw-gutter: 16px; } }
+@media (min-width: 1648px) { :root { --gw-gutter: 56px; } }
 @media (max-width: 1099px) { :root { --gw-b: 36px; --gw-inset: 10px; } }
 
 /* Notched phones: the header grows by the top inset and keeps clear of the sides */
 header.MuiAppBar-root { height: calc(var(--gw-header) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
 header.MuiAppBar-root > .MuiToolbar-root:first-child {
   min-height: var(--gw-header); height: var(--gw-header); align-items: center; gap: 10px;
-  padding-inline: max(var(--gw-inset), env(safe-area-inset-left, 0px)) max(var(--gw-inset), env(safe-area-inset-right, 0px));
+  padding-left: var(--gw-inset); padding-right: var(--gw-inset);
+  padding-left: max(var(--gw-inset), env(safe-area-inset-left, 0px)); padding-right: max(var(--gw-inset), env(safe-area-inset-right, 0px));
 }
 /* Library pages add a second, slimmer toolbar (title, count, Play All / filter / sort) */
-header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; height: 56px; padding-inline: var(--gw-gutter); margin-top: 0; align-items: center; }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; height: 56px; padding-left: var(--gw-gutter); padding-right: var(--gw-gutter); margin-top: 0; align-items: center; }
 /* One centre line for chip, Play pill and view button (the pill was nudged 4px down by an inherited margin) */
 header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; gap: 6px; }
 /* The library toolbar's centre pill is a minor surface (blur budget): it matched
@@ -86,7 +91,7 @@ body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPag
 /* Centre dock (logo + library links) */
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiButton-startIcon { margin: 0; }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root .MuiSvgIcon-root { width: var(--gw-i); height: var(--gw-i); font-size: var(--gw-i); }
-.MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-inline: 14px 18px; }
+.MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-inline-start: 14px; padding-inline-end: 18px; }
 .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child img { width: 22px; height: 22px; }
 
 /* Actions: one glass pill. Jellyfin Enhanced turns the actions box into
@@ -190,7 +195,8 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
 .mainDrawer, .MuiDrawer-paper { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); }
 /* MUI focuses the drawer paper when it opens; the browser ring drew a white
    edge down the screen. The rows inside keep their own visible focus. */
-.MuiDrawer-paper:focus, .MuiDrawer-paper:focus-visible { outline: none; }
+.MuiDrawer-paper:focus { outline: none; }
+.MuiDrawer-paper:focus-visible { outline: none; }
 .dialog, .actionSheetContent, .MuiPopover-paper, .MuiDialog-paper { border-radius: var(--gw-radius-l); }
 .dialogBackdrop, .dialogBackdropOpened { background: rgba(var(--gw-base), .55); }
 
@@ -213,8 +219,8 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
   border-radius: 10px; color: var(--gw-text); font-size: 14px; line-height: 1.3;
   transition: background-color var(--gw-fast);
 }
-.MuiMenuItem-root:hover, .MuiMenuItem-root:focus-visible, .MuiMenuItem-root.Mui-focusVisible,
-.actionSheetMenuItem:hover, .actionSheetMenuItem:focus-visible { background: var(--gw-fill-2); }
+.MuiMenuItem-root:hover, .MuiMenuItem-root.Mui-focusVisible, .actionSheetMenuItem:hover { background: var(--gw-fill-2); }
+.MuiMenuItem-root:focus-visible, .actionSheetMenuItem:focus-visible { background: var(--gw-fill-2); }
 .MuiMenuItem-root.Mui-selected, .MuiMenuItem-root.Mui-selected:hover { background: var(--gw-fill-3); }
 .MuiMenuItem-root .MuiListItemIcon-root { min-width: 0; color: var(--gw-text-2); }
 .MuiMenuItem-root .MuiListItemIcon-root svg { width: 20px; height: 20px; }
@@ -296,7 +302,7 @@ html body .formDialogHeader, html body .formDialogFooter { background: transpare
 html body .formDialogHeader { border-bottom: 1px solid var(--gw-line); padding: 10px 14px; }
 html body .formDialogFooter { border-top: 1px solid var(--gw-line); padding: 14px 20px; }
 html body .formDialogHeaderTitle { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
-html body .dialog-fixedSize.dialog-small { width: min(560px, 92vw); height: auto; max-height: 86vh; max-height: 86dvh; }
+html body .dialog-fixedSize.dialog-small { width: 560px; max-width: 92vw; height: auto; max-height: 86vh; max-height: 86dvh; }
 
 /* Popovers (filter, SyncPlay, streams anchor): accordion rows in the same rhythm as menus */
 .MuiPopover-paper:has(> .MuiAccordion-root) { padding: 8px; }
@@ -327,9 +333,8 @@ html body .MuiPopover-paper .MuiMenuItem-root { margin: 2px 0; padding: 9px 14px
 html body .MuiPopover-paper { margin-top: 12px; }
 html body .MuiPopover-paper.MuiMenu-paper { margin-top: 8px; }
 /* Menu panels are focus targets for the keyboard; the rows carry the visible focus state, so the panel needs no ring */
-html body .MuiPopover-paper:focus, html body .MuiPopover-paper:focus-visible,
-html body .MuiMenu-list:focus, html body .MuiMenu-list:focus-visible,
-html body .MuiPopover-paper > .MuiList-root:focus, html body .MuiPopover-paper > .MuiList-root:focus-visible { outline: 0; }
+html body .MuiPopover-paper:focus, html body .MuiMenu-list:focus, html body .MuiPopover-paper > .MuiList-root:focus { outline: 0; }
+html body .MuiPopover-paper:focus-visible, html body .MuiMenu-list:focus-visible, html body .MuiPopover-paper > .MuiList-root:focus-visible { outline: 0; }
 
 /* Visible keyboard focus on menu rows (a fill alone is not enough contrast) */
 html body .MuiMenuItem-root:focus-visible,
@@ -355,14 +360,14 @@ html body .actionSheetItemAsideText { color: var(--gw-text-2); font-size: 13px; 
 /* ---------------------------------------------------------------------------
    Coverage: drawer contents, full-screen dialogs, clear dialog bands
    --------------------------------------------------------------------------- */
-.navMenuOption { min-height: 40px; display: flex; align-items: center; gap: 14px; padding-inline: 14px; }
+.navMenuOption { min-height: 40px; display: flex; align-items: center; gap: 14px; padding-left: 14px; padding-right: 14px; }
 .navMenuOptionIcon { color: var(--gw-text-2); margin: 0 !important; }
 .navMenuOptionText { color: inherit; font-weight: 500; }
 .navMenuOption-selected .navMenuOptionIcon, .navMenuOption:hover .navMenuOptionIcon { color: var(--gw-text); }
 .navMenuOption-selected { font-weight: 600; }
 /* MUI drawer (Jellyfin 12 user and admin drawers) */
 .MuiDrawer-paper .MuiList-root { padding: 8px; }
-.MuiDrawer-paper .MuiListItemButton-root { margin: 2px 0; padding-inline: 14px; gap: 14px; color: var(--gw-text-2); transition: background-color var(--gw-fast), color var(--gw-fast); }
+.MuiDrawer-paper .MuiListItemButton-root { margin: 2px 0; padding-left: 14px; padding-right: 14px; gap: 14px; color: var(--gw-text-2); transition: background-color var(--gw-fast), color var(--gw-fast); }
 .MuiDrawer-paper .MuiListItemButton-root:hover, .MuiDrawer-paper .MuiListItemButton-root.Mui-selected { color: var(--gw-text); }
 .MuiDrawer-paper .MuiListItemIcon-root { min-width: 0; color: inherit; }
 .MuiDrawer-paper .MuiListItemText-primary { font-size: 14px; font-weight: 500; }
@@ -377,4 +382,4 @@ html body .dialog.dialog-fullscreen {
 }
 html body .formDialogHeader-clear,
 html body .formDialogFooter-clear { background: transparent; border: 0; box-shadow: none; }
-html body .formDialogFooter .button-submit { min-height: max(44px, var(--gw-tap)); }
+html body .formDialogFooter .button-submit { min-height: 44px; min-height: max(44px, var(--gw-tap)); }

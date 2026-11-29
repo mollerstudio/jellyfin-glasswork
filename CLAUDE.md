@@ -14,7 +14,7 @@ A monochrome glassmorphism theme for Jellyfin 12+. Plain CSS, no dependencies.
 6. Never write `body:has(#legacyPage)` without `:not(.hide)`.
 7. Do not edit `addons/liquid-glass.css` by hand: edit `scripts/gen-liquid-glass.mjs` and run it.
 8. Do not edit `dist/`. It is generated.
-9. No `:is()`, `:where()` or bare `:has()` in anything TV or phone depends on: old TV Chromium drops the whole rule. Write plain selector lists; give `:has()` rules a fallback. See DESIGN "TV focus".
+9. No `:is()`, `:where()` or bare `:has()` in anything TV or phone depends on: old TV Chromium drops the whole rule. Write plain selector lists; give `:has()` rules a fallback. The TV baseline is Chromium 68/69 (Tizen 5.5, webOS 5): see DESIGN "Browser baseline" and run `node scripts/baseline-check.cjs`.
 
 ## Build and release
 
@@ -23,6 +23,7 @@ node scripts/gen-liquid-glass.mjs   # only if the lens changed
 node build.mjs                      # writes dist/*.css
 node scripts/verify-minify.cjs      # optional (Playwright): minified == source
 node scripts/perf-count.cjs dist/glasswork.css addons/*.css   # optional: fails on banned rules
+node scripts/baseline-check.cjs      # no deps: fails on old-engine breakage (DESIGN "Browser baseline")
 ```
 
 1. Bump `package.json`, add a `CHANGELOG.md` entry.

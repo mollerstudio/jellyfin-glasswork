@@ -155,3 +155,14 @@ html body #slides-container .dot,
 html body #slides-container .slide-content .button {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
+
+/* Old TV engines (Chromium < 87, DESIGN.md "Browser baseline"): the plugin
+   spaces its buttons and dots with flex gap, which Chromium < 84 ignores, so
+   they touched. Margins instead; a trailing margin on the last one is harmless. */
+@supports not (inset: 0) {
+  html body #slides-container .play-button,
+  html body #slides-container .detail-button,
+  html body #slides-container .favorite-button { margin-right: 12px; }
+  html body #slides-container .dot { margin-left: 4px; margin-right: 4px; }
+  html.layout-tv body #slides-container .dot { margin-left: 6px; margin-right: 6px; }
+}

@@ -40,7 +40,7 @@
 .layout-tv .listItemBodyText,
 .layout-tv .emby-tab-button { font-size: 21px; }
 html.layout-tv body .actionSheetContent .actionSheetMenuItem { font-size: 21px; }
-.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 20px; padding-inline: 22px; }
+.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 20px; padding-left: 22px; padding-right: 22px; }
 .layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
 .layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { font-size: 18px; }
 .layout-tv .fieldDescription,
@@ -51,8 +51,8 @@ html.layout-tv body .actionSheetContent .actionSheetMenuItem { font-size: 21px; 
 html.layout-tv body .MuiTooltip-tooltip { font-size: 18px; padding: 8px 14px; }
 
 /* Header: title-safe insets on both sides */
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:first-child { padding-inline: var(--gw-tv-x); }
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { padding-inline: var(--gw-tv-x); }
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:first-child { padding-left: var(--gw-tv-x); padding-right: var(--gw-tv-x); }
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { padding-left: var(--gw-tv-x); padding-right: var(--gw-tv-x); }
 
 /* Page gutters: Jellyfin's own padded-* helpers move to the safe area */
 .layout-tv .padded-left { padding-left: var(--gw-tv-x); }
@@ -175,7 +175,7 @@ html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([
 }
 
 /* The ring would be clipped by the row scroller: give rows room to show it */
-.layout-tv .emby-scroller { padding-block: 16px; }
+.layout-tv .emby-scroller { padding-top: 16px; padding-bottom: 16px; }
 
 /* Details page on TV --------------------------------------------------------
    A stable two-column layout from 900px (Android / Fire TV report ~960x540 CSS
@@ -237,12 +237,31 @@ html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([
 
 /* Library pages: the second toolbar does not float over the posters. The grid
    starts below both toolbars (unconditional, so old TV browsers without :has()
-   get it too); the app bar gets a near-opaque band where :has() exists. */
+   get it too). */
 html.layout-tv .libraryPage .itemsContainer.vertical-wrap { padding-top: calc(var(--gw-tap) + 48px); }
 /* (and the same where :has() exists, to beat 20-surfaces' 72px :has() rule) */
 html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: calc(var(--gw-tap) + 48px); }
-html.layout-tv header.MuiAppBar-root:has(> .MuiToolbar-root:not(:first-child)) {
-  background: linear-gradient(to bottom, rgba(var(--gw-base), .97) 78%, rgba(var(--gw-base), 0));
+/* A near-opaque band behind both toolbars, so posters never show through the
+   pills. No :has() (was header:has(> second toolbar), dropped by Chromium < 105):
+   the SECOND toolbar draws the band as a pseudo-element that reaches up past the
+   top of the screen, so it exists only when that toolbar exists. z-index -1
+   lands in the app bar's stacking context: above its own background, below
+   both toolbars' content. Opaque down to 48px above its bottom edge, then fades. */
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { position: relative; }
+html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: -100vh; z-index: -1; pointer-events: none;
+  background: linear-gradient(to top, rgba(var(--gw-base), 0), rgba(var(--gw-base), .97) 48px);
+}
+
+/* Header at Android / Fire TV size (about 960x540 CSS px): the full 20px labels
+   with icons did not fit (live: "Anime" cut, two links off screen). Up to
+   1100px the links drop their icons and use 17px type with 14px padding; at
+   960 CSS px the TV scales 2x, so that is still 34 physical px. Buttons stay
+   52px tall. The dock also still scrolls sideways (70-touch, <= 1099px) if a
+   server has more libraries than fit. */
+@media (max-width: 1100px) {
+  html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 17px; padding-left: 14px; padding-right: 14px; }
+  html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child) .MuiButton-startIcon { display: none; }
 }
 
 /* No ambient motion on TV (the login drift needs :has(), so this is a no-op on
