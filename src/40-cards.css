@@ -9,7 +9,9 @@
   border-radius: var(--gw-radius);
   overflow: hidden;
   background: var(--gw-fill-1);
-  box-shadow: var(--gw-hairline), var(--gw-shadow-s);
+  /* Hundreds on screen: a hairline plus one small, cheap drop (desktop only;
+     phone and TV get the hairline alone, 90-adaptive.css). */
+  box-shadow: var(--gw-hairline), 0 2px 6px rgba(var(--gw-scrim), .22);
   isolation: isolate;
 }
 .cardImageContainer { border-radius: var(--gw-radius); }
@@ -17,13 +19,13 @@
 
 @media (hover: hover) {
   .card-hoverable:hover .cardBox { transform: translateY(-3px); }
-  .card-hoverable:hover .cardScalable { box-shadow: 0 0 0 1px var(--gw-line-strong), 0 10px 22px rgba(var(--gw-scrim), .35); }
+  .card-hoverable:hover .cardScalable { box-shadow: 0 0 0 1px var(--gw-line-strong), 0 8px 16px rgba(var(--gw-scrim), .3); }
 }
 
 /* Focus (keyboard): ring instead of blue box. TV has its own in 80-tv.css. */
 html:not(.layout-tv) .card:focus .cardBox.visualCardBox,
 html:not(.layout-tv) .card:focus .cardBox:not(.visualCardBox) .cardScalable {
-  box-shadow: 0 0 0 3px rgba(var(--gw-ink), .95), var(--gw-shadow);
+  box-shadow: 0 0 0 3px rgba(var(--gw-ink), .95);
   background: var(--gw-fill-2);
 }
 

@@ -90,7 +90,7 @@ Reported on real TVs: themes that animate focus lag on every D-pad step (Abyss u
 
 ## Motion on the login page
 
-The only ambient animation in the theme: two soft radial lights drifting very slowly (52s and 68s, alternating) behind the glass cards. It animates `transform` only, so it runs on the compositor. It is disabled for `prefers-reduced-motion` and on TV, and it never appears on any other page.
+The only ambient animation in the theme: two soft radial lights drifting very slowly (52s and 68s, alternating) behind the glass cards. It animates `transform` only, so it runs on the compositor. It is disabled for `prefers-reduced-motion`, on phones and tablets (`layout-mobile`) and on TV, it has no `will-change`, and it never appears on any other page.
 
 ## Typography
 
@@ -125,12 +125,42 @@ One family (`--gw-font`, Inter with system fallbacks). Sentence case. 14px for m
 
 The OSD sits on moving video: no blur except the two small lens elements listed in the budget. Menus (settings, audio, subtitles) are docked above the control bar on the right, never over the buttons they came from. Slider bubbles are small pills. The top bar is a back disc, the title, and one glass pill for the cast, SyncPlay and streams buttons; the bottom bar is a scrim with round icon buttons and a thin white slider. Colours are fixed white on dark.
 
+## Performance rules
+
+- Repeated items (cards, rows, list images, badges) draw a hairline (`--gw-hairline`). On desktop a card may add one small drop (≤6px blur); on phone and TV, nothing. Blurs of 20px or more are only for single open panels.
+- No `will-change` in the theme. No `transition: all`. No animated filters or shadows.
+- Full-viewport effects (the masked, scroll-driven details hero, the login drift) are desktop-only.
+- Full-screen dialogs are opaque, never blurred.
+- Check with `node scripts/perf-count.cjs dist/glasswork.css addons/*.css`.
+
+## Surface × tier matrix
+
+What each surface does per tier. **B** = blur (`--gw-backdrop`), **F** = faux glass (no blur), **L** = lens (desktop Chromium, add-on), **—** = flat / not applicable.
+
+| Surface | Desktop | Phone / tablet | TV | Notes |
+| --- | --- | --- | --- | --- |
+| Header dock, actions pill | B (+L) | B 12px | F | 44px buttons on phone, 52px on TV; icon dock and fewer plugin buttons below 480px |
+| Avatar / menu disc | F | F | F | |
+| Library toolbar pills, tab slider | B (+L) | F | F | Toolbar does not overlap row 1 on TV |
+| Menus, popovers, action sheets | B (+L) | B 12px | F | Rows 40 / 44 / 52px |
+| Dialogs | B | B 12px; full-screen opaque | F | Safe-area padding |
+| Drawer | B | B 12px | F | No border; safe-area padding |
+| Login card | B (+L) | B 12px | F | Drift desktop only |
+| Now-playing bar | B | B 12px | F | Safe-area bottom |
+| Cards, badges, rating tags | F + small drop | F hairline | F hairline, focus = scale + ring | Never blurred |
+| List rows, queue, tables | — | — | ring on focus | |
+| Details page | — (scroll-masked hero) | — static gradient hero, stacked | — stable two columns, absolute poster | |
+| Player OSD | F (+L on 2 elements) | F | F | Fixed white on dark |
+| Media Bar (add-on) | F | F scrim, shorter | F soft scrim, 52px controls | Plugin blur removed everywhere |
+| Live TV guide | — | — | ring on focus | Monochrome, recording = error red |
+
 ## Checklist before shipping a change
 
 1. Does it need a new colour? It should not.
 2. Does it add a `backdrop-filter`? Check the budget table.
 3. Is it correct in light theme (swap `data-theme`)?
-4. Does it hold on phone width (390), tablet (820) and TV (`layout-tv`)?
+4. Does it hold on phone width (390), tablet (820) and TV (`layout-tv`)? Check the surface × tier matrix above.
+4b. On TV: does focus change only `transform` / `box-shadow` / `outline` / `opacity`? Is every transition named?
 5. Does it hover, focus and press correctly without an underline, a box or an outline on the wrong element?
 6. Does a plugin override it? Test with Media Bar and Jellyfin Enhanced enabled.
 7. Run `node build.mjs`, load the build, open every menu you touched, then tag a release.

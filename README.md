@@ -53,10 +53,12 @@ Tiers are automatic, using the layout class Jellyfin puts on `<html>`:
 
 | Device | Behaviour |
 | --- | --- |
-| Desktop | Full blur and saturation |
-| Mobile | 12px blur, no saturation boost, library pills unblurred, no card hover motion |
-| TV | No blur from the theme (`--gw-backdrop: none`), near-opaque surfaces, focus-scale instead of hover. Plugin controls that ship their own blur are flattened by the matching add-on |
+| Desktop | Full blur and saturation; liquid-glass lens if imported (Chromium) |
+| Phone / tablet (`layout-mobile`, ≤1099px, coarse pointer) | 12px blur on the header and open panels only, no saturation boost; library pills, cards and badges are faux glass; hairlines instead of card shadows; 44px touch targets; safe-area padding; no ambient motion |
+| TV (`layout-tv`) | No blur at all (`--gw-backdrop: none`), near-opaque surfaces, hairlines instead of shadows, 52px controls, 10-foot type, overscan-safe gutters; focus moves only `transform` and `box-shadow` (no layout shift, no lag per D-pad step) |
 | No `backdrop-filter` support, or *reduce transparency* / *reduce motion* | Opaque fallback / no transitions |
+
+Plugin controls that ship their own blur (Media Bar buttons) are flattened by the add-on on every tier.
 
 To turn blur off everywhere, add `:root { --gw-backdrop: none; }` to Custom CSS.
 
@@ -85,16 +87,18 @@ Colours are stored as bare channels in both comma form (for older TV browsers) a
 
 ## Compatibility and testing
 
-Developed against Jellyfin 12.x. Spot-checked in Chrome (desktop): home, details, settings, menus, dark theme. The mobile and TV tiers are written but **not yet verified on real devices**. Reports welcome.
+Developed against Jellyfin 12.x. Spot-checked in Chrome (desktop): home, details, settings, menus, dark theme. The phone, tablet and TV tiers were reworked in the `polish/mobile-tv` branch and are being verified on real devices (see `docs/WORKLOG.md`). Reports welcome.
 
 ## Development
 
 ```sh
 node build.mjs                      # src/*.css -> dist/glasswork(.min).css, addons -> dist/*.min.css
 node scripts/gen-liquid-glass.mjs   # regenerates addons/liquid-glass.css
+node scripts/verify-minify.cjs      # optional, needs Playwright: minified == source (CSSOM)
+node scripts/perf-count.cjs dist/glasswork.css addons/*.css   # optional: blur / shadow / will-change counts
 ```
 
-No dependencies. Sources are numbered so cascade order is explicit: `00` tokens, `10` base, `20` surfaces, `30` controls, `40` cards, `50` pages, `60` player, `90` adaptive tiers.
+No dependencies to build. Sources are numbered so cascade order is explicit: `00` tokens, `10` base, `20` surfaces, `30` controls, `40` cards, `50` pages, `60` player, `70` touch (phone / tablet), `80` TV, `90` performance tiers.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how theming and plugins interact.
 

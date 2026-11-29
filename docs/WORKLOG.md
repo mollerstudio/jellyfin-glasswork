@@ -227,3 +227,98 @@ Needs live verification (desktop, phone, TV):
   scrubber, OSD poster.
 - A plugin configuration page (e.g. Jellyfin Enhanced settings): no blue.
 - Drawer (phone): icons and selected row.
+
+## Phase 5: Performance
+
+Commit: `Phase 5: performance: hairline cards on phone/TV, no plugin blur, no will-change, docs`
+
+- `src/40-cards.css`: card shadow `0 4px 14px` → hairline + `0 2px 6px`
+  (desktop), hover `0 10px 22px` → `0 8px 16px`; desktop keyboard focus ring
+  no longer adds the 32px panel shadow.
+- `src/90-adaptive.css`: phone and TV: cards, list images and the details
+  poster draw the hairline only; badge drop shadow removed; `.visualCardBox`
+  shadow removed; `--gw-shadow` / `--gw-shadow-s` tighter (20px / 6px).
+  Details hero on phone/TV: no mask, no scroll-driven animation, a static
+  gradient instead. Login drift off on `layout-mobile`. Hidden spinners
+  stop animating.
+- `src/50-pages.css`: login glow `will-change` removed; Play button shadow
+  uses the token.
+- `src/60-player.css`: up-next, volume popup and stats shadows 24px → 16px.
+- `addons/mediabar.css`: the plugin's own `backdrop-filter` on Play,
+  detail, favourite, arrows, chrome and dots removed on every tier (they blur
+  the playing slideshow each frame); Play shadow smaller.
+- `scripts/perf-count.cjs`: static counter (CSSOM, tokens resolved).
+
+### Perf counts (theme CSS: core + the three add-ons)
+
+| | v0.1.8 (main) | after phase 5 |
+| --- | --- | --- |
+| `backdrop-filter` rules that blur | 15 | 12 (desktop); on phone 9 of them resolve to 12px, the 3 minor ones to none; on TV all resolve to none |
+| `box-shadow` rules with a ≥20px blur | 12 | 7 (all single open panels or the one details poster; 0 on repeated items). On phone/TV they resolve to 20px |
+| `will-change` rules | 1 | 0 |
+| Soft shadow per card | 14px (every card, every tier) | 6px desktop, none phone/TV |
+
+The 15 → 12 drop: the hovered-card badge blur, and the duplicate literal
+`blur()` rules on `.MuiMenu-paper` / `.actionSheetContent` (now inherited).
+The plugin blur stripped in Media Bar is not counted above because it lives in
+the plugin's own CSS. The live counts the scouts measured (about 367 elements
+with a ≥30px shadow, about 30 `will-change`) come mostly from Jellyfin and plugin
+CSS, not the theme. To measure live, paste this into the browser console on
+home, before and after:
+
+```js
+(() => { let bf = 0, sh = 0, wc = 0; for (const e of document.querySelectorAll('*')) { const s = getComputedStyle(e);
+  if ((s.backdropFilter || s.webkitBackdropFilter || 'none') !== 'none') bf++;
+  if (s.boxShadow !== 'none' && [...s.boxShadow.matchAll(/(-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px/g)].some(m => +m[3] >= 30)) sh++;
+  if (s.willChange !== 'auto') wc++; } return { backdropFilter: bf, shadow30: sh, willChange: wc }; })()
+```
+
+## Final: what to verify live
+
+Load the latest commit of `polish/mobile-tv` with
+`@<sha>/dist/glasswork.min.css` plus the three add-ons. Check dark **and**
+light theme on each device.
+
+**Phone (390px, Chrome Android and/or iOS Safari)**
+1. Header: menu disc, scrolling icon dock, a two-icon actions pill and the
+   avatar fit on one line. Random, active-streams and SyncPlay are gone from
+   the header and nothing else disappeared.
+2. Drawer: no white right edge; icons and selected row; clears the notch.
+3. Home: Media Bar slide shorter, plot two lines, dots tappable; cards have
+   hairlines (no soft shadows); tapping a card feels immediate.
+4. Library grid: third column clear of the A–Z rail; rating tags don't cover
+   the watched check; toolbar buttons are 44px.
+5. Movie details: title and poster stacked, meta row wraps (nothing clipped
+   on the right), buttons 48px and wrapping, cast three across, hero is a
+   static gradient.
+6. User menu, sort and filter menus, "…" action sheet: rows 44px, sheet
+   clears the home indicator.
+7. Music: now-playing bar clears the home indicator; Now Playing page.
+8. Settings: Display, Home screen, Subtitles, Profile, Quick Connect.
+9. Login page (server-wide Custom CSS): no drift animation, card readable.
+
+**Tablet (820px portrait, 1180px landscape)**
+1. Dock scrolls if needed at 820, centred at 1180.
+2. Details: 820 uses the stacked layout, 1180 the desktop two-column layout.
+3. Grids and library toolbar: no overlap; library pills not blurred.
+
+**TV (webOS / Tizen / Android TV, `layout-tv`)**
+1. D-pad down through home rows: no lag per step, no shifting, one ring on
+   the poster, play disc on playable items, scale not clipped by the row.
+2. Rings visible on header buttons, dock links, tabs, library toolbar,
+   sort/filter menus, action-sheet rows, drawer rows, details buttons, OSD
+   buttons, settings inputs, Live TV guide cells.
+3. Overscan: header and the first poster of each row fully visible.
+4. Text readable from the sofa: details meta, overview, menus, card titles.
+5. Details: poster beside the text, fully on screen, scrolls with the page.
+6. Library: toolbar and "1-100 of 671" chip above row 1, not over it.
+7. Media Bar: no grey rectangle, dots not touching the next heading,
+   buttons and dots show a ring.
+8. Player: OSD buttons, volume popup, playback info, chapter thumbnails.
+
+**Desktop (regression)**
+1. Lens still on dock, actions pill, toolbar pills and menus (Chromium).
+2. `:root { --gw-backdrop: none }` in Custom CSS: no blur and no lens
+   anywhere.
+3. Card hover: crisp poster, play disc, quick actions; smaller shadow.
+4. Menus and popovers keep their spacing (8px padding, 2px row gap).

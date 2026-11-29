@@ -26,7 +26,7 @@ html:root.sspure-marquee {
 /* Buttons: Play = solid ink pill, the rest = quiet glass discs */
 #slides-container .play-button {
   background: #fff; color: #0a0a0c; border-radius: 999px; font-weight: 600;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+  box-shadow: 0 4px 12px rgba(var(--gw-scrim), .35);
   transition: transform var(--gw-fast) var(--gw-ease), opacity var(--gw-fast);
 }
 #slides-container .play-button:hover { opacity: .92; }
@@ -104,3 +104,11 @@ html:root.sspure-marquee {
 .layout-mobile #slides-container .dot { position: relative; height: 8px; min-width: 8px; }
 .layout-mobile #slides-container .dot.active { min-width: 22px; }
 .layout-mobile #slides-container .dot::after { content: ""; position: absolute; inset: -18px -5px; }
+
+/* Performance: the plugin blurs its own buttons and arrows. They sit over the
+   playing slideshow, so the blur re-renders every frame (seen live: the hero
+   blurred behind the favourite, detail and arrow buttons). Flat glass instead,
+   on every tier. */
+html body #slides-container :is(.play-button, .detail-button, .detailButton, .favorite-button, .arrow, .ss-chrome, .dot, .slide-content .button) {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}

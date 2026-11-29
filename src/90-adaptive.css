@@ -54,3 +54,41 @@
   .emby-scrollbuttons, .emby-scrollbutton { display: none !important; }
 }
 
+
+/* ---------------------------------------------------------------------------
+   Performance tiers: shadows, masks, ambient motion
+   --------------------------------------------------------------------------- */
+/* Phone and TV: no soft shadows on repeated items. Cards, rows and list images
+   get the hairline only; panel shadows are tighter. */
+.layout-mobile, .layout-tv {
+  --gw-shadow: 0 8px 20px rgba(0, 0, 0, .34);
+  --gw-shadow-s: 0 2px 6px rgba(0, 0, 0, .24);
+}
+:root[data-theme="light"]:is(.layout-mobile, .layout-tv) {
+  --gw-shadow: 0 8px 20px rgba(30, 30, 50, .14);
+  --gw-shadow-s: 0 2px 6px rgba(30, 30, 50, .1);
+}
+:is(.layout-mobile, .layout-tv) .cardScalable,
+:is(.layout-mobile, .layout-tv) .listItemImage,
+:is(.layout-mobile, .layout-tv) #itemDetailPage .detailImageContainer .cardScalable { box-shadow: var(--gw-hairline); }
+:is(.layout-mobile, .layout-tv) :is(.countIndicator, .fullSyncIndicator, .mediaSourceIndicator, .playedIndicator) {
+  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .38), inset 0 0 0 1px rgba(var(--gw-ink), .16);
+}
+:is(.layout-mobile, .layout-tv) .visualCardBox { box-shadow: none; }
+
+/* Details hero: the scroll-driven, masked full-viewport backdrop is a desktop
+   effect. Phone and TV get a static gradient over the backdrop instead (no mask
+   layer, no per-scroll animation). */
+:is(.layout-mobile, .layout-tv) body:has(#itemDetailPage:not(.hide)) .backdropContainer {
+  -webkit-mask-image: none; mask-image: none; animation: none;
+}
+:is(.layout-mobile, .layout-tv) body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
+  background: linear-gradient(to bottom, rgba(var(--gw-base), .3), rgba(var(--gw-base), .78) 45%, rgb(var(--gw-base)) 72%);
+}
+
+/* Login glow: still on phones (no drift) as well as TV */
+.layout-mobile body:has(#loginPage:not(.hide))::before,
+.layout-mobile body:has(#loginPage:not(.hide))::after { animation: none; }
+
+/* Spinners: never animate while hidden */
+:is(.mdl-spinner:not(.mdlSpinnerActive), .hide .mdl-spinner, .docspinner.hide) :is(.mdl-spinner__layer, .mdl-spinner__circle, .mdl-spinner__circle-clipper) { animation: none !important; }
