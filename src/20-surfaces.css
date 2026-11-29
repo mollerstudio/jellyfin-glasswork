@@ -314,3 +314,29 @@ html body .MuiTooltip-tooltip {
 
 html body .actionSheetMenuItem .actionsheetListItemBody { font-weight: 500; }
 html body .actionSheetItemAsideText { color: var(--gw-text-2); font-size: 13px; margin-inline-start: 28px; text-shadow: none; }
+
+/* ---------------------------------------------------------------------------
+   Coverage: drawer contents, full-screen dialogs, clear dialog bands
+   --------------------------------------------------------------------------- */
+.navMenuOption { min-height: 40px; display: flex; align-items: center; gap: 14px; padding-inline: 14px; }
+.navMenuOptionIcon { color: var(--gw-text-2); margin: 0 !important; }
+.navMenuOptionText { color: inherit; font-weight: 500; }
+.navMenuOption-selected .navMenuOptionIcon, .navMenuOption:hover .navMenuOptionIcon { color: var(--gw-text); }
+.navMenuOption-selected { font-weight: 600; }
+/* MUI drawer (Jellyfin 12 user and admin drawers) */
+.MuiDrawer-paper .MuiList-root { padding: 8px; }
+.MuiDrawer-paper .MuiListItemButton-root { margin: 2px 0; padding-inline: 14px; gap: 14px; color: var(--gw-text-2); transition: background-color var(--gw-fast), color var(--gw-fast); }
+.MuiDrawer-paper .MuiListItemButton-root:hover, .MuiDrawer-paper .MuiListItemButton-root.Mui-selected { color: var(--gw-text); }
+.MuiDrawer-paper .MuiListItemIcon-root { min-width: 0; color: inherit; }
+.MuiDrawer-paper .MuiListItemText-primary { font-size: 14px; font-weight: 500; }
+.MuiListSubheader-root { background: transparent; color: var(--gw-text-3); font-size: 12px; font-weight: 600; letter-spacing: .02em; line-height: 32px; position: static; }
+.MuiDrawer-paper .MuiDivider-root { border-color: var(--gw-line); margin: 6px 8px; }
+
+/* Full-screen dialogs (phones, TV, editors): opaque, no blur over the whole
+   screen, no rounded corners. */
+html body .dialog.dialog-fullscreen {
+  border-radius: 0; border: 0; box-shadow: none;
+  background: rgb(var(--gw-base)); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html body :is(.formDialogHeader-clear, .formDialogFooter-clear) { background: transparent; border: 0; box-shadow: none; }
+html body .formDialogFooter .button-submit { min-height: max(44px, var(--gw-tap)); }

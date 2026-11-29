@@ -175,3 +175,55 @@ Needs live verification on the TV:
 - Library: "1-100 of 671" chip and toolbar sit above row 1, not over it.
 - Media Bar: no grey box behind the text; dots not touching "Continue
   watching"; dots and buttons show the focus ring.
+
+## Phase 4: Coverage sweep
+
+Commit: `Phase 4: coverage: now playing, list rows, toggles, Live TV, settings, OSD extras`
+
+Abyss was used only as a list of surfaces to cover; no code was taken from it.
+Class names come from jellyfin-web (10.x) and are **unverified on 12.4**. Unused
+selectors cost nothing, but a renamed class means that surface is still unstyled.
+
+- `src/30-controls.css`: Jellyfin's blue focus tint on icon / flat buttons /
+  tabs neutralised; legacy `.mdl-switch` toggles (ink track when on, base
+  thumb, focus ring), `.mdl-radio`, plain checkbox rows (touch height),
+  `.selectArrow`, `.progressring*`, monochrome `.MuiTouchRipple-root` (base
+  coloured on ink buttons); the `.listItem` family (index number, image,
+  body text, `.secondary`, overview, indicators, media info, hover fill on
+  clickable rows, current queue entry).
+- `src/40-cards.css`: `.unairedIndicator` / `.missingIndicator` chips,
+  `.playstatebutton-icon-played` ink, favourite heart red, blurhash radius,
+  multi-select checkbox over artwork, cast/people cards, `.homeLibraryButton`
+  (My Media tiles, faux glass).
+- `src/20-surfaces.css`: drawer `.navMenuOptionIcon/Text/-selected`, MUI drawer
+  list buttons, icons, subheaders, dividers; `.dialog-fullscreen` opaque and
+  unblurred (a full-screen blur was the most expensive layer on phones);
+  `.formDialogHeader-clear` / `-Footer-clear`.
+- `src/50-pages.css`: detail extras (`.parentName`, replay / trailer buttons,
+  more-from sections, child item rows), `.detailTable` and media info,
+  `.noItemsMessage`, `.paging` / pager buttons, A–Z rail as one faux-glass pill,
+  settings pages (one panel per top-level section on home screen, display,
+  language, subtitles, playback, controls, profile, Quick Connect; per-library
+  settings as divided groups), profile avatar, Quick Connect code field,
+  subtitle preview; Live TV guide (header, timeslots, channel cells,
+  program cells with focus ring, category accents monochrome, Live/New/
+  Premiere tags as outline chips, current-time indicator ink instead of blue),
+  timer / recording indicators in the error red; plugin config pages: links
+  and submit buttons monochrome.
+- `src/60-player.css`: `.iconOsd` volume/brightness popup, `.playerStats*`,
+  `.chapterThumb*`, `.osdPoster` (rounded; hidden ≤600px), `.syncPlayIconCircle`;
+  now-playing bar (artwork, round buttons, ink play/pause, slider, time);
+  Now Playing page (artwork, title, times, buttons, ink play disc, slider,
+  queue rows). OSD buttons keep white when focused by mouse (no sticky fill).
+
+Needs live verification (desktop, phone, TV):
+- Music: now-playing bar and the Now Playing page + queue.
+- Episode list on a season page, album track list, playlist rows.
+- Settings: Display, Home screen (per-library groups), Subtitles (preview),
+  Profile (avatar), Quick Connect code; toggles, radios, checkboxes, selects.
+  Tell me if any page shows panels nested inside panels.
+- Live TV guide, recordings, timers: no blue anywhere; program focus ring.
+- Player: volume popup, playback info (stats), chapter thumbnails in the
+  scrubber, OSD poster.
+- A plugin configuration page (e.g. Jellyfin Enhanced settings): no blue.
+- Drawer (phone): icons and selected row.

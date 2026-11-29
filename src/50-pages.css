@@ -184,3 +184,96 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 @media (prefers-reduced-motion: reduce) {
   body:has(#loginPage:not(.hide))::before, body:has(#loginPage:not(.hide))::after { animation: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Coverage: detail-page extras, library chrome, settings, Live TV
+   --------------------------------------------------------------------------- */
+
+/* Season / episode / album / artist / person / playlist / collection details */
+#itemDetailPage .parentName, #itemDetailPage .parentNameLast { color: var(--gw-text-2); font-weight: 500; }
+#itemDetailPage .parentName a:hover, #itemDetailPage a.parentName:hover { color: var(--gw-text); }
+#itemDetailPage :is(.btnReplay, .btnPlayTrailer, .btnDownload, .btnSplitVersions, .btnMoreCommands) { color: var(--gw-text); }
+.moreFromSeasonSection .sectionTitle, .moreFromArtistSection .sectionTitle { font-size: 1.15em; }
+#itemDetailPage .itemOverview, #itemDetailPage .overview-controls { color: var(--gw-text-2); }
+#itemDetailPage .childrenItemsContainer .listItem { border-radius: var(--gw-radius); }
+#itemDetailPage .seriesRecordingEditor, #itemDetailPage .programGuideSection { color: var(--gw-text); }
+
+/* Tables (media info, track lists, plugin pages) */
+.detailTable { border-collapse: collapse; width: 100%; font-size: 14px; }
+.detailTable :is(th, .detailTableHeaderCell) { color: var(--gw-text-3); font-weight: 600; text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--gw-line-strong); }
+.detailTable :is(td, .detailTableBodyCell) { color: var(--gw-text); padding: 8px 12px; border-bottom: 1px solid var(--gw-line); }
+.detailTable tr:last-child :is(td, .detailTableBodyCell) { border-bottom: 0; }
+.mediaInfoContent, .mediaInfoStreamType { color: var(--gw-text); }
+.mediaInfoLabel { color: var(--gw-text-3); }
+
+/* Empty states and paging */
+.noItemsMessage { color: var(--gw-text-2); text-align: center; padding: 48px 16px; font-size: 15px; }
+.noItemsMessage h1 { color: var(--gw-text); font-size: 20px; font-weight: 600; }
+.paging, .listPaging { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+.paging .paper-icon-button-light, .listPaging .paper-icon-button-light, .btnPreviousPage, .btnNextPage {
+  border-radius: 50%; background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line);
+  min-width: max(36px, var(--gw-tap)); min-height: max(36px, var(--gw-tap));
+}
+.paging .paper-icon-button-light:disabled, .btnPreviousPage:disabled, .btnNextPage:disabled { opacity: .35; }
+
+/* A-Z rail: one faux-glass pill (never blurred: it floats over posters) */
+.alphaPicker-fixed-right, .alphaPicker-vertical.alphaPicker-fixed {
+  background: var(--gw-sheen), var(--gw-glass-strong); border: 1px solid var(--gw-line);
+  border-radius: 999px; padding: 6px 2px; box-shadow: var(--gw-rim-hi), var(--gw-shadow-s);
+}
+.alphaPicker-fixed-right .alphaPickerButton { border-radius: 999px; }
+
+/* Settings pages: one calm panel per section, same rhythm as the settings menu */
+:is(#homeScreenPreferencesPage, #displayPreferencesPage, #languagePreferencesPage, #subtitlesPreferencesPage, #playbackPreferencesPage, #controlsPreferencesPage, #userProfilePage, #quickConnectPreferencesPage) .verticalSection:not(.verticalSection .verticalSection) {
+  background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); border-radius: var(--gw-radius-l);
+  padding: 16px 18px 6px; margin-bottom: 16px;
+}
+:is(#homeScreenPreferencesPage, #displayPreferencesPage, #languagePreferencesPage, #subtitlesPreferencesPage, #playbackPreferencesPage, #controlsPreferencesPage, #userProfilePage) .sectionTitle { font-size: 17px; font-weight: 650; margin-top: 4px; }
+.homeScreenSettingsContainer .selectContainer, .perLibrarySettings .selectContainer { margin-bottom: 14px; }
+.perLibrarySettings .verticalSection { background: transparent; box-shadow: none; padding-inline: 0; border-top: 1px solid var(--gw-line); border-radius: 0; }
+.perLibrarySettings h3, .perLibrarySettings .sectionTitle { color: var(--gw-text-2); font-size: 14px; font-weight: 600; }
+/* Profile avatar */
+#userProfilePage #image, #userProfilePage .userProfileImage { border-radius: 50%; box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow-s); background-color: var(--gw-fill-2); }
+#userProfilePage :is(#btnAddImage, #btnDeleteImage) { border-radius: 999px; }
+/* Quick Connect code: big, centred, monospaced digits */
+#txtQuickConnectCode {
+  font-size: 28px; font-weight: 650; letter-spacing: .32em; text-align: center; font-variant-numeric: tabular-nums;
+  min-height: 60px; border-radius: var(--gw-radius);
+}
+/* Subtitle appearance preview */
+.subtitleappearance-preview { border-radius: var(--gw-radius-l); overflow: hidden; box-shadow: var(--gw-hairline); }
+.subtitleappearance-preview .subtitleappearance-fullpreview { border-radius: inherit; }
+
+/* Live TV: guide, programs, recordings, timers ------------------------------
+   Jellyfin colours the guide blue and categories by hue: all monochrome here.
+   Recording dots use the error red (a recording is a live status). */
+.tvGuideHeader, .guide-headerTimeslots, .guideHeaderDateSelection { background: rgb(var(--gw-base)); color: var(--gw-text); }
+.timeslotHeader, .guide-headerTimeslot { color: var(--gw-text-2); border-color: var(--gw-line); font-variant-numeric: tabular-nums; }
+:is(.channelHeaderCell, .guide-channelHeaderCell) { background: var(--gw-fill-1); border-color: rgb(var(--gw-base)) !important; color: var(--gw-text); }
+.guideChannelNumber { color: var(--gw-text-2); font-variant-numeric: tabular-nums; }
+.guideChannelImage { filter: none; }
+html body .programCell {
+  background: var(--gw-fill-1); color: var(--gw-text); border-color: rgb(var(--gw-base)) !important;
+  border-radius: var(--gw-radius-s); transition: background-color var(--gw-fast);
+}
+html body .programCell:hover { background: var(--gw-fill-2); }
+html body .programCell:focus, html body .programCell.show-focus:focus { background: var(--gw-fill-3); box-shadow: inset 0 0 0 3px rgba(var(--gw-ink), .95); outline: none; }
+html body .programCell-active, html body .programCell.programCell-active { background: var(--gw-fill-2); }
+.guideProgramName, .guide-programNameCaret, .programIcon { color: inherit; }
+.guideProgramSecondaryInfo { color: var(--gw-text-2); }
+html body :is(.programAccent, .sportsAccent, .newsAccent, .movieAccent, .childAccent, .programAccent-sports, .programAccent-news, .programAccent-movie, .programAccent-kids) { background-color: var(--gw-line-strong) !important; }
+html body :is(.newTvProgram, .liveTvProgram, .premiereTvProgram, .repeatTvProgram) {
+  background: transparent !important; color: var(--gw-text) !important;
+  border: 1px solid var(--gw-line-strong); border-radius: 6px; padding: 0 6px; font-weight: 600;
+}
+html body :is(.guide-currentTimeIndicatorDot, .currentTimeIndicatorDot) { background: rgb(var(--gw-ink)) !important; border-color: rgb(var(--gw-ink)) !important; }
+html body :is(.currentTimeIndicatorBar, .guide-currentTimeIndicator, .guideCurrentTimeIndicator) { background: rgb(var(--gw-ink)) !important; }
+html body :is(.timerIndicator, .seriesTimerIndicator, .timerIndicator-inactive) { color: rgb(var(--gw-err)); }
+html body .timerIndicator-inactive { color: var(--gw-text-3); }
+.guide-date-tab-button { border-radius: 999px; }
+.guide-date-tab-button.emby-tab-button-active { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+.recordingIndicator, .itemRecordingIndicator { color: rgb(var(--gw-err)); }
+
+/* Plugin configuration pages inherit Custom CSS: no Jellyfin blue there either */
+:is(.pluginConfigurationPage, [data-role="page"][class*="Config"]) :is(a, .button-link) { color: var(--gw-text); }
+:is(.pluginConfigurationPage, [data-role="page"][class*="Config"]) .emby-button.raised.button-submit { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }

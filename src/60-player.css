@@ -56,7 +56,8 @@ html body .videoOsdBottom {
   color: rgba(255, 255, 255, .85); border-radius: 50%;
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
-.videoOsdBottom .paper-icon-button-light:hover, .videoOsdBottom .paper-icon-button-light:focus-visible { color: #fff; background: rgba(255, 255, 255, .16); }
+html body .videoOsdBottom .paper-icon-button-light:focus { color: #fff; }
+html body .videoOsdBottom .paper-icon-button-light:is(:hover, :focus-visible, .show-focus:focus) { color: #fff; background: rgba(255, 255, 255, .16); }
 .videoOsdBottom .mdl-slider-background-lower { background: #fff; border-radius: 999px; }
 .videoOsdBottom .mdl-slider-background-upper { background: rgba(255, 255, 255, .26); border-radius: 999px; }
 .osdTitle, .osdMediaInfo { text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
@@ -103,3 +104,72 @@ html body .sliderBubble {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 4px 14px rgba(0, 0, 0, .4);
 }
 .sliderBubble img, .sliderBubble .chapterThumbContainer { border-radius: 8px; }
+
+/* ---------------------------------------------------------------------------
+   Coverage: OSD popups, stats, chapters, SyncPlay (over video: fixed white)
+   --------------------------------------------------------------------------- */
+/* Volume / brightness popup */
+html body .iconOsd {
+  color: #fff; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .14);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(255, 255, 255, .06)), rgba(18, 18, 20, .82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 8px 24px rgba(0, 0, 0, .4);
+}
+.iconOsdIcon { color: #fff; }
+.iconOsdProgressOuter { background: rgba(255, 255, 255, .24); border-radius: 999px; overflow: hidden; }
+html body .iconOsdProgressInner { background: #fff; border-radius: 999px; }
+
+/* Playback stats overlay */
+html body .playerStats {
+  color: #fff; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(12, 12, 14, .86); box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.playerStats-stat-header { color: #fff; font-weight: 650; border-bottom-color: rgba(255, 255, 255, .14); }
+.playerStats-stat-label { color: rgba(255, 255, 255, .62); }
+.playerStats-stat-value { color: #fff; }
+.playerStats-closeButton { color: rgba(255, 255, 255, .8); border-radius: 50%; }
+.playerStats-closeButton:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+
+/* Chapter thumbnails (slider bubble and chapter cards) */
+.chapterThumbContainer { border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 18px rgba(0, 0, 0, .45); }
+.chapterThumb { border-radius: 10px 10px 0 0; }
+.chapterThumbTextContainer { background: rgba(12, 12, 14, .88); color: #fff; padding: 6px 10px; }
+.chapterThumbText { color: #fff; font-size: 13px; font-weight: 600; }
+.chapterThumbText-dim { color: rgba(255, 255, 255, .66); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* OSD poster: rounded, and off on phones where it crowds the controls */
+.osdPoster img, .osdPoster .cardImageContainer { border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 18px rgba(0, 0, 0, .45); }
+@media (max-width: 600px) { html body .osdPoster { display: none; } }
+
+/* SyncPlay indicator */
+.syncPlayIconCircle { color: #fff; }
+
+/* Now-playing bar (music): controls, slider, artwork --------------------------- */
+.nowPlayingBar .nowPlayingImage, .nowPlayingBar .nowPlayingBarImage { border-radius: var(--gw-radius-s); box-shadow: var(--gw-hairline); background-color: var(--gw-fill-2); }
+.nowPlayingBar :is(.mediaButton, .paper-icon-button-light) {
+  border-radius: 50%; color: var(--gw-text-2);
+  min-width: max(40px, var(--gw-tap)); min-height: max(40px, var(--gw-tap));
+  transition: background-color var(--gw-fast), color var(--gw-fast);
+}
+.nowPlayingBar :is(.mediaButton, .paper-icon-button-light):hover { background: var(--gw-fill-2); color: var(--gw-text); }
+.nowPlayingBar .playPauseButton { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+.nowPlayingBar .playPauseButton:hover { background: rgba(var(--gw-ink), .88); color: rgb(var(--gw-base)); }
+.nowPlayingBarText > :first-child, .nowPlayingBarText .nowPlayingBarPrimaryText { color: var(--gw-text); font-weight: 600; }
+.nowPlayingBarTop .mdl-slider-background-lower, .nowPlayingBar .mdl-slider-background-lower { background: rgb(var(--gw-ink)); }
+.nowPlayingBarTop .mdl-slider-background-upper, .nowPlayingBar .mdl-slider-background-upper { background: var(--gw-fill-3); }
+.nowPlayingBar .nowPlayingBarUserDataButtons .ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
+.nowPlayingBarCurrentTime, .nowPlayingBar .nowPlayingBarPositionText { color: var(--gw-text-2); font-variant-numeric: tabular-nums; }
+
+/* Now Playing page (remote control) and queue */
+#nowPlayingPage .nowPlayingPageImage, #nowPlayingPage .nowPlayingImage { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); overflow: hidden; }
+#nowPlayingPage .nowPlayingPageTitle, #nowPlayingPage .nowPlayingTitle { color: var(--gw-text); font-weight: 650; letter-spacing: -.01em; }
+#nowPlayingPage :is(.nowPlayingSecondaryText, .nowPlayingArtist, .nowPlayingAlbum) { color: var(--gw-text-2); }
+#nowPlayingPage :is(.positionTime, .runtime) { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+#nowPlayingPage .paper-icon-button-light { border-radius: 50%; min-width: max(44px, var(--gw-tap)); min-height: max(44px, var(--gw-tap)); }
+#nowPlayingPage .btnPlayPause { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); width: 64px; height: 64px; }
+#nowPlayingPage .btnPlayPause:hover { background: rgba(var(--gw-ink), .88); color: rgb(var(--gw-base)); }
+#nowPlayingPage .mdl-slider-background-lower { background: rgb(var(--gw-ink)); }
+#nowPlayingPage .mdl-slider-background-upper { background: var(--gw-fill-3); }
+#nowPlayingPage :is(.playlistSection, .remoteControlSection) .listItem { border-radius: var(--gw-radius); }
+#nowPlayingPage .nowPlayingPageUserDataButtons .ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
+#nowPlayingPage .nowPlayingTabs, #nowPlayingPage .headerTabs { margin-block: 12px; }

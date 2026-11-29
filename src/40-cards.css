@@ -102,3 +102,40 @@ html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color
 @media (prefers-reduced-motion: reduce) {
   .card-hoverable .cardOverlayFab-primary, .card-hoverable .cardOverlayButton-br { transition: none; scale: 1; translate: 0 0; }
 }
+
+/* ---------------------------------------------------------------------------
+   Coverage: indicators and placeholders
+   --------------------------------------------------------------------------- */
+/* Unaired / missing episode tags: quiet text chips (not status colours) */
+.unairedIndicator, .missingIndicator {
+  background: var(--gw-fill-3); color: var(--gw-text); border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--gw-line); font-weight: 600; letter-spacing: 0;
+}
+/* Watched toggle on details / list rows: ink, not Jellyfin blue */
+.playstatebutton-icon-played { color: rgb(var(--gw-ink)); }
+.playstatebutton-icon-unplayed { color: var(--gw-text-2); }
+/* Favourite heart keeps its meaning colour (DESIGN.md) */
+.ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
+/* Blurhash placeholder sits inside the rounded poster */
+.blurhash-canvas { border-radius: inherit; }
+/* Card multi-select checkbox (over artwork) */
+.multiSelectCheckboxOutline, .chkItemSelect + span + .checkboxOutline {
+  border-color: rgba(var(--gw-on-art), .8); background: rgba(var(--gw-scrim), .4);
+}
+.chkItemSelect:checked + span + .checkboxOutline { background: rgb(var(--gw-on-art)); border-color: rgb(var(--gw-on-art)); }
+.chkItemSelect:checked + span + .checkboxOutline .checkboxIcon-checked { color: rgb(var(--gw-scrim)); }
+
+/* Cast and people cards: round photos, two quiet text lines */
+#castContent .card .cardScalable, .peopleSection .card .cardScalable { border-radius: var(--gw-radius); }
+#castContent .cardText, .peopleSection .cardText { text-align: center; }
+#castContent .cardText-secondary, .peopleSection .cardText-secondary { font-size: .9em; }
+
+/* "My Media" tiles on home (small library buttons) */
+.homeLibraryButton {
+  background: var(--gw-sheen), var(--gw-fill-1) !important; color: var(--gw-text);
+  border-radius: var(--gw-radius) !important; box-shadow: var(--gw-rim-hi), var(--gw-hairline) !important;
+  min-height: max(48px, var(--gw-tap)); transition: background-color var(--gw-fast);
+}
+.homeLibraryButton:hover { background-color: var(--gw-fill-3) !important; }
+.homeLibraryIcon { color: var(--gw-text-2); }
+.homeLibraryText { color: var(--gw-text); font-weight: 500; }

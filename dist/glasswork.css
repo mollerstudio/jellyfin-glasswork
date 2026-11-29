@@ -582,6 +582,32 @@ html body .MuiTooltip-tooltip {
 html body .actionSheetMenuItem .actionsheetListItemBody { font-weight: 500; }
 html body .actionSheetItemAsideText { color: var(--gw-text-2); font-size: 13px; margin-inline-start: 28px; text-shadow: none; }
 
+/* ---------------------------------------------------------------------------
+   Coverage: drawer contents, full-screen dialogs, clear dialog bands
+   --------------------------------------------------------------------------- */
+.navMenuOption { min-height: 40px; display: flex; align-items: center; gap: 14px; padding-inline: 14px; }
+.navMenuOptionIcon { color: var(--gw-text-2); margin: 0 !important; }
+.navMenuOptionText { color: inherit; font-weight: 500; }
+.navMenuOption-selected .navMenuOptionIcon, .navMenuOption:hover .navMenuOptionIcon { color: var(--gw-text); }
+.navMenuOption-selected { font-weight: 600; }
+/* MUI drawer (Jellyfin 12 user and admin drawers) */
+.MuiDrawer-paper .MuiList-root { padding: 8px; }
+.MuiDrawer-paper .MuiListItemButton-root { margin: 2px 0; padding-inline: 14px; gap: 14px; color: var(--gw-text-2); transition: background-color var(--gw-fast), color var(--gw-fast); }
+.MuiDrawer-paper .MuiListItemButton-root:hover, .MuiDrawer-paper .MuiListItemButton-root.Mui-selected { color: var(--gw-text); }
+.MuiDrawer-paper .MuiListItemIcon-root { min-width: 0; color: inherit; }
+.MuiDrawer-paper .MuiListItemText-primary { font-size: 14px; font-weight: 500; }
+.MuiListSubheader-root { background: transparent; color: var(--gw-text-3); font-size: 12px; font-weight: 600; letter-spacing: .02em; line-height: 32px; position: static; }
+.MuiDrawer-paper .MuiDivider-root { border-color: var(--gw-line); margin: 6px 8px; }
+
+/* Full-screen dialogs (phones, TV, editors): opaque, no blur over the whole
+   screen, no rounded corners. */
+html body .dialog.dialog-fullscreen {
+  border-radius: 0; border: 0; box-shadow: none;
+  background: rgb(var(--gw-base)); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html body :is(.formDialogHeader-clear, .formDialogFooter-clear) { background: transparent; border: 0; box-shadow: none; }
+html body .formDialogFooter .button-submit { min-height: max(44px, var(--gw-tap)); }
+
 /* ---- src/30-controls.css ---- */
 /* ==========================================================================
    Glasswork — 30 controls: buttons, inputs, checkboxes, sliders, progress
@@ -675,6 +701,68 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
 .emby-select-withcolor, .emby-input:not(.searchfields-txtSearch) { min-height: 44px; padding-inline: 14px; }
 .selectContainer, .inputContainer { margin-bottom: 20px; }
 .selectLabel, .inputLabel { margin-bottom: 6px; font-size: 13px; }
+
+/* ---------------------------------------------------------------------------
+   Coverage: legacy controls Jellyfin still renders (settings, plugin pages)
+   --------------------------------------------------------------------------- */
+
+/* Jellyfin's dark theme tints focused icon buttons, flat buttons and tabs blue */
+html body :is(.paper-icon-button-light, .button-flat, .emby-tab-button):focus { color: var(--gw-text); }
+html body .paper-icon-button-light:focus:not(:disabled) { background-color: var(--gw-fill-2); }
+html body .button-link:focus { color: var(--gw-text); }
+
+/* Legacy toggles (emby-toggle = .mdl-switch): ink track when on, quiet when off */
+.mdl-switch__track { background: var(--gw-fill-3); opacity: 1; box-shadow: inset 0 0 0 1px var(--gw-line); }
+.mdl-switch__thumb { background: rgb(var(--gw-ink)); box-shadow: 0 1px 3px rgba(var(--gw-scrim), .3); }
+.mdl-switch__input:not(:checked) ~ .mdl-switch__trackContainer .mdl-switch__thumb { background: var(--gw-text-2); }
+html body .mdl-switch__input:checked ~ .mdl-switch__trackContainer .mdl-switch__track { background: rgba(var(--gw-ink), .9); box-shadow: none; }
+html body .mdl-switch__input:checked ~ .mdl-switch__trackContainer .mdl-switch__thumb { background: rgb(var(--gw-base)); box-shadow: inset 0 0 0 2px rgb(var(--gw-ink)); }
+.mdl-switch__focus-helper { background: transparent; }
+.mdl-switch__input:focus-visible ~ .mdl-switch__trackContainer .mdl-switch__track { box-shadow: 0 0 0 2px rgb(var(--gw-base)), 0 0 0 4px rgba(var(--gw-ink), .9); }
+.mdl-switch__label, .toggleButtonLabel { color: var(--gw-text); }
+.mdl-switch { min-height: max(32px, var(--gw-tap)); }
+
+/* Radios */
+html body .mdl-radio__outer-circle { border-color: var(--gw-line-strong); }
+html body .mdl-radio__button:checked + .mdl-radio__label + .mdl-radio__outer-circle { border-color: rgb(var(--gw-ink)); }
+html body .mdl-radio__inner-circle { background: rgb(var(--gw-ink)); }
+
+/* Plain checkboxes: label rows are full-height touch targets */
+.checkboxContainer .emby-checkbox-label, .checkboxList .emby-checkbox-label { min-height: max(28px, var(--gw-tap)); display: inline-flex; align-items: center; }
+.checkboxLabel { color: var(--gw-text); }
+.checkboxContainer .fieldDescription { margin-top: 2px; }
+.checkboxOutline { background: var(--gw-fill-1); transition: background-color var(--gw-fast), border-color var(--gw-fast); }
+
+/* Select chevron */
+.selectArrowContainer, .selectArrow { color: var(--gw-text-2); }
+.emby-select-withcolor:focus + .selectArrowContainer .selectArrow { color: var(--gw-text); }
+
+/* Progress rings (sync, downloads, recording progress) */
+.progressring-bg { stroke: var(--gw-fill-3); }
+.progressring-spiner, .progressring-spinner { stroke: rgb(var(--gw-ink)); }
+.progressring-text { color: var(--gw-text); font-variant-numeric: tabular-nums; }
+
+/* Ripple stays monochrome; on ink buttons it is base-coloured so it shows */
+.MuiTouchRipple-root { color: rgba(var(--gw-ink), .35); }
+:is(.MuiButton-contained, .MuiButtonGroup-contained .MuiButtonGroup-grouped:first-of-type) .MuiTouchRipple-root { color: rgba(var(--gw-base), .4); }
+
+/* List rows: episodes, tracks, queue, search results, settings --------------- */
+.listItem { transition: background-color var(--gw-fast); }
+@media (hover: hover) {
+  :is(button.listItem, a.listItem, .listItem-button):hover { background: var(--gw-fill-1); }
+}
+.listItem-indexnumberleft { color: var(--gw-text-3); font-variant-numeric: tabular-nums; font-weight: 500; min-width: 2.2em; text-align: center; }
+.listItemImage { border-radius: var(--gw-radius-s); background-color: var(--gw-fill-2); box-shadow: var(--gw-hairline); overflow: hidden; }
+.listItemImage .listItemImageButton { border-radius: 50%; background: rgba(var(--gw-scrim), .45); color: rgb(var(--gw-on-art)); }
+.listItemBodyText { color: var(--gw-text); }
+.listItem .secondary, .listItemBodyText.secondary, .listItemBodyText-secondary { color: var(--gw-text-2); }
+.listItem-overview { color: var(--gw-text-2); font-size: .9em; line-height: 1.5; }
+.listItemIndicators { gap: 4px; }
+.listItemIndicators .indicator, .listItemIndicators .playedIndicator { box-shadow: var(--gw-hairline); }
+.listItem .listItemMediaInfo .mediaInfoItem { color: var(--gw-text-3); }
+.listItem .paper-icon-button-light { color: var(--gw-text-2); }
+/* The playing queue entry */
+.listItem.playlistIndexIndicatorImage, .playlistIndexIndicatorImage .listItemBodyText { color: var(--gw-text); font-weight: 600; }
 
 /* ---- src/40-cards.css ---- */
 /* ==========================================================================
@@ -781,6 +869,43 @@ html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color
 @media (prefers-reduced-motion: reduce) {
   .card-hoverable .cardOverlayFab-primary, .card-hoverable .cardOverlayButton-br { transition: none; scale: 1; translate: 0 0; }
 }
+
+/* ---------------------------------------------------------------------------
+   Coverage: indicators and placeholders
+   --------------------------------------------------------------------------- */
+/* Unaired / missing episode tags: quiet text chips (not status colours) */
+.unairedIndicator, .missingIndicator {
+  background: var(--gw-fill-3); color: var(--gw-text); border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--gw-line); font-weight: 600; letter-spacing: 0;
+}
+/* Watched toggle on details / list rows: ink, not Jellyfin blue */
+.playstatebutton-icon-played { color: rgb(var(--gw-ink)); }
+.playstatebutton-icon-unplayed { color: var(--gw-text-2); }
+/* Favourite heart keeps its meaning colour (DESIGN.md) */
+.ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
+/* Blurhash placeholder sits inside the rounded poster */
+.blurhash-canvas { border-radius: inherit; }
+/* Card multi-select checkbox (over artwork) */
+.multiSelectCheckboxOutline, .chkItemSelect + span + .checkboxOutline {
+  border-color: rgba(var(--gw-on-art), .8); background: rgba(var(--gw-scrim), .4);
+}
+.chkItemSelect:checked + span + .checkboxOutline { background: rgb(var(--gw-on-art)); border-color: rgb(var(--gw-on-art)); }
+.chkItemSelect:checked + span + .checkboxOutline .checkboxIcon-checked { color: rgb(var(--gw-scrim)); }
+
+/* Cast and people cards: round photos, two quiet text lines */
+#castContent .card .cardScalable, .peopleSection .card .cardScalable { border-radius: var(--gw-radius); }
+#castContent .cardText, .peopleSection .cardText { text-align: center; }
+#castContent .cardText-secondary, .peopleSection .cardText-secondary { font-size: .9em; }
+
+/* "My Media" tiles on home (small library buttons) */
+.homeLibraryButton {
+  background: var(--gw-sheen), var(--gw-fill-1) !important; color: var(--gw-text);
+  border-radius: var(--gw-radius) !important; box-shadow: var(--gw-rim-hi), var(--gw-hairline) !important;
+  min-height: max(48px, var(--gw-tap)); transition: background-color var(--gw-fast);
+}
+.homeLibraryButton:hover { background-color: var(--gw-fill-3) !important; }
+.homeLibraryIcon { color: var(--gw-text-2); }
+.homeLibraryText { color: var(--gw-text); font-weight: 500; }
 
 /* ---- src/50-pages.css ---- */
 /* ==========================================================================
@@ -970,6 +1095,99 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
   body:has(#loginPage:not(.hide))::before, body:has(#loginPage:not(.hide))::after { animation: none; }
 }
 
+/* ---------------------------------------------------------------------------
+   Coverage: detail-page extras, library chrome, settings, Live TV
+   --------------------------------------------------------------------------- */
+
+/* Season / episode / album / artist / person / playlist / collection details */
+#itemDetailPage .parentName, #itemDetailPage .parentNameLast { color: var(--gw-text-2); font-weight: 500; }
+#itemDetailPage .parentName a:hover, #itemDetailPage a.parentName:hover { color: var(--gw-text); }
+#itemDetailPage :is(.btnReplay, .btnPlayTrailer, .btnDownload, .btnSplitVersions, .btnMoreCommands) { color: var(--gw-text); }
+.moreFromSeasonSection .sectionTitle, .moreFromArtistSection .sectionTitle { font-size: 1.15em; }
+#itemDetailPage .itemOverview, #itemDetailPage .overview-controls { color: var(--gw-text-2); }
+#itemDetailPage .childrenItemsContainer .listItem { border-radius: var(--gw-radius); }
+#itemDetailPage .seriesRecordingEditor, #itemDetailPage .programGuideSection { color: var(--gw-text); }
+
+/* Tables (media info, track lists, plugin pages) */
+.detailTable { border-collapse: collapse; width: 100%; font-size: 14px; }
+.detailTable :is(th, .detailTableHeaderCell) { color: var(--gw-text-3); font-weight: 600; text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--gw-line-strong); }
+.detailTable :is(td, .detailTableBodyCell) { color: var(--gw-text); padding: 8px 12px; border-bottom: 1px solid var(--gw-line); }
+.detailTable tr:last-child :is(td, .detailTableBodyCell) { border-bottom: 0; }
+.mediaInfoContent, .mediaInfoStreamType { color: var(--gw-text); }
+.mediaInfoLabel { color: var(--gw-text-3); }
+
+/* Empty states and paging */
+.noItemsMessage { color: var(--gw-text-2); text-align: center; padding: 48px 16px; font-size: 15px; }
+.noItemsMessage h1 { color: var(--gw-text); font-size: 20px; font-weight: 600; }
+.paging, .listPaging { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+.paging .paper-icon-button-light, .listPaging .paper-icon-button-light, .btnPreviousPage, .btnNextPage {
+  border-radius: 50%; background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line);
+  min-width: max(36px, var(--gw-tap)); min-height: max(36px, var(--gw-tap));
+}
+.paging .paper-icon-button-light:disabled, .btnPreviousPage:disabled, .btnNextPage:disabled { opacity: .35; }
+
+/* A-Z rail: one faux-glass pill (never blurred: it floats over posters) */
+.alphaPicker-fixed-right, .alphaPicker-vertical.alphaPicker-fixed {
+  background: var(--gw-sheen), var(--gw-glass-strong); border: 1px solid var(--gw-line);
+  border-radius: 999px; padding: 6px 2px; box-shadow: var(--gw-rim-hi), var(--gw-shadow-s);
+}
+.alphaPicker-fixed-right .alphaPickerButton { border-radius: 999px; }
+
+/* Settings pages: one calm panel per section, same rhythm as the settings menu */
+:is(#homeScreenPreferencesPage, #displayPreferencesPage, #languagePreferencesPage, #subtitlesPreferencesPage, #playbackPreferencesPage, #controlsPreferencesPage, #userProfilePage, #quickConnectPreferencesPage) .verticalSection:not(.verticalSection .verticalSection) {
+  background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); border-radius: var(--gw-radius-l);
+  padding: 16px 18px 6px; margin-bottom: 16px;
+}
+:is(#homeScreenPreferencesPage, #displayPreferencesPage, #languagePreferencesPage, #subtitlesPreferencesPage, #playbackPreferencesPage, #controlsPreferencesPage, #userProfilePage) .sectionTitle { font-size: 17px; font-weight: 650; margin-top: 4px; }
+.homeScreenSettingsContainer .selectContainer, .perLibrarySettings .selectContainer { margin-bottom: 14px; }
+.perLibrarySettings .verticalSection { background: transparent; box-shadow: none; padding-inline: 0; border-top: 1px solid var(--gw-line); border-radius: 0; }
+.perLibrarySettings h3, .perLibrarySettings .sectionTitle { color: var(--gw-text-2); font-size: 14px; font-weight: 600; }
+/* Profile avatar */
+#userProfilePage #image, #userProfilePage .userProfileImage { border-radius: 50%; box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow-s); background-color: var(--gw-fill-2); }
+#userProfilePage :is(#btnAddImage, #btnDeleteImage) { border-radius: 999px; }
+/* Quick Connect code: big, centred, monospaced digits */
+#txtQuickConnectCode {
+  font-size: 28px; font-weight: 650; letter-spacing: .32em; text-align: center; font-variant-numeric: tabular-nums;
+  min-height: 60px; border-radius: var(--gw-radius);
+}
+/* Subtitle appearance preview */
+.subtitleappearance-preview { border-radius: var(--gw-radius-l); overflow: hidden; box-shadow: var(--gw-hairline); }
+.subtitleappearance-preview .subtitleappearance-fullpreview { border-radius: inherit; }
+
+/* Live TV: guide, programs, recordings, timers ------------------------------
+   Jellyfin colours the guide blue and categories by hue: all monochrome here.
+   Recording dots use the error red (a recording is a live status). */
+.tvGuideHeader, .guide-headerTimeslots, .guideHeaderDateSelection { background: rgb(var(--gw-base)); color: var(--gw-text); }
+.timeslotHeader, .guide-headerTimeslot { color: var(--gw-text-2); border-color: var(--gw-line); font-variant-numeric: tabular-nums; }
+:is(.channelHeaderCell, .guide-channelHeaderCell) { background: var(--gw-fill-1); border-color: rgb(var(--gw-base)) !important; color: var(--gw-text); }
+.guideChannelNumber { color: var(--gw-text-2); font-variant-numeric: tabular-nums; }
+.guideChannelImage { filter: none; }
+html body .programCell {
+  background: var(--gw-fill-1); color: var(--gw-text); border-color: rgb(var(--gw-base)) !important;
+  border-radius: var(--gw-radius-s); transition: background-color var(--gw-fast);
+}
+html body .programCell:hover { background: var(--gw-fill-2); }
+html body .programCell:focus, html body .programCell.show-focus:focus { background: var(--gw-fill-3); box-shadow: inset 0 0 0 3px rgba(var(--gw-ink), .95); outline: none; }
+html body .programCell-active, html body .programCell.programCell-active { background: var(--gw-fill-2); }
+.guideProgramName, .guide-programNameCaret, .programIcon { color: inherit; }
+.guideProgramSecondaryInfo { color: var(--gw-text-2); }
+html body :is(.programAccent, .sportsAccent, .newsAccent, .movieAccent, .childAccent, .programAccent-sports, .programAccent-news, .programAccent-movie, .programAccent-kids) { background-color: var(--gw-line-strong) !important; }
+html body :is(.newTvProgram, .liveTvProgram, .premiereTvProgram, .repeatTvProgram) {
+  background: transparent !important; color: var(--gw-text) !important;
+  border: 1px solid var(--gw-line-strong); border-radius: 6px; padding: 0 6px; font-weight: 600;
+}
+html body :is(.guide-currentTimeIndicatorDot, .currentTimeIndicatorDot) { background: rgb(var(--gw-ink)) !important; border-color: rgb(var(--gw-ink)) !important; }
+html body :is(.currentTimeIndicatorBar, .guide-currentTimeIndicator, .guideCurrentTimeIndicator) { background: rgb(var(--gw-ink)) !important; }
+html body :is(.timerIndicator, .seriesTimerIndicator, .timerIndicator-inactive) { color: rgb(var(--gw-err)); }
+html body .timerIndicator-inactive { color: var(--gw-text-3); }
+.guide-date-tab-button { border-radius: 999px; }
+.guide-date-tab-button.emby-tab-button-active { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+.recordingIndicator, .itemRecordingIndicator { color: rgb(var(--gw-err)); }
+
+/* Plugin configuration pages inherit Custom CSS: no Jellyfin blue there either */
+:is(.pluginConfigurationPage, [data-role="page"][class*="Config"]) :is(a, .button-link) { color: var(--gw-text); }
+:is(.pluginConfigurationPage, [data-role="page"][class*="Config"]) .emby-button.raised.button-submit { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+
 /* ---- src/60-player.css ---- */
 /* ==========================================================================
    Glasswork — 60 player (video OSD + now-playing bar)
@@ -1029,7 +1247,8 @@ html body .videoOsdBottom {
   color: rgba(255, 255, 255, .85); border-radius: 50%;
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
-.videoOsdBottom .paper-icon-button-light:hover, .videoOsdBottom .paper-icon-button-light:focus-visible { color: #fff; background: rgba(255, 255, 255, .16); }
+html body .videoOsdBottom .paper-icon-button-light:focus { color: #fff; }
+html body .videoOsdBottom .paper-icon-button-light:is(:hover, :focus-visible, .show-focus:focus) { color: #fff; background: rgba(255, 255, 255, .16); }
 .videoOsdBottom .mdl-slider-background-lower { background: #fff; border-radius: 999px; }
 .videoOsdBottom .mdl-slider-background-upper { background: rgba(255, 255, 255, .26); border-radius: 999px; }
 .osdTitle, .osdMediaInfo { text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
@@ -1076,6 +1295,75 @@ html body .sliderBubble {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 4px 14px rgba(0, 0, 0, .4);
 }
 .sliderBubble img, .sliderBubble .chapterThumbContainer { border-radius: 8px; }
+
+/* ---------------------------------------------------------------------------
+   Coverage: OSD popups, stats, chapters, SyncPlay (over video: fixed white)
+   --------------------------------------------------------------------------- */
+/* Volume / brightness popup */
+html body .iconOsd {
+  color: #fff; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .14);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(255, 255, 255, .06)), rgba(18, 18, 20, .82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 8px 24px rgba(0, 0, 0, .4);
+}
+.iconOsdIcon { color: #fff; }
+.iconOsdProgressOuter { background: rgba(255, 255, 255, .24); border-radius: 999px; overflow: hidden; }
+html body .iconOsdProgressInner { background: #fff; border-radius: 999px; }
+
+/* Playback stats overlay */
+html body .playerStats {
+  color: #fff; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(12, 12, 14, .86); box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.playerStats-stat-header { color: #fff; font-weight: 650; border-bottom-color: rgba(255, 255, 255, .14); }
+.playerStats-stat-label { color: rgba(255, 255, 255, .62); }
+.playerStats-stat-value { color: #fff; }
+.playerStats-closeButton { color: rgba(255, 255, 255, .8); border-radius: 50%; }
+.playerStats-closeButton:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+
+/* Chapter thumbnails (slider bubble and chapter cards) */
+.chapterThumbContainer { border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 18px rgba(0, 0, 0, .45); }
+.chapterThumb { border-radius: 10px 10px 0 0; }
+.chapterThumbTextContainer { background: rgba(12, 12, 14, .88); color: #fff; padding: 6px 10px; }
+.chapterThumbText { color: #fff; font-size: 13px; font-weight: 600; }
+.chapterThumbText-dim { color: rgba(255, 255, 255, .66); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* OSD poster: rounded, and off on phones where it crowds the controls */
+.osdPoster img, .osdPoster .cardImageContainer { border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 18px rgba(0, 0, 0, .45); }
+@media (max-width: 600px) { html body .osdPoster { display: none; } }
+
+/* SyncPlay indicator */
+.syncPlayIconCircle { color: #fff; }
+
+/* Now-playing bar (music): controls, slider, artwork --------------------------- */
+.nowPlayingBar .nowPlayingImage, .nowPlayingBar .nowPlayingBarImage { border-radius: var(--gw-radius-s); box-shadow: var(--gw-hairline); background-color: var(--gw-fill-2); }
+.nowPlayingBar :is(.mediaButton, .paper-icon-button-light) {
+  border-radius: 50%; color: var(--gw-text-2);
+  min-width: max(40px, var(--gw-tap)); min-height: max(40px, var(--gw-tap));
+  transition: background-color var(--gw-fast), color var(--gw-fast);
+}
+.nowPlayingBar :is(.mediaButton, .paper-icon-button-light):hover { background: var(--gw-fill-2); color: var(--gw-text); }
+.nowPlayingBar .playPauseButton { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+.nowPlayingBar .playPauseButton:hover { background: rgba(var(--gw-ink), .88); color: rgb(var(--gw-base)); }
+.nowPlayingBarText > :first-child, .nowPlayingBarText .nowPlayingBarPrimaryText { color: var(--gw-text); font-weight: 600; }
+.nowPlayingBarTop .mdl-slider-background-lower, .nowPlayingBar .mdl-slider-background-lower { background: rgb(var(--gw-ink)); }
+.nowPlayingBarTop .mdl-slider-background-upper, .nowPlayingBar .mdl-slider-background-upper { background: var(--gw-fill-3); }
+.nowPlayingBar .nowPlayingBarUserDataButtons .ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
+.nowPlayingBarCurrentTime, .nowPlayingBar .nowPlayingBarPositionText { color: var(--gw-text-2); font-variant-numeric: tabular-nums; }
+
+/* Now Playing page (remote control) and queue */
+#nowPlayingPage .nowPlayingPageImage, #nowPlayingPage .nowPlayingImage { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); overflow: hidden; }
+#nowPlayingPage .nowPlayingPageTitle, #nowPlayingPage .nowPlayingTitle { color: var(--gw-text); font-weight: 650; letter-spacing: -.01em; }
+#nowPlayingPage :is(.nowPlayingSecondaryText, .nowPlayingArtist, .nowPlayingAlbum) { color: var(--gw-text-2); }
+#nowPlayingPage :is(.positionTime, .runtime) { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+#nowPlayingPage .paper-icon-button-light { border-radius: 50%; min-width: max(44px, var(--gw-tap)); min-height: max(44px, var(--gw-tap)); }
+#nowPlayingPage .btnPlayPause { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); width: 64px; height: 64px; }
+#nowPlayingPage .btnPlayPause:hover { background: rgba(var(--gw-ink), .88); color: rgb(var(--gw-base)); }
+#nowPlayingPage .mdl-slider-background-lower { background: rgb(var(--gw-ink)); }
+#nowPlayingPage .mdl-slider-background-upper { background: var(--gw-fill-3); }
+#nowPlayingPage :is(.playlistSection, .remoteControlSection) .listItem { border-radius: var(--gw-radius); }
+#nowPlayingPage .nowPlayingPageUserDataButtons .ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
+#nowPlayingPage .nowPlayingTabs, #nowPlayingPage .headerTabs { margin-block: 12px; }
 
 /* ---- src/70-touch.css ---- */
 /* ==========================================================================
