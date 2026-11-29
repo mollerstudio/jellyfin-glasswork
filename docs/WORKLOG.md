@@ -253,7 +253,7 @@ Commit: `Phase 5: performance: hairline cards on phone/TV, no plugin blur, no wi
 
 | | v0.1.8 (main) | after phase 5 |
 | --- | --- | --- |
-| `backdrop-filter` rules that blur | 15 | 12 (desktop); on phone 9 of them resolve to 12px, the 3 minor ones to none; on TV all resolve to none |
+| `backdrop-filter` rules that blur | 15 | 12 on desktop (3 of them are the lens add-on). On phone 6 apply, at 12px: the 3 minor surfaces resolve to none and the lens is desktop-only. On TV all resolve to none |
 | `box-shadow` rules with a ≥20px blur | 12 | 7 (all single open panels or the one details poster; 0 on repeated items). On phone/TV they resolve to 20px |
 | `will-change` rules | 1 | 0 |
 | Soft shadow per card | 14px (every card, every tier) | 6px desktop, none phone/TV |
