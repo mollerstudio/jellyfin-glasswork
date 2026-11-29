@@ -778,3 +778,57 @@ perf-count 0 failures, 0 will-change.
    visible and tappable.
 3. TV A–Z: letters ≥ 40px; D-pad to "#" scrolls the rail; ring not clipped.
 4. Desktop 1920×1080: all 27 letters inside the rail ("#" not cut).
+
+## Fix batch 6
+
+User report "menu items straight to the edge with no padding"; the live
+audit traced it to plugin sections in the main drawer. Code commit below
+(see `git log`). Version not bumped, nothing tagged.
+
+### 1. Drawer rows outside .drawerContent
+Jellyfin Enhanced injects `.jellyfinEnhancedSection` (`h3.sidebarHeader` +
+`a.lnkMediaFolder.navMenuOption` "Enhanced Panel", "Bookmarks") straight into
+the drawer paper. Our inset rule was `.drawerContent .navMenuOption`, and
+Enhanced's own padding (`.9em 0 .9em 2.4em`) won, so those rows were
+full-bleed, square on hover / selected, and clipped at the right edge.
+- 20-surfaces: `html body .mainDrawer .navMenuOption, html body
+  .MuiDrawer-paper .navMenuOption`: flex, border-box, `width: auto`,
+  `margin: 2px 8px`, 14px side padding, `--gw-radius-s`, `overflow: hidden`.
+  The label (`.navMenuOptionText`, a plugin's `.sectionName`, or any non-icon
+  span) is `min-width: 0` with ellipsis and nowrap. Heights come from the
+  existing rules (40px; 44px touch, 52px TV via `--gw-tap`). Vertical padding
+  is left to Jellyfin (Enhanced copies the native .9em).
+- Drawer `.sidebarHeader`s (native and plugin): `margin: 16px 8px 6px;
+  padding: 0 14px`, 13px / 600 / `--gw-text-3`, so the header lines up with
+  the row text.
+- Generic: any plugin that drops `.sidebarHeader` / `.navMenuOption` into
+  the drawer gets the same. addons/enhanced.css adds `!important` versions
+  scoped to `.jellyfinEnhancedSection` in case Enhanced's rules use it.
+Mock (phone, Enhanced's padding and `width: 100%` reproduced): native and
+Enhanced rows both 8→272px in a 280px drawer, both 46px tall, long label
+ellipsized; both headers' text at x 22, 13px.
+
+### 2. Phone drawer width
+≤600px: `.mainDrawer, .MuiDrawer-paper { width: 280px; max-width: 85vw }`
+(was 180px). Plain values, no min(). Desktop and TV untouched.
+
+### 3. Phone library toolbar
+≤600px: `html body header … > .MuiToolbar-root:not(:first-child) { height:
+auto; min-height: 56px; max-height: none }` (higher specificity than
+anything that could pin it), so the toolbar's box contains the wrapped stack.
+Mock: toolbar 66→188, stack 122→182.
+
+Unchanged and re-checked in the mocks: toolbar overlaps 0 at phone 390, TV
+960 / 1920, desktop 1920 / 1280; A–Z rail (phone letters fill the rail with
+47px hit areas, TV 40px letters with scrolling, desktop fits).
+Checks: build; baseline-check 0 failures; verify-minify identical;
+perf-count 0 failures, 13 blurring rules, 0 will-change.
+
+### Re-verify live
+1. Drawer (phone, desktop, TV): "Enhanced Panel" and "Bookmarks" are inset
+   rounded pills like Home, same height and icon-to-text spacing, hover /
+   selected rounded, nothing clipped; long labels end in "…"; the "Jellyfin
+   Enhanced" header lines up with "Libraries".
+2. Phone drawer about 280px wide (≤85vw); closed drawer fully hidden (no
+   strip peeking at the left edge).
+3. Phone library: the second toolbar's box contains the wrapped pill row.
