@@ -99,7 +99,7 @@
   --gw-rim-lo: inset 0 -1px 0 rgba(var(--gw-ink), .06);
   --gw-text-halo: 0 1px 2px rgba(255, 255, 255, .55);
   /* dark titles over a dark home backdrop: a soft base-coloured glow behind them */
-  --gw-title-halo: 0 0 2px rgba(var(--gw-base), .9), 0 0 12px rgba(var(--gw-base), .85);
+  --gw-title-halo: 0 0 2px rgb(var(--gw-base)), 0 0 6px rgba(var(--gw-base), .9), 0 0 16px rgba(var(--gw-base), .85);
 }
 
 /* ==========================================================================

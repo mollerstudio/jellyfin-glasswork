@@ -35,16 +35,17 @@
   }
   /* Menus, popovers, action sheets, login cards, streams panel: the thin-rim lens.
      A displacement is only visible if the pixels it moves are sharp, so the blur is tiny
-     (1px) and the tint carries legibility (60% raise) instead of the blur. The frosted
+     (1px) and the tint carries legibility (75% raise) instead of the blur. Was 60%:
+     text behind the user menu and the Media Bar title read through it. The frosted
      fallback stays 90% tint with the full --gw-backdrop (22px). */
   .layout-desktop :is(.MuiMenu-paper, .MuiPopover-paper, .MuiAutocomplete-paper, .actionSheetContent),
   html.layout-desktop body .je-as-panel-open,
   html.layout-desktop body:has(#loginPage:not(.hide)) :is(.manualLoginForm, #loginPage .readOnlyContent) {
-    background: var(--gw-sheen), rgba(var(--gw-raise), .6) !important;
+    background: var(--gw-sheen), rgba(var(--gw-raise), .75) !important;
     -webkit-backdrop-filter: var(--gw-lens-card) blur(1px) saturate(1.3) !important;
     backdrop-filter: var(--gw-lens-card) blur(1px) saturate(1.3) !important;
   }
-  /* Light theme: white glass at 60% let bright artwork (the Media Bar title) read
+  /* Light theme: white glass at 60-75% let bright artwork (the Media Bar title) read
      through the user menu. 85% keeps a visible lens rim and legible rows. */
   html[data-theme="light"].layout-desktop :is(.MuiMenu-paper, .MuiPopover-paper, .MuiAutocomplete-paper, .actionSheetContent),
   html[data-theme="light"].layout-desktop body .je-as-panel-open {
