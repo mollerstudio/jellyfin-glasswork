@@ -45,11 +45,13 @@
 .je-as-broadcast-result { color: var(--gw-text-2); }
 
 /* Review actions on the details page: neutral instead of the plugin's green */
-html body :is(.je-review-btn, .je-review-write-btn) {
+html body .je-review-btn,
+html body .je-review-write-btn {
   background: var(--gw-fill-2) !important; color: var(--gw-text) !important;
   border: 1px solid var(--gw-line-strong) !important; border-radius: 999px;
 }
-html body :is(.je-review-btn, .je-review-write-btn):hover { background: var(--gw-fill-3) !important; }
+html body .je-review-btn:hover,
+html body .je-review-write-btn:hover { background: var(--gw-fill-3) !important; }
 
 /* Active-streams panel: the plugin ships its own opaque styles, so these win by specificity. */
 html body .je-as-panel-open {
@@ -82,8 +84,10 @@ html body .card-hoverable .je-tag-host { z-index: 2; pointer-events: none; }
 
 /* Phone posters are narrow: the rating tags must not run into the watched check
    or count badge (top right). They wrap, and on phones stack in a column. */
-html body .cardScalable :is(.je-tag-host, .rating-overlay-container) { max-width: calc(100% - 40px); flex-wrap: wrap; }
+html body .cardScalable .je-tag-host,
+html body .cardScalable .rating-overlay-container { max-width: calc(100% - 40px); flex-wrap: wrap; }
 @media (max-width: 600px) {
-  html body .cardScalable :is(.je-tag-host, .rating-overlay-container) { flex-direction: column; align-items: flex-start; gap: 3px; }
+  html body .cardScalable .je-tag-host,
+  html body .cardScalable .rating-overlay-container { flex-direction: column; align-items: flex-start; gap: 3px; }
   html body .cardScalable .rating-tag { font-size: 10px; padding: 1px 5px; }
 }

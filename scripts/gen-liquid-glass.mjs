@@ -59,6 +59,18 @@ const css = `/*! Glasswork add-on: Liquid Glass (optional) ---------------------
     -webkit-backdrop-filter: var(--gw-lens-card) blur(1px) saturate(1.3) !important;
     backdrop-filter: var(--gw-lens-card) blur(1px) saturate(1.3) !important;
   }
+  /* Light theme: white glass at 60% let bright artwork (the Media Bar title) read
+     through the user menu. 85% keeps a visible lens rim and legible rows. */
+  html[data-theme="light"].layout-desktop :is(.MuiMenu-paper, .MuiPopover-paper, .MuiAutocomplete-paper, .actionSheetContent),
+  html[data-theme="light"].layout-desktop body .je-as-panel-open {
+    background: var(--gw-sheen), rgba(var(--gw-raise), .85) !important;
+  }
+  /* Never a lens or a blur over the playing video: in the player these panels
+     dock over the picture (60-player.css does the same for the frost). */
+  html.layout-desktop body:has(#videoOsdPage:not(.hide)) :is(.MuiMenu-paper, .MuiPopover-paper, .MuiAutocomplete-paper, .actionSheetContent, .je-as-panel-open) {
+    background: rgba(var(--gw-raise), .96) !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
   /* Halo flips with the theme (dark halo under light text, light halo under dark text). */
   .layout-desktop :is(.MuiMenuItem-root, .actionSheetMenuItem) { text-shadow: var(--gw-text-halo); }
   /* Player top bar: the back disc and the cast / SyncPlay / streams pill. Two small elements over video. */
