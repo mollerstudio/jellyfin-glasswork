@@ -9,15 +9,13 @@
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 .rating-tag {
-  background: rgba(10, 10, 12, .72); color: #fff;
-  border: 1px solid rgba(255, 255, 255, .14); border-radius: 6px;
+  background: rgba(var(--gw-scrim), .72); color: rgb(var(--gw-on-art));
+  border: 1px solid rgba(var(--gw-on-art), .14); border-radius: 6px;
   box-shadow: none; font-weight: 600;
 }
 .je-userreview-tag, .je-userreview-icon { color: var(--gw-text-2); }
 
-/* Header buttons added by Enhanced share the core glass-disc style; this just
-   recolours the "active streams" count badge from blue to ink. */
-.je-as-sup { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); font-weight: 700; }
+/* Header buttons added by Enhanced share the core glass-pill style (20-surfaces). */
 .je-as-active .je-as-icon { color: var(--gw-text); }
 
 /* Launcher panel */
@@ -46,16 +44,19 @@
 .je-as-broadcast-field-note { color: var(--gw-text-3); }
 .je-as-broadcast-result { color: var(--gw-text-2); }
 
-/* Review actions on the details page: neutral instead of green */
-.je-review-btn, .je-review-write-btn {
-  background: var(--gw-fill-2); color: var(--gw-text); border: 1px solid var(--gw-line-strong); border-radius: 999px;
+/* Review actions on the details page: neutral instead of the plugin's green */
+html body .je-review-btn,
+html body .je-review-write-btn {
+  background: var(--gw-fill-2) !important; color: var(--gw-text) !important;
+  border: 1px solid var(--gw-line-strong) !important; border-radius: 999px;
 }
-.je-review-btn:hover, .je-review-write-btn:hover { background: var(--gw-fill-3); }
+html body .je-review-btn:hover,
+html body .je-review-write-btn:hover { background: var(--gw-fill-3) !important; }
 
 /* Active-streams panel: the plugin ships its own opaque styles, so these win by specificity. */
 html body .je-as-panel-open {
   background: rgba(var(--gw-raise), .9) !important;
-  -webkit-backdrop-filter: blur(var(--gw-blur)); backdrop-filter: blur(var(--gw-blur));
+  -webkit-backdrop-filter: var(--gw-backdrop); backdrop-filter: var(--gw-backdrop);
   border: 1px solid var(--gw-line) !important; border-radius: var(--gw-radius-l) !important;
   box-shadow: var(--gw-edge), var(--gw-shadow) !important; padding: 14px !important; margin-top: 8px;
 }
@@ -80,3 +81,27 @@ html body .je-as-sup { background: rgb(var(--gw-ink)) !important; color: rgb(var
 
 /* Card rating tags (critic / TMDb) stay above the hover overlay: only the poster sits behind the effect */
 html body .card-hoverable .je-tag-host { z-index: 2; pointer-events: none; }
+
+/* Phone posters are narrow: the rating tags must not run into the watched check
+   or count badge (top right). They wrap, and on phones stack in a column. */
+html body .cardScalable .je-tag-host,
+html body .cardScalable .rating-overlay-container { max-width: calc(100% - 40px); flex-wrap: wrap; }
+@media (max-width: 600px) {
+  html body .cardScalable .je-tag-host,
+  html body .cardScalable .rating-overlay-container { flex-direction: column; align-items: flex-start; gap: 3px; }
+  html body .cardScalable .rating-tag { font-size: 10px; padding: 1px 5px; }
+}
+
+/* Drawer section ("Enhanced Panel", "Bookmarks"): Enhanced injects it straight
+   into the drawer paper, outside .drawerContent, with its own padding
+   (.9em 0 .9em 2.4em) and full-width rows. The core theme styles every drawer
+   row (20-surfaces); these win over Enhanced's own rules so the rows are the
+   same inset rounded pills as Home / Libraries (8px 14px padding, like the
+   native rows), and the header lines up with the native "Libraries" header. */
+html body .jellyfinEnhancedSection .navMenuOption {
+  margin: 2px 8px !important; padding: 8px 14px !important;
+  width: auto !important; max-width: none !important; box-sizing: border-box !important; border-radius: var(--gw-radius-s) !important;
+}
+html body .jellyfinEnhancedSection .sidebarHeader {
+  margin: 16px 8px 6px !important; padding: 0 16px !important; /* live: native "Libraries" text at x 24, Enhanced at 22 */ font-size: 13px !important; font-weight: 600 !important; color: var(--gw-text-3) !important;
+}

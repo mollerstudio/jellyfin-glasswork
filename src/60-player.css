@@ -18,7 +18,7 @@ html body .skinHeader.osdHeader {
   border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 html body .videoOsd-appBar {
-  min-height: var(--gw-header); padding-inline: var(--gw-inset); gap: 12px; align-items: center; color: #fff;
+  min-height: var(--gw-header); padding-left: var(--gw-inset); padding-right: var(--gw-inset); align-items: center; color: #fff;
 }
 .videoOsd-appBar > .MuiTypography-root { font-size: 15px; font-weight: 600; letter-spacing: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
 
@@ -33,41 +33,42 @@ html body .videoOsd-appBar > button.MuiIconButton-root:first-child {
   width: var(--gw-pill); height: var(--gw-pill); padding: 0; border-radius: 50%; box-sizing: border-box; flex: 0 0 auto;
 }
 html body .videoOsd-appBar > .MuiBox-root {
-  margin-left: auto; flex: 0 0 auto; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
+  margin-left: auto; flex: 0 0 auto; display: flex; align-items: center; padding: 4px; border-radius: 999px;
   width: auto; height: auto;
 }
-html body .videoOsd-appBar > .MuiBox-root :is(button, .MuiIconButton-root) {
+html body .videoOsd-appBar > .MuiBox-root button,
+html body .videoOsd-appBar > .MuiBox-root .MuiIconButton-root {
   width: var(--gw-b) !important; height: var(--gw-b) !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important;
   border-radius: 50% !important; color: rgba(255, 255, 255, .88); box-sizing: border-box;
   display: inline-flex; align-items: center; justify-content: center; position: relative;
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
-html body .videoOsd-appBar > .MuiBox-root :is(button, .MuiIconButton-root):hover { background: rgba(255, 255, 255, .16); color: #fff; }
-.videoOsd-appBar > .MuiBox-root :is(svg, i, .material-icons) { width: var(--gw-i); height: var(--gw-i); font-size: var(--gw-i); }
+html body .videoOsd-appBar > .MuiBox-root button:hover,
+html body .videoOsd-appBar > .MuiBox-root .MuiIconButton-root:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+.videoOsd-appBar > .MuiBox-root svg,
+.videoOsd-appBar > .MuiBox-root i,
+.videoOsd-appBar > .MuiBox-root .material-icons { width: var(--gw-i); height: var(--gw-i); font-size: var(--gw-i); }
 .videoOsd-appBar > .MuiBox-root .je-as-sup { position: absolute; top: 3px; right: 3px; }
 
 /* Bottom controls */
 html body .videoOsdBottom {
-  padding-inline: max(var(--gw-inset), env(safe-area-inset-left)) max(var(--gw-inset), env(safe-area-inset-right));
-  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  padding-left: var(--gw-inset); padding-right: var(--gw-inset); padding-bottom: 14px; /* no max()/env(): old TV browsers */
+  padding-left: max(var(--gw-inset), env(safe-area-inset-left, 0px)); padding-right: max(var(--gw-inset), env(safe-area-inset-right, 0px));
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
   background: linear-gradient(to top, rgba(0, 0, 0, .78), rgba(0, 0, 0, .34) 65%, transparent); color: #fff;
 }
 .videoOsdBottom .paper-icon-button-light {
   color: rgba(255, 255, 255, .85); border-radius: 50%;
   transition: background-color var(--gw-fast), color var(--gw-fast);
 }
-.videoOsdBottom .paper-icon-button-light:hover, .videoOsdBottom .paper-icon-button-light:focus-visible { color: #fff; background: rgba(255, 255, 255, .16); }
+html body .videoOsdBottom .paper-icon-button-light:focus { color: #fff; }
+html body .videoOsdBottom .paper-icon-button-light:hover, html body .videoOsdBottom .paper-icon-button-light.show-focus:focus { color: #fff; background: rgba(255, 255, 255, .16); }
+html body .videoOsdBottom .paper-icon-button-light:focus-visible { color: #fff; background: rgba(255, 255, 255, .16); }
 .videoOsdBottom .mdl-slider-background-lower { background: #fff; border-radius: 999px; }
 .videoOsdBottom .mdl-slider-background-upper { background: rgba(255, 255, 255, .26); border-radius: 999px; }
-.upNextContainer { color: #fff; }
 .osdTitle, .osdMediaInfo { text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
 .osdTimeText, .osdPosition, .osdDuration, .osdTextContainer { color: rgba(255, 255, 255, .82); font-variant-numeric: tabular-nums; }
 .osdPlayPause, .btnPause, .btnPlayPause { color: #fff; }
-
-.sliderBubble {
-  background: rgba(20, 20, 24, .9); color: #fff; border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, .12);
-}
 
 /* Now-playing bar (music) */
 .nowPlayingBar {
@@ -79,8 +80,13 @@ html body .videoOsdBottom {
 }
 .nowPlayingBarText, .nowPlayingBarSecondaryText { color: var(--gw-text-2); }
 
-/* Up-next + skip-intro buttons */
-.upNextContainer { background: var(--gw-glass-strong); border-radius: var(--gw-radius-l); border: 1px solid var(--gw-line); }
+/* Up-next + skip-intro buttons: over video, so OSD faux glass (white on dark in both themes) */
+.upNextContainer {
+  color: #fff; border-radius: var(--gw-radius-l); border: 1px solid rgba(255, 255, 255, .14);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(255, 255, 255, .06)), rgba(18, 18, 20, .86);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 16px rgba(0, 0, 0, .4);
+}
+.upNextDialog-countdownText { color: #fff; }
 .skipIntro button, .skip-button { background: rgba(20, 20, 24, .75); color: #fff; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; }
 
 /* The plugin tints its OSD streams button Jellyfin blue when active; keep it white like its neighbours */
@@ -90,7 +96,8 @@ html body .videoOsd-appBar .je-as-in-osd, html body .videoOsd-appBar .je-as-in-o
    cover the very controls it came from. Dock it above the control bar, on the right, instead. */
 body:has(#videoOsdPage:not(.hide)) .dialog.actionSheet {
   top: auto !important; left: auto !important; bottom: 108px !important;
-  right: max(var(--gw-inset), env(safe-area-inset-right)) !important;
+  right: var(--gw-inset) !important;
+  right: max(var(--gw-inset), env(safe-area-inset-right, 0px)) !important;
   transform-origin: bottom right;
 }
 body:has(#videoOsdPage:not(.hide)) .dialog.actionSheet .actionSheetContent { min-width: 260px; }
@@ -104,3 +111,94 @@ html body .sliderBubble {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 4px 14px rgba(0, 0, 0, .4);
 }
 .sliderBubble img, .sliderBubble .chapterThumbContainer { border-radius: 8px; }
+
+/* ---------------------------------------------------------------------------
+   Coverage: OSD popups, stats, chapters, SyncPlay (over video: fixed white)
+   --------------------------------------------------------------------------- */
+/* Volume / brightness popup */
+html body .iconOsd {
+  color: #fff; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .14);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 45%, rgba(255, 255, 255, .06)), rgba(18, 18, 20, .82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 16px rgba(0, 0, 0, .4);
+}
+.iconOsdIcon { color: #fff; }
+.iconOsdProgressOuter { background: rgba(255, 255, 255, .24); border-radius: 999px; overflow: hidden; }
+html body .iconOsdProgressInner { background: #fff; border-radius: 999px; }
+
+/* Playback stats overlay */
+html body .playerStats {
+  color: #fff; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(12, 12, 14, .86); box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.playerStats-stat-header { color: #fff; font-weight: 650; border-bottom-color: rgba(255, 255, 255, .14); }
+.playerStats-stat-label { color: rgba(255, 255, 255, .62); }
+.playerStats-stat-value { color: #fff; }
+.playerStats-closeButton { color: rgba(255, 255, 255, .8); border-radius: 50%; }
+.playerStats-closeButton:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+
+/* Chapter thumbnails (slider bubble and chapter cards) */
+.chapterThumbContainer { border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 18px rgba(0, 0, 0, .45); }
+.chapterThumb { border-radius: 10px 10px 0 0; }
+.chapterThumbTextContainer { background: rgba(12, 12, 14, .88); color: #fff; padding: 6px 10px; }
+.chapterThumbText { color: #fff; font-size: 13px; font-weight: 600; }
+.chapterThumbText-dim { color: rgba(255, 255, 255, .66); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* OSD poster: rounded, and off on phones where it crowds the controls */
+.osdPoster img, .osdPoster .cardImageContainer { border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 6px 18px rgba(0, 0, 0, .45); }
+@media (max-width: 600px) { html body .osdPoster { display: none; } }
+
+/* SyncPlay indicator */
+.syncPlayIconCircle { color: #fff; }
+
+/* Now-playing bar (music): controls, slider, artwork --------------------------- */
+.nowPlayingBar .nowPlayingImage, .nowPlayingBar .nowPlayingBarImage { border-radius: var(--gw-radius-s); box-shadow: var(--gw-hairline); background-color: var(--gw-fill-2); }
+.nowPlayingBar .mediaButton,
+.nowPlayingBar .paper-icon-button-light {
+  border-radius: 50%; color: var(--gw-text-2);
+  min-width: 40px; min-height: 40px; min-width: max(40px, var(--gw-tap)); min-height: max(40px, var(--gw-tap));
+  transition: background-color var(--gw-fast), color var(--gw-fast);
+}
+.nowPlayingBar .mediaButton:hover,
+.nowPlayingBar .paper-icon-button-light:hover { background: var(--gw-fill-2); color: var(--gw-text); }
+.nowPlayingBar .playPauseButton { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+.nowPlayingBar .playPauseButton:hover { background: rgba(var(--gw-ink), .88); color: rgb(var(--gw-base)); }
+.nowPlayingBarText > :first-child, .nowPlayingBarText .nowPlayingBarPrimaryText { color: var(--gw-text); font-weight: 600; }
+.nowPlayingBarTop .mdl-slider-background-lower, .nowPlayingBar .mdl-slider-background-lower { background: rgb(var(--gw-ink)); }
+.nowPlayingBarTop .mdl-slider-background-upper, .nowPlayingBar .mdl-slider-background-upper { background: var(--gw-fill-3); }
+.nowPlayingBar .nowPlayingBarUserDataButtons .ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
+.nowPlayingBarCurrentTime, .nowPlayingBar .nowPlayingBarPositionText { color: var(--gw-text-2); font-variant-numeric: tabular-nums; }
+
+/* Now Playing page (remote control) and queue */
+#nowPlayingPage .nowPlayingPageImage, #nowPlayingPage .nowPlayingImage { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); overflow: hidden; }
+#nowPlayingPage .nowPlayingPageTitle, #nowPlayingPage .nowPlayingTitle { color: var(--gw-text); font-weight: 650; letter-spacing: -.01em; }
+#nowPlayingPage .nowPlayingSecondaryText,
+#nowPlayingPage .nowPlayingArtist,
+#nowPlayingPage .nowPlayingAlbum { color: var(--gw-text-2); }
+#nowPlayingPage .positionTime,
+#nowPlayingPage .runtime { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+#nowPlayingPage .paper-icon-button-light { border-radius: 50%; min-width: 44px; min-height: 44px; min-width: max(44px, var(--gw-tap)); min-height: max(44px, var(--gw-tap)); }
+#nowPlayingPage .btnPlayPause { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); width: 64px; height: 64px; }
+#nowPlayingPage .btnPlayPause:hover { background: rgba(var(--gw-ink), .88); color: rgb(var(--gw-base)); }
+#nowPlayingPage .mdl-slider-background-lower { background: rgb(var(--gw-ink)); }
+#nowPlayingPage .mdl-slider-background-upper { background: var(--gw-fill-3); }
+#nowPlayingPage .playlistSection .listItem,
+#nowPlayingPage .remoteControlSection .listItem { border-radius: var(--gw-radius); }
+#nowPlayingPage .nowPlayingPageUserDataButtons .ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
+#nowPlayingPage .nowPlayingTabs, #nowPlayingPage .headerTabs { margin-top: 12px; margin-bottom: 12px; }
+
+/* ---------------------------------------------------------------------------
+   No blur over video (blur budget). Menus, popovers, action sheets and the
+   Enhanced streams panel blur on every other page, but in the player they dock
+   over the playing picture, where a backdrop-filter re-blurs every frame. Here
+   they are an opaque tinted panel instead; this also beats the lens add-on.
+   Needs :has(); browsers without it (old TV Chromium) are layout-tv, where
+   --gw-backdrop is already none.
+   --------------------------------------------------------------------------- */
+html body:has(#videoOsdPage:not(.hide)) .actionSheetContent,
+html body:has(#videoOsdPage:not(.hide)) .MuiPopover-paper,
+html body:has(#videoOsdPage:not(.hide)) .MuiMenu-paper,
+html body:has(#videoOsdPage:not(.hide)) .je-as-panel-open {
+  background: rgba(var(--gw-raise), .96) !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}

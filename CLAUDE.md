@@ -9,17 +9,21 @@ A monochrome glassmorphism theme for Jellyfin 12+. Plain CSS, no dependencies.
 1. No accent colour. Green, yellow and red are for success, warning and error only.
 2. No new `backdrop-filter` outside the allowed list in `DESIGN.md`. Cards, badges, rows and anything over video never blur.
 3. No underlines and no square hover boxes on text links or titles. Text brightens instead.
-4. Use `--gw-*` tokens. No hard-coded colours except in the player OSD (`60-player.css`).
+4. Use `--gw-*` tokens. No hard-coded colours except in the player OSD (`60-player.css`) and add-on rules drawn over artwork (Media Bar controls and text).
 5. Do not touch the `--jf-palette-*` remap in `00-tokens.css` without testing the whole UI.
 6. Never write `body:has(#legacyPage)` without `:not(.hide)`.
 7. Do not edit `addons/liquid-glass.css` by hand: edit `scripts/gen-liquid-glass.mjs` and run it.
 8. Do not edit `dist/`. It is generated.
+9. No `:is()`, `:where()` or bare `:has()` in anything TV or phone depends on: old TV Chromium drops the whole rule. Write plain selector lists; give `:has()` rules a fallback. The TV baseline is Chromium 68/69 (Tizen 5.5, webOS 5): see DESIGN "Browser baseline" and run `node scripts/baseline-check.cjs`.
 
 ## Build and release
 
 ```
 node scripts/gen-liquid-glass.mjs   # only if the lens changed
 node build.mjs                      # writes dist/*.css
+node scripts/verify-minify.cjs      # optional (Playwright): minified == source
+node scripts/perf-count.cjs dist/glasswork.css addons/*.css   # optional: fails on banned rules
+node scripts/baseline-check.cjs      # no deps: fails on old-engine breakage (DESIGN "Browser baseline")
 ```
 
 1. Bump `package.json`, add a `CHANGELOG.md` entry.
