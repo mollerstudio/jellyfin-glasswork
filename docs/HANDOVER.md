@@ -1,5 +1,12 @@
 # Glasswork handover (2026-12-08)
 
+## Update, later on 2026-12-08: TV rebuilt on Jellyfin's own layout
+- Branch `claude/project-thread-apaoxx` (PR #2, base polish/mobile-tv) contains all of batch 8 plus the TV rebuild: on layout-tv the theme only paints (DESIGN "TV: Jellyfin's layout, Glasswork's paint"; `scripts/tv-fence.mjs`).
+- The server Custom CSS is pinned to `@b972d07` (was `@7ed69f2`). Server: Daniel's LAN Jellyfin 12.4. Rollback: the same four lines at `@7ed69f2` or `@v0.1.8`.
+- Live-checked: desktop and phone identical to 7ed69f2; TV mode looks like stock Jellyfin TV in monochrome. Waiting on Daniel's Frame test.
+- Batch 8 items below about the TV header, A–Z rail and TV toolbar no longer apply.
+
+
 ## Where the code is
 - `main` = release v0.1.8 (`85a5aa4`).
 - `polish/mobile-tv`, tip `3afd1d1`: phases 1–5 and fix batches 1–8, 26 commits ahead of main. Draft PR https://github.com/mollerstudio/jellyfin-glasswork/pull/1. Not merged, tagged or version-bumped.
