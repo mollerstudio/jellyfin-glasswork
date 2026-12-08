@@ -1,0 +1,34 @@
+# Glasswork handover (2026-12-08)
+
+## Where the code is
+- `main` = release v0.1.8 (`85a5aa4`).
+- `polish/mobile-tv`, tip `3afd1d1`: phases 1–5 and fix batches 1–8, 26 commits ahead of main. Draft PR https://github.com/mollerstudio/jellyfin-glasswork/pull/1. Not merged, tagged or version-bumped.
+- `claude/wonderful-tesla-jjdxl2` is fully contained in polish/mobile-tv, so it is redundant.
+- docs/WORKLOG.md has one section per phase and batch, each with a re-verify list.
+- New on the branch: src/70-touch.css, src/80-tv.css, src/95-legacy.css (Chromium 68/69 TV fallbacks), and the check scripts scripts/baseline-check.cjs, verify-minify.cjs and perf-count.cjs. Run `node build.mjs` and all three after every change.
+
+## What the server is running
+- The Jellyfin server Custom CSS (Dashboard → Branding → "Custom CSS code") holds four @import lines pinned to `@7ed69f2` (batch 7). These are test pins, not a tag.
+- Rollback value: the same four lines at `@v0.1.8`: `@import url('https://cdn.jsdelivr.net/gh/mollerstudio/jellyfin-glasswork@v0.1.8/dist/<glasswork|mediabar|enhanced|liquid-glass>.min.css');`, one line per file.
+- 7ed69f2 passed every modern-engine check in Jellyfin's real TV and phone modes (localStorage.layout set before the page loads). Real TV mode renders the legacy markup: .skinHeader, .alphaPicker-fixed-right, button.card.
+- Batch 8 (`3afd1d1`) is NOT on the server yet. It fixes old-engine library content sitting under the toolbar at 601–1099px and drawer rows falling to 40px. It also slims the TV header at 960×540 (142 → 115px) and aligns the Enhanced drawer header. Tested on mocks only.
+
+## Open items, in order
+1. User device test of 7ed69f2: no answer yet.
+   - Frame TV: lag or card jump on focus, focus highlight, details poster and text side by side, no box behind the Media Bar, A–Z rail scrolls to Z, no overlaps in the library toolbar.
+   - Phone: drawer items spaced and aligned (Enhanced Panel, Bookmarks), library buttons inside the glass header, A–Z easy to tap, details info wraps, the "⋯" menu looks right.
+   - We also asked for the Frame's model year.
+2. Live-check 3afd1d1: real layouts plus the old-engine simulation, using the WORKLOG batch 8 re-verify list. If it passes, re-pin the server to it.
+3. Open risks:
+   - The phone header now grows with the wrapped toolbar. If Jellyfin offsets the page by the header height, the first card drops about 122px; if so, remove the extra 136px phone top padding.
+   - The TV A–Z rail relies on native focus scrolling, which Jellyfin's TV focus manager may suppress.
+   - Phase 4 class names came from memory of older jellyfin-web and may miss 12.4 markup.
+4. Release once the user is happy: PR ready, version bump, CHANGELOG, merge, tag, release. Then re-pin the server to the tag, never a SHA or @main.
+
+## How the user wants to work
+- The user is ONLY the tester. Never ask them to paste @import lines or change any CSS setting. You record the current server Custom CSS, swap the pin yourself, confirm the new files load, then give them only a short "what to look at on TV and phone" list.
+- Devices: a Samsung Frame TV (old Chromium 69 engine, legacy TV markup) and a phone.
+- Keep messages short and plain. Always say what was verified live and what was tested on mocks only.
+- Live testing and server changes need the user's computer (their Chrome, logged in to their Jellyfin). Attach it through Remote Control (list_computer_folders / request_computer_folder). If that's unavailable, say what is blocked; never fake a live check.
+- Sub-sessions are fine for large fix batches. Brief them fully, because they start cold.
+- Do not merge, tag or release without the user's go-ahead.
