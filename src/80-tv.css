@@ -1,170 +1,33 @@
 /* ==========================================================================
-   Glasswork — 80 TV (layout-tv: webOS, Tizen, Android TV, D-pad / remote)
+   Glasswork — 80 TV (layout-tv: Tizen, webOS, Android TV, D-pad / remote)
 
-   HARD RULE (DESIGN.md "TV focus"): moving focus causes no layout shift and
-   no expensive repaint. Focus may only change transform, opacity, outline or
-   box-shadow, plus an instant (untransitioned) fill or colour; never border,
-   padding, margin or size. Cards transition transform only (120ms); nothing
-   else animates. No will-change, no filter, no blurred shadow on focus.
+   PAINT ONLY. On TV Jellyfin's own TV layout is the base: its header, sizes,
+   spacing, rows, A-Z picker, details page, player and focus scaling are
+   untouched. Glasswork adds colour, the opaque glass tint (no blur, see
+   90-adaptive) and one monochrome focus ring.
 
-   OLD TV BROWSERS: webOS <= 22 and Tizen <= 6.5 run Chromium < 88, which drops
-   a WHOLE rule when its selector contains :is() or :where(), and Chromium < 105
-   drops :has(). So this file writes plain comma-separated selector lists, and
-   any rule that needs :has() has an unconditional fallback before it.
-   :not(.a):not(.b), :focus-within (Chromium 60+) are fine.
+   The build enforces this: scripts/tv-fence.mjs moves every layout
+   declaration (size, spacing, position, display, flex, transform, type size,
+   overflow, transitions ...) of the shared layers onto selectors that never
+   match layout-tv. Rules here may only paint: colour, background, border
+   colour, radius, box-shadow, outline, opacity. If something looks wrong on
+   TV, fix the paint here; do not add layout (eight batches of custom TV
+   layout did not hold up on a real Samsung Frame; stock Jellyfin did).
+
+   OLD TV BROWSERS (Chromium 68/69): plain selector lists only. No :is(),
+   :where(), :has() or :focus-visible in a list.
    ========================================================================== */
 
 .layout-tv {
-  --gw-tap: 52px;
-  --gw-b: 52px; --gw-i: 26px; --gw-pp: 4px;
-  /* Overscan: many TVs crop 3-5% of the picture. Gutters and the header keep
-     to a 5% / 4% title-safe area. */
-  --gw-tv-x: 5vw; --gw-tv-y: 4vh;
-  --gw-inset: var(--gw-tv-y);
-  --gw-gutter: var(--gw-tv-x);
   --gw-ring: 0 0 0 3px rgba(var(--gw-ink), .95);
   --gw-ring-halo: 0 0 0 6px rgba(var(--gw-base), .55);
 }
 
-/* 10-foot type scale ----------------------------------------------------------
-   Never smaller than Jellyfin's own TV layout or v0.1.8: card title >= 22px,
-   secondary >= 18px, section titles >= 32px, body 20px, meta >= 18px. */
-.layout-tv body { font-size: 20px; }
-.layout-tv .sectionTitle,
-.layout-tv .sectionTitle-cards { font-size: 32px; }
-.layout-tv .cardText { font-size: 22px; line-height: 1.35; }
-.layout-tv .cardText-secondary { font-size: 18px; }
-.layout-tv .MuiMenuItem-root,
-.layout-tv .actionSheetMenuItem,
-.layout-tv .navMenuOption,
-.layout-tv .listItemBodyText,
-.layout-tv .emby-tab-button { font-size: 21px; }
-html.layout-tv body .actionSheetContent .actionSheetMenuItem { font-size: 21px; }
-.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 20px; padding-left: 22px; padding-right: 22px; }
-.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
-.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { font-size: 18px; }
-.layout-tv .fieldDescription,
-.layout-tv .secondaryText,
-.layout-tv .listItemBodyText-secondary,
-.layout-tv .inputLabel,
-.layout-tv .selectLabel { font-size: 18px; }
-html.layout-tv body .MuiTooltip-tooltip { font-size: 18px; padding: 8px 14px; }
-
-/* Header: title-safe insets on both sides */
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:first-child { padding-left: var(--gw-tv-x); padding-right: var(--gw-tv-x); }
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { padding-left: var(--gw-tv-x); padding-right: var(--gw-tv-x); }
-
-/* Page gutters: Jellyfin's own padded-* helpers move to the safe area */
-.layout-tv .padded-left { padding-left: var(--gw-tv-x); }
-.layout-tv .padded-right { padding-right: var(--gw-tv-x); }
-.layout-tv .padded-bottom-page { padding-bottom: var(--gw-tv-y); }
-
-/* Controls: 52px minimum ------------------------------------------------------ */
-.layout-tv .emby-button,
-.layout-tv .raised,
-.layout-tv .button-flat,
-.layout-tv .button-submit,
-.layout-tv .paper-icon-button-light,
-.layout-tv .emby-tab-button { min-height: var(--gw-tap); }
-.layout-tv .paper-icon-button-light { min-width: var(--gw-tap); }
-.layout-tv .emby-input,
-.layout-tv .emby-select-withcolor,
-.layout-tv .MuiInputBase-root { min-height: var(--gw-tap); font-size: 20px; }
-/* A-Z picker: 27 letters must fit one column, so the box stays 40px; the 3px ring
-   plus its 6px halo makes the focused target 52px across. */
-.layout-tv .alphaPickerButton { min-width: 40px; min-height: 40px; font-size: 18px; }
-/* Library toolbar on TV (live: the view select 32px, the toolbar buttons 36px):
-   every control in the second toolbar is 52px tall, buttons at least 52 wide. */
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiButtonBase-root,
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiInputBase-root { height: var(--gw-tap); min-height: var(--gw-tap); box-sizing: border-box; }
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiButtonBase-root { min-width: var(--gw-tap); }
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiSelect-select { min-height: 0; display: flex; align-items: center; font-size: 18px; }
-@media (max-width: 1100px) {
-  html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root,
-  html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { font-size: 16px; }
-}
-/* A-Z rail on TV: inside the overscan safe area at the right gutter, from
-   under the library toolbar to the bottom safe line. 12.4 DOM: rail >
-   .MuiPaper-root > .MuiToggleButtonGroup-root > buttons. Letters are 52px
-   wide and at least 40px tall (they grow to 52px when the screen allows).
-   27 x 40px is taller than the space under the toolbars at 1080p, so the
-   rail scrolls vertically; focus scrolls the focused letter into view. The
-   rail's 10px padding and scroll-padding leave room for the 3px ring + 6px
-   halo, which a scroller would otherwise clip. The grid reserves the width. */
-/* Real TV mode renders the LEGACY rail: .alphaPicker.alphaPicker-fixed
-   .alphaPicker-fixed-right.alphaPicker-vertical(.alphaPicker-tv) >
-   .alphaPickerRow.alphaPickerRow-vertical > button.alphaPickerButton (no MUI
-   Paper; jellyfin-web only sets `bottom` on it and lets it grow with its
-   letters). So the RAIL itself is the bounded scroller for both markups:
-   max-height = the viewport minus its top and bottom offsets (plain calc in
-   vh, no min()), overflow-y auto.
-   Why the rail's rect sat at y 0 although its computed top was 185-228px:
-   jellyfin-web gives .alphaPicker `align-self: center`, and current Chromium
-   applies align-self to fixed / absolute boxes, centring a box taller than
-   the space between top and bottom over that space (it overflowed upwards
-   to 0). align-self: auto (50-pages) puts it back at `top`. */
-html.layout-tv .alphaPicker-fixed-right {
-  z-index: 5; right: var(--gw-tv-x); left: auto; -webkit-transform: none; transform: none;
-  top: calc(var(--gw-header) + var(--gw-tap) + 28px); bottom: var(--gw-tv-y); height: auto;
-  max-height: calc(100vh - var(--gw-header) - var(--gw-tap) - 28px - var(--gw-tv-y));
-  display: flex; flex-direction: column; box-sizing: border-box; min-height: 0;
-  overflow-x: hidden; overflow-y: auto; padding: 10px; scroll-padding-top: 10px; scroll-padding-bottom: 10px;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch;
-}
-html.layout-tv .alphaPicker-fixed-right::-webkit-scrollbar { display: none; }
-/* Every level between the rail and the letters fills the rail but never
-   shrinks below its letters, so the rail (not a child) overflows and scrolls. */
-html.layout-tv .alphaPicker-fixed-right > .MuiPaper-root,
-html.layout-tv .alphaPicker-fixed-right .MuiToggleButtonGroup-root,
-html.layout-tv .alphaPicker-fixed-right .alphaPickerRow {
-  -webkit-flex: 1 0 auto; flex: 1 0 auto; min-height: 0; display: flex; flex-direction: column; align-items: center;
-  overflow: visible; padding: 0; margin: 0;
-}
-html.layout-tv .alphaPicker-fixed-right > .MuiPaper-root { background: transparent; box-shadow: none; border: 0; border-radius: 0; }
-html.layout-tv .alphaPicker-fixed-right .MuiToggleButton-root,
-html.layout-tv .alphaPicker-fixed-right .alphaPickerButton {
-  -webkit-flex: 1 1 0; flex: 1 1 0; min-height: 40px; max-height: 52px; width: var(--gw-tap); min-width: var(--gw-tap); padding: 0; margin: 0; border: 0;
-  font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px;
-  -webkit-flex-shrink: 0; flex-shrink: 0; box-sizing: border-box;
-}
-/* Plain rule first: library grids on TV always reserve the rail's width (no
-   :has() needed; without a rail it is just a wider right gutter) */
-html.layout-tv .libraryPage .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }
-html.layout-tv .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,
-html.layout-tv .alphaPicker-fixed-right ~ * .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }
-html.layout-tv .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-right: calc(var(--gw-tv-x) + var(--gw-tap) + 36px); }
-.layout-tv #itemDetailPage .detailButton { width: 60px; height: 60px; }
-.layout-tv #itemDetailPage .detailButton .detailButton-content { width: 28px; height: 28px; }
-.layout-tv #itemDetailPage .btnPlay.detailButton { width: 72px; height: 72px; }
-.layout-tv #itemDetailPage .btnPlay.detailButton .detailButton-content { width: 34px; height: 34px; }
-
-/* No transitions on anything focus moves through: the fill / colour change on
-   focus is instant, so a D-pad step never waits on (or repaints during) a fade. */
-html.layout-tv .paper-icon-button-light,
-html.layout-tv .emby-tab-button,
-html.layout-tv .navMenuOption,
-html.layout-tv .listItem,
-html.layout-tv .MuiMenuItem-root,
-html.layout-tv .actionSheetMenuItem,
-html.layout-tv .MuiListItemButton-root,
-html.layout-tv .programCell,
-html.layout-tv .emby-input,
-html.layout-tv .emby-select-withcolor,
-html.layout-tv .detailButton,
-html.layout-tv .headerButton,
-html.layout-tv .searchfields-txtSearch,
-html.layout-tv .emby-button,
-html.layout-tv .sectionTitleTextButton,
-html.layout-tv .MuiButtonBase-root,
-html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { transition: none; }
-html.layout-tv body .actionSheetContent .actionSheetMenuItem { transition: none; }
-
-/* Focus ---------------------------------------------------------------------
-   Jellyfin's TV focus manager moves real DOM focus and adds .show-focus; it
-   does not trigger :focus-visible everywhere. So TV rings key off :focus. The
-   ring is a box-shadow (follows the radius on old webOS / Tizen Chromium, where
-   outline is square) plus a dark halo so it reads over bright artwork. */
+/* Focus ----------------------------------------------------------------------
+   Jellyfin's TV focus manager moves real DOM focus and adds .show-focus, so TV
+   rings key off :focus. The ring is a box-shadow (old Tizen / webOS draw
+   outline square) plus a dark halo so it reads over bright artwork. Jellyfin's
+   own focus scale on buttons stays: the ring scales with it. */
 html.layout-tv .emby-button:focus,
 html.layout-tv .emby-tab-button:focus,
 html.layout-tv .headerButton:focus,
@@ -177,178 +40,41 @@ html.layout-tv .emby-input:focus,
 html.layout-tv .emby-select-withcolor:focus,
 html.layout-tv .emby-textarea:focus,
 html.layout-tv .MuiInputBase-root:focus,
-html.layout-tv .button-submit:focus { outline: none; box-shadow: var(--gw-ring, 0 0 0 3px rgba(var(--gw-ink), .95)), var(--gw-ring-halo, 0 0 0 6px rgba(var(--gw-base), .55)); }
+html.layout-tv .button-submit:focus { outline: none; box-shadow: var(--gw-ring), var(--gw-ring-halo); }
+/* Fill on the focused control (Jellyfin's dark theme tints it blue) */
+html.layout-tv .emby-button:focus,
+html.layout-tv .emby-tab-button:focus,
+html.layout-tv .headerButton:focus,
+html.layout-tv .paper-icon-button-light:focus,
+html.layout-tv .alphaPickerButton:focus,
+html.layout-tv .sectionTitleTextButton:focus { background-color: var(--gw-fill-3); color: var(--gw-text); }
 /* Inputs: the ring alone shows focus; the border keeps its resting colour */
 html.layout-tv .emby-input:focus,
 html.layout-tv .emby-select-withcolor:focus,
 html.layout-tv .emby-textarea:focus { border-color: var(--gw-line); }
 
-/* Rows (menus, sheets, lists, drawer): inset ring plus the selected fill */
+/* Primary ink buttons: ink ring offset by a base gap so it shows against ink */
+html.layout-tv .button-submit:focus,
+html.layout-tv .detailButton.btnPlay:focus { background-color: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); box-shadow: 0 0 0 3px rgb(var(--gw-base)), 0 0 0 6px rgba(var(--gw-ink), .95); }
+
+/* Rows (menus, sheets, lists, drawer, settings): inset ring plus the selected fill */
 html.layout-tv .actionSheetMenuItem:focus,
 html.layout-tv .MuiMenuItem-root:focus,
 html.layout-tv .MuiListItemButton-root:focus,
 html.layout-tv .listItem:focus,
 html.layout-tv .navMenuOption:focus { outline: none; background: var(--gw-fill-3); box-shadow: inset 0 0 0 3px rgba(var(--gw-ink), .95); }
 
-/* Primary ink buttons keep an ink ring offset by a base gap so it is visible */
-html.layout-tv .button-submit:focus,
-html.layout-tv #itemDetailPage .btnPlay.detailButton:focus { box-shadow: 0 0 0 3px rgb(var(--gw-base)), 0 0 0 6px rgba(var(--gw-ink), .95); }
-
-/* Cards -----------------------------------------------------------------------
-   On Jellyfin 12.4 the .card has no tabindex: focus lands on the inner
-   a.cardImageContainer (or a card overlay button), so every card rule keys off
-   .card:focus-within (plus .card:focus for builds where the card is the button).
-   Only the poster box (.cardScalable) scales 4% and carries the one ring; the
-   text below stays put and sharp. The focused element itself draws nothing. */
-html.layout-tv .card:focus,
-html.layout-tv .card .cardImageContainer:focus,
-html.layout-tv .card .cardOverlayButton:focus,
-html.layout-tv .card .itemAction:focus,
-html.layout-tv .card a:focus,
-html.layout-tv .card button:focus { outline: none; box-shadow: none; }
-html.layout-tv .card,
-html.layout-tv .card * { transition: none !important; animation: none !important; }
-html.layout-tv .card .cardScalable { transition: transform 120ms linear !important; box-shadow: var(--gw-hairline); }
-html.layout-tv .card .cardBox { transform: none; }
-html.layout-tv .card:focus .cardScalable,
-html.layout-tv .card:focus-within .cardScalable { transform: scale(1.04); box-shadow: var(--gw-ring), var(--gw-ring-halo); }
+/* Cards: Jellyfin's own focus (its scale and its border on the card box) stays;
+   only the border's blue becomes ink. Border COLOUR only: its width is
+   Jellyfin's and never changes, so nothing moves. */
 html.layout-tv .card:focus .cardBox.visualCardBox,
-html.layout-tv .card:focus-within .cardBox.visualCardBox { box-shadow: none; background: var(--gw-fill-2); }
+html.layout-tv .card:focus .cardBox:not(.visualCardBox) .cardScalable,
+html.layout-tv .card:focus-within .cardBox.visualCardBox,
+html.layout-tv .card:focus-within .cardBox:not(.visualCardBox) .cardScalable { border-color: rgba(var(--gw-ink), .95); }
 html.layout-tv .card:focus .cardText-first,
 html.layout-tv .card:focus-within .cardText-first,
 html.layout-tv .card:focus .cardText-first a,
 html.layout-tv .card:focus-within .cardText-first a { color: rgb(var(--gw-ink)); }
-
-/* Card focus affordance without hover: a bottom scrim and, on playable items,
-   a play disc. Drawn as pseudo-elements on the poster (no DOM, no transition). */
-html.layout-tv .card:focus .cardScalable::before,
-html.layout-tv .card:focus-within .cardScalable::before {
-  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(to top, rgba(var(--gw-scrim), .55), rgba(var(--gw-scrim), 0) 45%);
-}
-html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([data-type="CollectionFolder"]):focus .cardScalable::after,
-html.layout-tv .card:not([data-isfolder="true"]):not([data-type="Person"]):not([data-type="CollectionFolder"]):focus-within .cardScalable::after {
-  content: ""; position: absolute; left: 50%; top: 50%; z-index: 3; pointer-events: none;
-  width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
-  background: rgb(var(--gw-on-art));
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath fill-rule='evenodd' d='M28 0a28 28 0 1 1 0 56a28 28 0 1 1 0-56zM23 18v20l16-10z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath fill-rule='evenodd' d='M28 0a28 28 0 1 1 0 56a28 28 0 1 1 0-56zM23 18v20l16-10z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-}
-
-/* The ring would be clipped by the row scroller: give rows room to show it */
-.layout-tv .emby-scroller { padding-top: 16px; padding-bottom: 16px; }
-
-/* Details page on TV --------------------------------------------------------
-   A stable two-column layout from 900px (Android / Fire TV report ~960x540 CSS
-   px). The wrapper is the containing block, so the poster sits at the left
-   gutter and the whole text column is padded past it: nothing overlaps, and
-   the poster scrolls with the page (absolute, not fixed: no per-frame
-   repaint). The poster is capped by height so it fits a 16:9 screen.
-   20 / 50 / 70's phone and tablet stacked rules are scoped to
-   html:not(.layout-tv), so this block is self-contained. */
-@media (min-width: 900px) {
-  .layout-tv { --gw-poster: 18vw; }
-  @supports (width: min(1px, 2px)) { .layout-tv { --gw-poster: min(18vw, 30vh); } }
-  html.layout-tv #itemDetailPage .detailPageWrapperContainer {
-    position: relative;
-    padding: 8vh var(--gw-tv-x) var(--gw-tv-y) calc(var(--gw-tv-x) + var(--gw-poster) + 48px);
-  }
-  /* Nothing between the wrapper and the poster may be a containing block */
-  html.layout-tv #itemDetailPage .detailPagePrimaryContainer,
-  html.layout-tv #itemDetailPage .detailPageSecondaryContainer,
-  html.layout-tv #itemDetailPage .detailPageContent,
-  html.layout-tv #itemDetailPage .detailRibbon,
-  html.layout-tv #itemDetailPage .detailImageContainer { position: static; transform: none; }
-  /* The wrapper owns the gutters: inner padded-* helpers would double them */
-  html.layout-tv #itemDetailPage .detailPagePrimaryContainer,
-  html.layout-tv #itemDetailPage .detailPageSecondaryContainer,
-  html.layout-tv #itemDetailPage .detailPageContent,
-  html.layout-tv #itemDetailPage .detailPagePrimaryContent,
-  html.layout-tv #itemDetailPage .detailRibbon { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0; margin-right: 0; width: auto; max-width: none; }
-  html.layout-tv #itemDetailPage .detailPagePrimaryContainer,
-  html.layout-tv #itemDetailPage .detailPageSecondaryContainer { display: block; }
-  html.layout-tv #itemDetailPage .detailRibbon {
-    background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
-    margin-top: 0; margin-bottom: 0; height: auto;
-    display: flex; flex-direction: column; align-items: flex-start;
-  }
-  html.layout-tv #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 100%; min-width: 0; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
-  html.layout-tv #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
-  html.layout-tv #itemDetailPage .detailSection { padding: 0; margin: 0; width: auto; max-width: none; }
-  html.layout-tv #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; width: 0; height: 0; margin: 0; padding: 0; }
-  html.layout-tv #itemDetailPage .detailImageContainer.hide-mobile .card {
-    position: absolute; left: var(--gw-tv-x); top: 8vh; right: auto; bottom: auto;
-    width: var(--gw-poster); height: auto; margin: 0; transform: none;
-  }
-  html.layout-tv #itemDetailPage .detailImageContainer .cardBox,
-  html.layout-tv #itemDetailPage .detailImageContainer .cardScalable { width: 100%; height: auto; margin: 0; }
-  html.layout-tv #itemDetailPage .detailLogo,
-  html.layout-tv #itemDetailPage .itemBackdrop { display: none; }
-}
-.layout-tv #itemDetailPage .itemName { font-size: 52px; text-shadow: none; }
-.layout-tv #itemDetailPage .itemMiscInfo { font-size: 20px; row-gap: 8px; flex-wrap: wrap; }
-.layout-tv #itemDetailPage .mediaInfoOfficialRating { font-size: 18px; }
-.layout-tv #itemDetailPage p.overview { font-size: 22px; line-height: 1.55; max-width: 60ch; }
-.layout-tv #itemDetailPage .detailsGroupItem { font-size: 20px; }
-.layout-tv #itemDetailPage .detailsGroupItem .label { flex-basis: 150px; width: 150px; }
-.layout-tv #itemDetailPage .trackSelections .selectLabel { font-size: 18px; }
-.layout-tv #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
-.layout-tv #itemDetailPage .itemTags,
-.layout-tv #itemDetailPage .itemExternalLinks { font-size: 18px; }
-
-/* Library pages: the second toolbar does not float over the posters. The grid
-   starts below both toolbars (unconditional, so old TV browsers without :has()
-   get it too). */
-html.layout-tv .libraryPage .itemsContainer.vertical-wrap { padding-top: calc(var(--gw-tap) + 48px); }
-/* (and the same where :has() exists, to beat 20-surfaces' 72px :has() rule) */
-html.layout-tv body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: calc(var(--gw-tap) + 48px); }
-/* A near-opaque band behind both toolbars, so posters never show through the
-   pills. No :has() (was header:has(> second toolbar), dropped by Chromium < 105):
-   the SECOND toolbar draws the band as a pseudo-element that reaches up past the
-   top of the screen, so it exists only when that toolbar exists. z-index -1
-   lands in the app bar's stacking context: above its own background, below
-   both toolbars' content. Opaque down to 48px above its bottom edge, then fades. */
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { position: relative; }
-html.layout-tv header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: -100vh; z-index: -1; pointer-events: none;
-  background: linear-gradient(to top, rgba(var(--gw-base), 0), rgba(var(--gw-base), .97) 48px);
-}
-
-/* Legacy header (real TV mode renders .skinHeader > .headerTop + .headerTabs).
-   jellyfin-web pulls the tabs up into the top row only from 100em (1600px):
-   below that they take a second row, and at 960x540 the header was 160px,
-   30% of the screen. At <= 1100px on TV the rows are tightened (top row
-   padding 2px, title margins 0, tab slider padding 2px, no extra margins):
-   about 57 + 58px.
-   Buttons and tabs stay 52px. The TV header is in normal flow
-   (jellyfin-web: .layout-tv .skinHeader { position: relative }), so the page
-   simply starts higher; nothing overlaps. 1080p is untouched. */
-@media (max-width: 1100px) {
-  html.layout-tv .skinHeader .headerTop { padding-top: 2px; padding-bottom: 2px; }
-  html.layout-tv .skinHeader .pageTitle { margin-top: 0; margin-bottom: 0; }
-  html.layout-tv .skinHeader .headerTabs { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
-  html.layout-tv .skinHeader .emby-tabs-slider { padding: 2px; }
-  html.layout-tv .skinHeader .headerButton { margin-top: 0; margin-bottom: 0; }
-}
-
-/* Header at Android / Fire TV size (about 960x540 CSS px): the full 20px labels
-   with icons did not fit (live: "Anime" cut, two links off screen). Up to
-   1100px the links drop their icons and use 17px type with 14px padding; at
-   960 CSS px the TV scales 2x, so that is still 34 physical px. Buttons stay
-   52px tall. The dock also still scrolls sideways (70-touch, <= 1099px) if a
-   server has more libraries than fit. */
-@media (max-width: 1100px) {
-  html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { font-size: 17px; padding-left: 12px; padding-right: 12px; }
-  html.layout-tv .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child) .MuiButton-startIcon { display: none; }
-  /* The home / logo link becomes a 52px logo disc (live: the "Jellyfin" label
-     alone took ~120px of a 494px dock). font-size 0 hides the text node. */
-  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root > a.MuiButton-root:first-child {
-    font-size: 0; padding-left: 0; padding-right: 0; width: var(--gw-b); min-width: var(--gw-b); justify-content: center;
-  }
-  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root > a.MuiButton-root:first-child .MuiButton-startIcon { margin: 0; }
-}
-
-/* No ambient motion on TV (the login drift needs :has(), so this is a no-op on
-   old browsers, which never start it) */
-.layout-tv body::before,
-.layout-tv body::after { animation: none; }
+/* The focused element inside a card draws nothing of its own */
+html.layout-tv .card .cardImageContainer:focus,
+html.layout-tv .card .itemAction:focus { outline: none; box-shadow: none; }

@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { tvFence } from "./scripts/tv-fence.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const read = (dir) =>
@@ -50,12 +51,13 @@ export const minify = (css) => {
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   mkdirSync(join(root, "dist"), { recursive: true });
-  const core = read("src").join("\n");
+  // tvFence keeps every layout declaration off layout-tv (scripts/tv-fence.mjs)
+  const core = tvFence(read("src").join("\n"));
   writeFileSync(join(root, "dist/glasswork.css"), banner + core);
   writeFileSync(join(root, "dist/glasswork.min.css"), banner + minify(core) + "\n");
 
   for (const f of readdirSync(join(root, "addons")).filter((f) => f.endsWith(".css"))) {
-    const css = readFileSync(join(root, "addons", f), "utf8");
+    const css = tvFence(readFileSync(join(root, "addons", f), "utf8"));
     writeFileSync(join(root, "dist", f.replace(".css", ".min.css")), minify(css) + "\n");
   }
   console.log("built dist/ (v" + version + ") —", (banner + minify(core)).length, "bytes minified core");

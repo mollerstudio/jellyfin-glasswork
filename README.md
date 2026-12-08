@@ -55,7 +55,7 @@ Tiers are automatic, using the layout class Jellyfin puts on `<html>`:
 | --- | --- |
 | Desktop | Full blur and saturation; liquid-glass lens if imported (Chromium) |
 | Phone / tablet (`layout-mobile`, ≤1099px, coarse pointer) | 12px blur on the header and open panels only, no saturation boost; library pills, cards and badges are faux glass; hairlines instead of card shadows; 44px touch targets; safe-area padding; no ambient motion |
-| TV (`layout-tv`) | No blur at all (`--gw-backdrop: none`), near-opaque surfaces, hairlines instead of shadows, 52px controls, 10-foot type, overscan-safe gutters; focus moves only `transform` and `box-shadow` (no layout shift, no lag per D-pad step) |
+| TV (`layout-tv`) | Jellyfin's own TV layout, untouched; Glasswork only recolours it. No blur at all (`--gw-backdrop: none`), near-opaque surfaces, a monochrome focus ring (`box-shadow`, no layout shift) |
 | No `backdrop-filter` support, or *reduce transparency* / *reduce motion* | Opaque fallback / no transitions |
 
 Plugin controls that ship their own blur (Media Bar buttons) are flattened by the add-on on every tier.

@@ -4,7 +4,7 @@
    desktop : full glass
    mobile  : lighter blur (smaller radius, no saturate) — phone GPUs
    tv      : no backdrop-filter at all; opaque tinted surfaces instead
-             (focus, sizes and layout for TV live in 80-tv.css)
+             (TV keeps Jellyfin's own layout; 80-tv.css paints its focus)
    Same file, same install line for every device.
    ========================================================================== */
 
