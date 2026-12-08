@@ -10,6 +10,8 @@ const pairs = [["dist/glasswork.css", "dist/glasswork.min.css"]];
 for (const f of fs.readdirSync(path.join(root, "addons")).filter((f) => f.endsWith(".css")))
   pairs.push([`addons/${f}`, `dist/${f.replace(".css", ".min.css")}`]);
 (async () => {
+  // addon sources go through the same TV fence as the build (dist/glasswork.css already has)
+  const { tvFence } = await import("./tv-fence.mjs");
   const browser = await chromium.launch(); const page = await browser.newPage();
   let bad = 0;
   for (const [a, b] of pairs) {
@@ -26,7 +28,7 @@ for (const f of fs.readdirSync(path.join(root, "addons")).filter((f) => f.endsWi
       const x = dump(A), y = dump(B); const d = [];
       for (let i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) d.push([x[i], y[i]]);
       return { n: x.length, d: d.slice(0, 3) };
-    }, [fs.readFileSync(path.join(root, a), "utf8"), fs.readFileSync(path.join(root, b), "utf8")]);
+    }, [a.startsWith("addons/") ? tvFence(fs.readFileSync(path.join(root, a), "utf8")) : fs.readFileSync(path.join(root, a), "utf8"), fs.readFileSync(path.join(root, b), "utf8")]);
     console.log(`${b}: ${r.n} rules, ${r.d.length ? "DIFFERS " + JSON.stringify(r.d) : "identical"}`);
     if (r.d.length) bad++;
   }

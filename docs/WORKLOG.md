@@ -971,3 +971,65 @@ perf-count 0 failures, 0 will-change.
 3. Real TV 960×540: header ≤ ~120px, tabs and buttons 52px, nothing
    overlaps; 1080p unchanged.
 4. Drawer: "Jellyfin Enhanced" header text x = "Libraries" (24).
+
+## TV rebuild: Jellyfin's TV layout as the base
+
+Daniel: the custom TV layout still did not work well on the Samsung Frame after
+eight fix batches, while stock Jellyfin's TV layout does. Decision (his): use
+stock Jellyfin as the TV base and add only light Glasswork styling.
+
+Why the batches kept missing: 80-tv.css was not the only thing reshaping TV.
+About 290 shared rules (header dock and pills, library toolbar, details
+layout, gap-to-margin compat, touch sizes) also matched layout-tv, and 80-tv
+then fought them, on an engine (Chromium 69) we could only simulate.
+
+### What changed
+- `scripts/tv-fence.mjs`, run by `build.mjs` on the core and every add-on:
+  each rule that does not target layout-tv is split into its paint
+  declarations (unchanged) and its layout declarations, which move to a copy
+  fenced with `:where(html:not(.layout-tv))`, which adds no specificity.
+  (First version used a bare `:not()` fence, +(0,2,0): the live check found it
+  revived theme rules Jellyfin used to beat, e.g. details track selects grew
+  50px. `:where()` keeps every cascade exact; Chromium < 88 drops the fenced
+  rules, which on TV is the intent.) Border shorthands split into width + style (layout)
+  and colour (paint). `verify-minify.cjs` fences add-on sources the same way;
+  `perf-count.cjs` no longer treats the fence as a TV rule.
+- `src/80-tv.css`: 354 → 85 lines, paint only: ring tokens, focus ring
+  (box-shadow) and fill on buttons, tabs, inputs, A–Z letters; inset ring on
+  rows; card focus border recoloured from Jellyfin blue to ink (Jellyfin's own
+  scale and border width kept).
+- Removed TV layout from `95-compat.css` (details margins, 52px tap sizes, toolbar
+  64px), `70-touch.css` (dock spacers), `addons/mediabar.css` (TV padding, type
+  sizes, 52px controls, dots, scrim pseudo-element). Media Bar on TV keeps: no
+  box behind the text, a text shadow, the focus ring, and 15px button spacing
+  as margins (the plugin's flex gap does nothing on Chromium 69).
+- DESIGN.md: "TV focus" replaced by "TV: Jellyfin's layout, Glasswork's paint".
+
+### Checked (mock, every selector in the stylesheet built as DOM, headless Chromium)
+- Desktop 1920 and phone 390 / tablet 900, dark and light, old build vs new:
+  identical computed layout and paint, except border colour on 79 boxes whose
+  border width is 0 (invisible).
+- layout-tv 1920 and 960, no theme vs new: no layout property differs except
+  the Media Bar button spacing above and widths / heights that follow from
+  the theme's font (Inter / system font instead of Jellyfin's).
+- build, verify-minify identical, baseline-check 0 failures, perf-count 0 failures.
+- Live, Daniel's server (12.4), old build (7ed69f2) vs new swapped in place,
+  every visible element's box and colours compared:
+  - desktop home, library, details: 0 differences (apart from the Media Bar's
+    animated backdrop);
+  - phone (layout-mobile, 500px) home, library, details: 0 differences.
+- Live, real TV layout (localStorage.layout = tv, 967px), no theme vs new:
+  same structure; boxes differ only by font metrics (narrower section titles,
+  one title no longer wrapping). Found and fixed by eye: header transparent
+  and the tab row a full-width pill (now opaque page-colour header, plain
+  tabs), and no visible card focus on 12.4 (the .card takes focus and only
+  Jellyfin's 7% scale showed; the poster now carries the ring). Checked:
+  home, card focus, details, action sheet, movies library.
+
+### Re-verify (live, real TV layout via localStorage.layout, and on the Frame)
+1. TV home, library, details, player, menus, settings look like stock
+   Jellyfin TV in layout, monochrome in colour; no blue anywhere.
+2. Focus ring visible on every focusable (buttons, tabs, rows, A–Z, cards),
+   no lag per D-pad step.
+3. Desktop and phone unchanged from 7ed69f2 (the fence raises layout rule
+   specificity; check no Jellyfin rule that used to win now loses).

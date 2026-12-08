@@ -59,7 +59,7 @@ The critic / TMDb tags on posters are part of the card: they stay in place and a
 
 ## Spacing rhythm
 
-- Menus, popovers and action sheets: **8px** inner padding on every side, **2px** between rows, rows at least 40px tall (44px on touch, 52px on TV), row radius 10px, row padding 9px 14px, icon-to-label gap 12px.
+- Menus, popovers and action sheets: **8px** inner padding on every side, **2px** between rows, rows at least 40px tall (44px on touch; TV keeps Jellyfin's own), row radius 10px, row padding 9px 14px, icon-to-label gap 12px.
 - Gap between a trigger and its menu: **8px visible**. The account menu hangs 8px under the avatar disc; menus anchored inside a toolbar pill (sort, filter) use 12px because the pill already adds 4px.
 - Page gutter: `--gw-gutter`. Header inset: `--gw-inset`.
 - Hover is a fill (`--gw-fill-2`), never a border or an underline.
@@ -71,27 +71,20 @@ The critic / TMDb tags on posters are part of the card: they stay in place and a
 - Hover on a row, pill or icon button: `--gw-fill-2`. Selected: `--gw-fill-3`. Primary or current page: ink fill.
 - Keyboard focus is always visible: a 2px ring at 90% ink (3:1 or better against any surface), on the element that takes the action, not on its container panel. Menu rows use an inset ring.
 - Motion is short (`--gw-fast` 150ms) and only answers an action. No entrance animations, no looping motion.
-- Touch targets are at least **44px on phone, tablet and any coarse pointer**, 52px on TV (header buttons too: `--gw-b` is 44px on a coarse pointer below 1100px). Where the visual must stay small (card title links, Media Bar dots, the A–Z rail), a transparent pseudo-element grows the hit area without moving the layout, never so far that two neighbours overlap (card title links: 44px tall, the title growing up over its own poster and the line under it growing down, 2px each towards each other; A–Z letters: the rail stacks above the grid (z-index 5) and runs from under the library toolbar to above the now-playing bar; the letters share that height (`flex: 1 1 0`, ≤ 32px), each with a 44px-wide hit area into the grid gutter and the full pitch tall; 27 × 32px does not fit any phone). Desktop keeps the designed sizes. One token does it: `--gw-tap` (0 on desktop, 44px touch, 52px TV); size rules write `max(<designed>, var(--gw-tap))`. Was 40px: 44px is the iOS / Material minimum and phone testing showed 32–38px controls were missed.
+- Touch targets are at least **44px on phone, tablet and any coarse pointer** (header buttons too: `--gw-b` is 44px on a coarse pointer below 1100px); TV keeps Jellyfin's own sizes. Where the visual must stay small (card title links, Media Bar dots, the A–Z rail), a transparent pseudo-element grows the hit area without moving the layout, never so far that two neighbours overlap (card title links: 44px tall, the title growing up over its own poster and the line under it growing down, 2px each towards each other; A–Z letters: the rail stacks above the grid (z-index 5) and runs from under the library toolbar to above the now-playing bar; the letters share that height (`flex: 1 1 0`, ≤ 32px), each with a 44px-wide hit area into the grid gutter and the full pitch tall; 27 × 32px does not fit any phone). Desktop keeps the designed sizes. One token does it: `--gw-tap` (0 on desktop, 44px touch, 52px TV); size rules write `max(<designed>, var(--gw-tap))`. Was 40px: 44px is the iOS / Material minimum and phone testing showed 32–38px controls were missed.
 - Phone header below 480px: library links collapse to icons and the dock scrolls sideways; `#randomItemButton`, `#je-active-streams` and `button[aria-label="SyncPlay"]` are hidden from the main header only (`header:not(.videoOsd-appBar)`), so the player keeps SyncPlay and streams. Cast and Search stay.
 - Viewport units: `dvh` for max-heights (with a `vh` fallback line first), `svh` for layout offsets (stable while the address bar moves). Bars, sheets, header and drawer pad with `env(safe-area-inset-*)`.
 
-## TV focus (hard rule)
+## TV: Jellyfin's layout, Glasswork's paint (hard rule)
 
-Reported on real TVs: themes that animate focus lag on every D-pad step (Abyss uses `transition: all .5s` on cards, full-viewport `filter: blur()` backdrops and staggered section animations). On `layout-tv`:
+On `layout-tv` the theme **never changes layout**. Jellyfin's own TV layout (header, sizes, spacing, rows, A–Z picker, details page, player, its focus scaling) is the base, because it works on real TVs and eight batches of custom TV layout did not (Samsung Frame, Tizen ≈ Chromium 69). Glasswork only paints it: colours, the opaque glass tint (no blur), radius, and one monochrome focus ring.
 
-- Moving focus causes **no layout shift and no expensive repaint**. Focus may change only `transform`, `opacity`, `outline` or `box-shadow`, plus an **instant** (untransitioned) fill or text colour. Never `border` (width or colour), `padding`, `margin`, `width`/`height` or `font-size` on focus.
-- Nothing focus moves through has a transition on TV (buttons, tabs, rows, menu items, guide cells, inputs, header and details buttons): `transition: none`. Every other transition names its properties. `transition: all` is banned everywhere.
-- Cards transition `transform` only, 120ms linear; everything else inside a card has no transition and no animation.
-- No `will-change` sprinkled on repeated elements, no `filter`, no blurred shadow on focus, no animations.
-- One focus ring per element. Cards: the poster box (`.cardScalable`) scales 4% and carries the ring; the text under it does not scale (stays sharp), and neither the card nor the focused anchor inside it draws anything. The ring is a `box-shadow` (3px ink + 6px base halo), because old webOS / Tizen Chromium draws `outline` square.
-- Jellyfin's TV focus manager uses real `:focus` (plus `.show-focus`), not always `:focus-visible`, so TV rings key off `.layout-tv …:focus`. On 12.4 the `.card` has no tabindex: focus lands on the inner `a.cardImageContainer` or an overlay button, so card rules use `.card:focus-within` (Chromium 60+), with `.card:focus` alongside.
-- **Old TV browsers.** See "Browser baseline" below: TV styling must work on Chromium 68/69. `perf-count.cjs` fails on `:is(`/`:where(` in a TV or phone rule; `baseline-check.cjs` fails on the rest.
-- Header at Android / Fire TV size (≤ 1100px wide in `layout-tv`, about 960 CSS px): library links drop their icons and use 17px type with 12px padding (34 physical px at the TV's 2× scale), the logo link becomes a 52px logo disc; buttons stay 52px and the 5% overscan inset stays. The dock still scrolls sideways if a server has more libraries than fit, and focus scrolls it: below 1100px the dock is `position: relative` (the links' offsetParent), start-aligned, and its side padding is two spacer pseudo-elements (10px on TV, room for the ring), because flex end padding is not scrollable overflow in older Chromium.
-- Library toolbar on TV: every control (chip, buttons, button groups, view select) is 52px tall. The A–Z rail sits at the right safe gutter between the toolbar and the bottom safe line; the 27 letters share that height (≤ 52px each), are 52px wide and take the normal ring; the grid reserves the rail's width.
-- Library pages on TV: a near-opaque band behind both toolbars, drawn by the **second** toolbar's `::before` (reaching up past the top of the screen), so it exists only when that toolbar does. No `:has()`.
-- Without hover, a focused card shows a bottom scrim and, on playable items, a play disc (pseudo-elements, no DOM).
-- 10-foot sizes never shrink below Jellyfin's own TV layout: controls ≥52px (`--gw-tap`), body 20px, card titles 22px, secondary and meta ≥18px, menu rows 21px, section titles 32px. Gutters and header respect a 5% / 4% overscan safe area (`--gw-tv-x`, `--gw-tv-y`).
-- Details from 900px wide (Android / Fire TV report about 960×540 CSS px): two columns, poster at the left gutter, text padded past it. The wrapper is the containing block and the poster scrolls with the page; the phone / tablet stacked rules are scoped to `html:not(.layout-tv)`.
+- **The build enforces it.** `scripts/tv-fence.mjs` (run by `build.mjs`) splits every rule that does not target `layout-tv`: paint declarations stay as written; layout declarations move to a copy whose selectors are fenced with `:where(html:not(.layout-tv))`. "Layout" means size, spacing, position, display, flex / grid, gap, transform, font-size, line-height, text-align, white-space, overflow, scroll, content, z-index, pointer-events, transitions and animations, and border **width and style**. A `border` shorthand is split: its colour stays paint, so on TV Jellyfin's own borders are recoloured but keep their width.
+- The fence sits inside `:where()`, so it adds **no** specificity: on desktop and phone every rule cascades exactly as written, against Jellyfin's CSS too (checked by computed-style diff, mock and live). Engines older than Chromium 88 drop `:where()` rules, so they get Jellyfin's layout with Glasswork's paint, exactly like TV. This is the one place `:where()` is allowed (CLAUDE rule 9).
+- So write shared rules as usual. **Never** write a layout declaration in a `.layout-tv` rule. `src/80-tv.css` holds the TV paint: focus rings, focus fills, card focus border colour. The one exception is the Media Bar button spacing (`addons/mediabar.css`), which restores the plugin's own 15px with margins because its flex `gap` does nothing on Chromium 69.
+- Focus: Jellyfin's TV focus manager uses real `:focus` (plus `.show-focus`), so TV rings key off `.layout-tv …:focus`. The ring is a `box-shadow` (3px ink + 6px base halo), because old webOS / Tizen Chromium draws `outline` square. Rows get an inset ring and `--gw-fill-3`. Cards keep Jellyfin's focus scale and focus border; only the border's colour becomes ink (`.card:focus-within` too, since the `.card` itself has no tabindex on 12.4).
+- No blur on TV (`--gw-backdrop: none`, 90-adaptive). No `will-change`, no `filter`, no `transition: all`.
+- If something looks wrong on TV, fix its paint in `80-tv.css`, or find the paint rule that causes it. Do not add layout.
 
 ## Browser baseline
 
@@ -136,7 +129,7 @@ One family (`--gw-font`, Inter with system fallbacks). Sentence case. 14px for m
 | `50-pages.css` | Details, settings, login, search, section titles |
 | `60-player.css` | Video OSD and the now-playing bar |
 | `70-touch.css` | Phone and tablet: hit sizes (`--gw-tap`), header fit, safe areas, details and library layout |
-| `80-tv.css` | TV (`layout-tv`): focus, 10-foot sizes, overscan, details layout |
+| `80-tv.css` | TV (`layout-tv`): paint only (focus rings, focus fills). Layout on TV is Jellyfin's own: see "TV: Jellyfin's layout, Glasswork's paint" |
 | `90-adaptive.css` | Performance tiers (blur, shadows) and OS preferences |
 | `95-compat.css` | Spacing without flex gap (every engine: `gap: 0` + child margins) and old-engine fallbacks (`max(…, --gw-tap)` as `--gw-tap` under `@supports not (inset: 0)`). See "Browser baseline" |
 | `addons/*.css` | Media Bar, Jellyfin Enhanced, liquid glass (optional imports) |
@@ -169,9 +162,9 @@ What each surface does per tier. **B** = blur (`--gw-backdrop`), **F** = faux gl
 
 | Surface | Desktop | Phone / tablet | TV | Notes |
 | --- | --- | --- | --- | --- |
-| Header dock, actions pill | B (+L) | B 12px | F | 44px buttons on phone, 52px on TV; icon dock and fewer plugin buttons below 480px; TV ≤ 1100px: text-only 17px links |
+| Header dock, actions pill | B (+L) | B 12px | F | 44px buttons on phone; icon dock and fewer plugin buttons below 480px; TV: Jellyfin's legacy header, recoloured |
 | Avatar / menu disc | F | F | F | |
-| Library toolbar pills, tab slider | B (+L) | F | F | Toolbar does not overlap row 1 on TV |
+| Library toolbar pills, tab slider | B (+L) | F | F | TV: Jellyfin's own toolbar and A–Z picker |
 | Menus, popovers, action sheets | B (+L) | B 12px | F | Rows 40 / 44 / 52px |
 | Dialogs | B | B 12px; full-screen opaque | F | Safe-area padding |
 | Drawer | B | B 12px | F | No border; safe-area padding |
@@ -190,7 +183,7 @@ What each surface does per tier. **B** = blur (`--gw-backdrop`), **F** = faux gl
 2. Does it add a `backdrop-filter`? Check the budget table.
 3. Is it correct in light theme (swap `data-theme`)?
 4. Does it hold on phone width (390), tablet (820) and TV (`layout-tv`)? Check the surface × tier matrix above.
-4b. On TV: does focus change only `transform` / `box-shadow` / `outline` / `opacity`? Is every transition named?
+4b. On TV: is it paint only? A layout declaration in a `.layout-tv` rule is a bug (see "TV: Jellyfin's layout, Glasswork's paint"). Is every transition named?
 5. Does it hover, focus and press correctly without an underline, a box or an outline on the wrong element?
 6. Does a plugin override it? Test with Media Bar and Jellyfin Enhanced enabled.
 7. Run `node build.mjs` and `node scripts/baseline-check.cjs`, load the build, open every menu you touched, then tag a release.

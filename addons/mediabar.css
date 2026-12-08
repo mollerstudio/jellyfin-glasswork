@@ -55,7 +55,7 @@ html:root.sspure-marquee {
   #slides-container .play-button, #slides-container .dot { transition: none; }
 }
 
-/* Phone and TV: the plugin's slide card blurs the animated backdrop behind it (20px).
+/* Phone: the plugin's slide card blurs the animated backdrop behind it (20px).
    That is the main source of jank on mobile GPUs and is invisible on TV, so use a
    scrim instead and keep the meta line from wrapping over itself.
    No box at all: a background on .slide-content itself always ends in a hard
@@ -63,40 +63,39 @@ html:root.sspure-marquee {
    a pseudo-element much larger than the text block, a closest-side ellipse that
    reaches zero before it reaches any edge of its own box, so no edge is ever
    visible. Behind the text (z-index -1 inside the isolated block). */
-.layout-mobile #slides-container .slide-content,
-.layout-tv #slides-container .slide-content {
+.layout-mobile #slides-container .slide-content {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
   overflow: visible !important; isolation: isolate;
 }
-.layout-mobile #slides-container .slide-content::before,
-.layout-tv #slides-container .slide-content::before {
+.layout-mobile #slides-container .slide-content::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
-  top: -45%; right: -40%; bottom: -35%; left: -35%;
+  top: -40%; right: -25%; bottom: -30%; left: -25%;
   background: radial-gradient(closest-side, rgba(var(--gw-scrim), .72), rgba(var(--gw-scrim), .5) 45%, rgba(var(--gw-scrim), .18) 75%, rgba(var(--gw-scrim), 0));
 }
-.layout-mobile #slides-container .slide-content::before { top: -40%; right: -25%; bottom: -30%; left: -25%; }
-.layout-tv #slides-container .slide-content { padding-left: var(--gw-tv-x, 5vw) !important; }
 .layout-mobile #slides-container .plot,
 .layout-mobile #slides-container .tagline,
 .layout-mobile #slides-container .spec-item,
 .layout-mobile #slides-container .spec-line { text-shadow: 0 1px 3px rgba(var(--gw-scrim), .6); }
+/* TV: the plugin's own layout and sizes (Glasswork paints only, see 80-tv.css).
+   No box behind the text (the plugin's glass box read as a dark rectangle on
+   TV): the text keeps a shadow instead. Controls get the ring on focus
+   (box-shadow only) and no transitions. */
+.layout-tv #slides-container .slide-content {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+}
+.layout-tv #slides-container .title,
 .layout-tv #slides-container .plot,
 .layout-tv #slides-container .tagline,
 .layout-tv #slides-container .spec-item,
-.layout-tv #slides-container .spec-line { text-shadow: 0 1px 3px rgba(var(--gw-scrim), .6); }
-.layout-tv #slides-container .plot { font-size: 20px; line-height: 1.5; }
-.layout-tv #slides-container .spec-item, .layout-tv #slides-container .spec-line { font-size: 18px; }
-/* TV controls: 52px, ring on focus (box-shadow only), no transitions */
+.layout-tv #slides-container .spec-line { text-shadow: 0 1px 3px rgba(var(--gw-scrim), .8), 0 0 12px rgba(var(--gw-scrim), .6); }
 .layout-tv #slides-container .play-button,
 .layout-tv #slides-container .detail-button,
 .layout-tv #slides-container .favorite-button,
 .layout-tv #slides-container .arrow,
-.layout-tv #slides-container .ss-chrome { min-height: var(--gw-tap); transition: none; }
-.layout-tv #slides-container .detail-button,
-.layout-tv #slides-container .favorite-button,
-.layout-tv #slides-container .arrow,
-.layout-tv #slides-container .ss-chrome { min-width: var(--gw-tap); }
+.layout-tv #slides-container .ss-chrome,
+.layout-tv #slides-container .dot { transition: none; }
 .layout-tv #slides-container .play-button:focus,
 .layout-tv #slides-container .detail-button:focus,
 .layout-tv #slides-container .favorite-button:focus,
@@ -105,12 +104,6 @@ html:root.sspure-marquee {
 .layout-tv #slides-container .dot:focus {
   outline: none; box-shadow: 0 0 0 3px rgb(var(--gw-scrim)), 0 0 0 6px rgb(var(--gw-on-art));
 }
-/* Dots: visible at 10 feet, 52px tall hit area, and the slideshow keeps clear of
-   the next section's heading. */
-.layout-tv #slides-container .dot { position: relative; height: 12px; min-width: 12px; transition: none; }
-.layout-tv #slides-container .dot.active { min-width: 32px; }
-.layout-tv #slides-container .dot::after { content: ""; position: absolute; top: -20px; right: -6px; bottom: -20px; left: -6px; }
-.layout-tv #slides-container { margin-bottom: 56px; }
 .layout-mobile #slides-container .spec-line { flex-wrap: wrap; row-gap: 4px; }
 .layout-mobile #slides-container .spec-item { white-space: nowrap; }
 
@@ -161,6 +154,10 @@ html body #slides-container .slide-content .button {
    they touched. Margins instead (the dots already use margins). */
 html body #slides-container .button-container { gap: 0; }
 html body #slides-container .button-container > :not(.hide) ~ * { margin-left: 15px; }
+/* The build keeps layout rules off TV (scripts/tv-fence.mjs), so TV states
+   this one fix itself: it restores the plugin's own spacing, nothing more. */
+html.layout-tv body #slides-container .button-container { gap: 0; }
+html.layout-tv body #slides-container .button-container > :not(.hide) ~ * { margin-left: 15px; }
 
 /* Light theme: the home rows start at --slideshow-content-top (65vh), over the
    lower third of the slideshow image, so dark section titles ("Continue

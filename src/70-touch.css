@@ -40,14 +40,12 @@ a, button, input, select, textarea, label, summary, [role="button"], .emby-butto
      unreachable start side, and give it a real 12px end spacer: flex end
      padding is not scrollable overflow in older Chromium, so the last link's
      focus ring had nowhere to scroll to. So the side padding moves into two
-     spacer pseudo-elements (same look when nothing overflows); on TV they are
-     10px, room for the 3px ring + 6px halo at either end. Main header dock
+     spacer pseudo-elements (same look when nothing overflows); (TV keeps
+     Jellyfin's own header layout.) Main header dock
      only: the library toolbar's centre pill is absolutely positioned. */
   header .MuiToolbar-root:first-child > .MuiStack-root { position: relative; justify-content: flex-start; padding-left: 0; padding-right: 0; }
   header .MuiToolbar-root:first-child > .MuiStack-root::before,
   header .MuiToolbar-root:first-child > .MuiStack-root::after { content: ""; flex: 0 0 var(--gw-pp); align-self: stretch; }
-  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root::before,
-  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root::after { flex-basis: 10px; }
   header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { flex: 0 0 auto; white-space: nowrap; }
 }
 /* Very narrow phones: library links collapse to their icons (the active one stays
