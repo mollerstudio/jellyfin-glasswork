@@ -4,6 +4,7 @@
    desktop : full glass
    mobile  : lighter blur (smaller radius, no saturate) — phone GPUs
    tv      : no backdrop-filter at all; opaque tinted surfaces instead
+             (focus, sizes and layout for TV live in 80-tv.css)
    Same file, same install line for every device.
    ========================================================================== */
 
@@ -11,24 +12,26 @@
 .layout-mobile {
   --gw-blur: 12px;
   --gw-saturate: 1;
+  --gw-backdrop-minor: none;   /* library pills and tab slider: faux glass */
 }
-.layout-mobile .cardBox { transition: none; }
 
-/* TV: remove every backdrop-filter and use near-opaque fills */
-.layout-tv {
+/* Coarse pointers (tablets, touch laptops): the minor surfaces are faux glass too */
+@media (pointer: coarse) { :root { --gw-backdrop-minor: none; } }
+
+/* TV: remove every backdrop-filter and use near-opaque fills.
+   html:root.layout-tv out-ranks :root[data-theme="light"] (00-tokens), so the
+   light theme keeps the opaque TV surfaces. */
+html:root.layout-tv {
   --gw-backdrop: none;
+  --gw-backdrop-minor: none;
   --gw-glass: rgba(var(--gw-raise), .92);
   --gw-glass-strong: rgba(var(--gw-raise), .96);
   --gw-radius: 10px;
 }
-.layout-tv .cardBox { transition: transform var(--gw-fast) linear; }
-.layout-tv .card:focus .cardBox { transform: scale(1.04); }
-.layout-tv .card-hoverable:hover .cardBox { transform: none; }
-.layout-tv .cardScalable { box-shadow: 0 0 0 1px var(--gw-line); }
 
 /* Browsers without backdrop-filter get the same opaque fallback */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root {
+  html:root:root {
     --gw-glass: rgba(var(--gw-raise), .94);
     --gw-glass-strong: rgba(var(--gw-raise), .97);
   }
@@ -36,7 +39,7 @@
 
 /* OS-level preferences */
 @media (prefers-reduced-transparency: reduce) {
-  :root {
+  html:root:root {
     --gw-backdrop: none;
     --gw-glass: rgba(var(--gw-raise), .97);
     --gw-glass-strong: rgb(var(--gw-raise));
@@ -54,10 +57,76 @@
 @media (hover: none), (pointer: coarse) {
   .emby-scrollbuttons, .emby-scrollbutton { display: none !important; }
 }
+.layout-mobile .emby-scrollbuttons, .layout-mobile .emby-scrollbutton { display: none !important; }
 
-/* TV / remote: a large, unmistakable focus ring on whatever the D-pad selects */
-.layout-tv :is(.card, .emby-button, .MuiButtonBase-root, .listItem, .navMenuOption, .paper-icon-button-light, .detailButton):focus-visible {
-  outline: 3px solid rgba(var(--gw-ink), .95) !important;
-  outline-offset: 3px;
+
+/* ---------------------------------------------------------------------------
+   Performance tiers: shadows, masks, ambient motion
+   --------------------------------------------------------------------------- */
+/* Phone and TV: no soft shadows on repeated items. Cards, rows and list images
+   get the hairline only; panel shadows are tighter. */
+.layout-mobile, .layout-tv {
+  --gw-shadow: 0 8px 20px rgba(0, 0, 0, .34);
+  --gw-shadow-s: 0 2px 6px rgba(0, 0, 0, .24);
 }
-.layout-tv .card:focus-visible .cardScalable { box-shadow: 0 0 0 3px rgba(var(--gw-ink), .95), 0 12px 32px rgba(0, 0, 0, .5); }
+:root[data-theme="light"].layout-mobile,
+:root[data-theme="light"].layout-tv {
+  --gw-shadow: 0 8px 20px rgba(30, 30, 50, .14);
+  --gw-shadow-s: 0 2px 6px rgba(30, 30, 50, .1);
+}
+.layout-mobile .cardScalable, .layout-tv .cardScalable,
+.layout-mobile .listItemImage, .layout-tv .listItemImage,
+.layout-mobile #itemDetailPage .detailImageContainer .cardScalable,
+.layout-tv #itemDetailPage .detailImageContainer .cardScalable { box-shadow: var(--gw-hairline); }
+.layout-mobile .countIndicator, .layout-tv .countIndicator,
+.layout-mobile .fullSyncIndicator, .layout-tv .fullSyncIndicator,
+.layout-mobile .mediaSourceIndicator, .layout-tv .mediaSourceIndicator,
+.layout-mobile .playedIndicator, .layout-tv .playedIndicator {
+  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .38), inset 0 0 0 1px rgba(var(--gw-ink), .16);
+}
+.layout-mobile .visualCardBox, .layout-tv .visualCardBox { box-shadow: none; }
+
+/* will-change: the theme sets none, but Jellyfin and the plugins leave it on
+   repeated elements and the header (about 30 live layers on home). On phone and
+   TV every one is a GPU layer kept in memory, so release them (not the row
+   scrollers: Jellyfin's TV scroller moves .scrollSlider by transform). Media Bar's
+   inactive slides are released in addons/mediabar.css. The player is left alone. */
+.layout-mobile .card, .layout-tv .card,
+.layout-mobile .cardBox, .layout-tv .cardBox,
+.layout-mobile .cardScalable, .layout-tv .cardScalable,
+.layout-mobile .cardImageContainer, .layout-tv .cardImageContainer,
+.layout-mobile .cardOverlayContainer, .layout-tv .cardOverlayContainer,
+.layout-mobile .lazy, .layout-tv .lazy,
+.layout-mobile .skinHeader, .layout-tv .skinHeader,
+.layout-mobile header.MuiAppBar-root, .layout-tv header.MuiAppBar-root,
+.layout-mobile .backdropContainer, .layout-tv .backdropContainer,
+.layout-mobile .backgroundContainer, .layout-tv .backgroundContainer { will-change: auto !important; }
+
+/* Details hero: the scroll-driven, masked full-viewport backdrop is a desktop
+   effect. Phone and TV get a static gradient over the backdrop instead (no mask
+   layer, no per-scroll animation). */
+/* (The masked hero itself needs :has(), so old browsers never get it; these
+   overrides only have to beat it where :has() exists.)
+   Old engines (no :has(), Chromium < 105): the plain fallback is 10-base's
+   unconditional `.backgroundContainer.withBackdrop` 80% dim, so the details
+   text still sits on a dimmed backdrop; it is flat instead of this gradient.
+   There is no plain selector for "the details page is showing" outside the
+   page itself (the backdrop is a sibling of the pages), and an unconditional
+   gradient would also hit every other page with a backdrop. */
+.layout-mobile body:has(#itemDetailPage:not(.hide)) .backdropContainer,
+.layout-tv body:has(#itemDetailPage:not(.hide)) .backdropContainer {
+  -webkit-mask-image: none; mask-image: none; animation: none;
+}
+.layout-mobile body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop,
+.layout-tv body:has(#itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop {
+  background: linear-gradient(to bottom, rgba(var(--gw-base), .3), rgba(var(--gw-base), .78) 45%, rgb(var(--gw-base)) 72%);
+}
+
+/* Login glow: still on phones (no drift) as well as TV */
+.layout-mobile body:has(#loginPage:not(.hide))::before,
+.layout-mobile body:has(#loginPage:not(.hide))::after { animation: none; }
+
+/* Spinners: never animate while hidden */
+.mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__layer, .mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__circle, .mdl-spinner:not(.mdlSpinnerActive) .mdl-spinner__circle-clipper,
+.hide .mdl-spinner .mdl-spinner__layer, .hide .mdl-spinner .mdl-spinner__circle, .hide .mdl-spinner .mdl-spinner__circle-clipper,
+.docspinner.hide .mdl-spinner__layer, .docspinner.hide .mdl-spinner__circle, .docspinner.hide .mdl-spinner__circle-clipper { animation: none !important; }

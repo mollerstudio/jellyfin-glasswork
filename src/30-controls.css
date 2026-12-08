@@ -85,9 +85,74 @@ progress { background: var(--gw-fill-3); border-radius: 99px; }
 .itemSelectionPanel, .selectionCommandsPanel {
   background: var(--gw-glass-strong); color: var(--gw-text); border: 1px solid var(--gw-line);
 }
-.upNextDialog-countdownText { color: var(--gw-text); }
 
 /* Field rhythm: selects and inputs share height and label gap */
-.emby-select-withcolor, .emby-input:not(.searchfields-txtSearch) { min-height: 44px; padding-inline: 14px; }
+.emby-select-withcolor, .emby-input:not(.searchfields-txtSearch) { min-height: 44px; padding-left: 14px; padding-right: 14px; }
 .selectContainer, .inputContainer { margin-bottom: 20px; }
 .selectLabel, .inputLabel { margin-bottom: 6px; font-size: 13px; }
+
+/* ---------------------------------------------------------------------------
+   Coverage: legacy controls Jellyfin still renders (settings, plugin pages)
+   --------------------------------------------------------------------------- */
+
+/* Jellyfin's dark theme tints focused icon buttons, flat buttons and tabs blue */
+html body .paper-icon-button-light:focus,
+html body .button-flat:focus,
+html body .emby-tab-button:focus { color: var(--gw-text); }
+html body .paper-icon-button-light:focus:not(:disabled) { background-color: var(--gw-fill-2); }
+html body .button-link:focus { color: var(--gw-text); }
+
+/* Legacy toggles (emby-toggle = .mdl-switch): ink track when on, quiet when off */
+.mdl-switch__track { background: var(--gw-fill-3); opacity: 1; box-shadow: inset 0 0 0 1px var(--gw-line); }
+.mdl-switch__thumb { background: rgb(var(--gw-ink)); box-shadow: 0 1px 3px rgba(var(--gw-scrim), .3); }
+.mdl-switch__input:not(:checked) ~ .mdl-switch__trackContainer .mdl-switch__thumb { background: var(--gw-text-2); }
+html body .mdl-switch__input:checked ~ .mdl-switch__trackContainer .mdl-switch__track { background: rgba(var(--gw-ink), .9); box-shadow: none; }
+html body .mdl-switch__input:checked ~ .mdl-switch__trackContainer .mdl-switch__thumb { background: rgb(var(--gw-base)); box-shadow: inset 0 0 0 2px rgb(var(--gw-ink)); }
+.mdl-switch__focus-helper { background: transparent; }
+.mdl-switch__input:focus-visible ~ .mdl-switch__trackContainer .mdl-switch__track { box-shadow: 0 0 0 2px rgb(var(--gw-base)), 0 0 0 4px rgba(var(--gw-ink), .9); }
+.mdl-switch__label, .toggleButtonLabel { color: var(--gw-text); }
+.mdl-switch { min-height: 32px; min-height: max(32px, var(--gw-tap)); }
+
+/* Radios */
+html body .mdl-radio__outer-circle { border-color: var(--gw-line-strong); }
+html body .mdl-radio__button:checked + .mdl-radio__label + .mdl-radio__outer-circle { border-color: rgb(var(--gw-ink)); }
+html body .mdl-radio__inner-circle { background: rgb(var(--gw-ink)); }
+
+/* Plain checkboxes: label rows are full-height touch targets */
+.checkboxContainer .emby-checkbox-label, .checkboxList .emby-checkbox-label { min-height: 28px; min-height: max(28px, var(--gw-tap)); display: inline-flex; align-items: center; }
+.checkboxLabel { color: var(--gw-text); }
+.checkboxContainer .fieldDescription { margin-top: 2px; }
+.checkboxOutline { background: var(--gw-fill-1); transition: background-color var(--gw-fast), border-color var(--gw-fast); }
+
+/* Select chevron */
+.selectArrowContainer, .selectArrow { color: var(--gw-text-2); }
+.emby-select-withcolor:focus + .selectArrowContainer .selectArrow { color: var(--gw-text); }
+
+/* Progress rings (sync, downloads, recording progress) */
+.progressring-bg { stroke: var(--gw-fill-3); }
+.progressring-spiner, .progressring-spinner { stroke: rgb(var(--gw-ink)); }
+.progressring-text { color: var(--gw-text); font-variant-numeric: tabular-nums; }
+
+/* Ripple stays monochrome; on ink buttons it is base-coloured so it shows */
+.MuiTouchRipple-root { color: rgba(var(--gw-ink), .35); }
+.MuiButton-contained .MuiTouchRipple-root,
+.MuiButtonGroup-contained .MuiButtonGroup-grouped:first-of-type .MuiTouchRipple-root { color: rgba(var(--gw-base), .4); }
+
+/* List rows: episodes, tracks, queue, search results, settings --------------- */
+.listItem { transition: background-color var(--gw-fast); }
+@media (hover: hover) {
+  button.listItem:hover,
+  a.listItem:hover,
+  .listItem-button:hover { background: var(--gw-fill-1); }
+}
+.listItem-indexnumberleft { color: var(--gw-text-3); font-variant-numeric: tabular-nums; font-weight: 500; min-width: 2.2em; text-align: center; }
+.listItemImage { border-radius: var(--gw-radius-s); background-color: var(--gw-fill-2); box-shadow: var(--gw-hairline); overflow: hidden; }
+.listItemImage .listItemImageButton { border-radius: 50%; background: rgba(var(--gw-scrim), .45); color: rgb(var(--gw-on-art)); }
+.listItemBodyText { color: var(--gw-text); }
+.listItem .secondary, .listItemBodyText.secondary, .listItemBodyText-secondary { color: var(--gw-text-2); }
+.listItem-overview { color: var(--gw-text-2); font-size: .9em; line-height: 1.5; }
+.listItemIndicators .indicator, .listItemIndicators .playedIndicator { box-shadow: var(--gw-hairline); }
+.listItem .listItemMediaInfo .mediaInfoItem { color: var(--gw-text-3); }
+.listItem .paper-icon-button-light { color: var(--gw-text-2); }
+/* The playing queue entry */
+.listItem.playlistIndexIndicatorImage, .playlistIndexIndicatorImage .listItemBodyText { color: var(--gw-text); font-weight: 600; }

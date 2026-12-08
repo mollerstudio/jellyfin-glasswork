@@ -1,0 +1,265 @@
+/* ==========================================================================
+   Glasswork — 70 touch: phone (<= 600px, layout-mobile) and tablet (601-1099px)
+   Hit sizes, header fit, safe areas, details and library layout on small and
+   touch screens. Sizes only: no new surfaces, no new blur.
+   ========================================================================== */
+
+/* Touch targets: 44px minimum on anything touch-driven (DESIGN.md). */
+.layout-mobile { --gw-tap: 44px; }
+@media (pointer: coarse) { :root { --gw-tap: 44px; } }
+/* Tablets and other coarse pointers below the desktop breakpoint: 44px header
+   buttons too (20-surfaces sets 36px at <= 1099px for mouse users). TV sets its
+   own 52px in 80-tv.css, which comes later and wins. */
+@media (pointer: coarse) and (max-width: 1099px) { :root { --gw-b: 44px; --gw-i: 22px; } }
+
+/* No 300ms tap delay, no double-tap zoom on controls */
+a, button, input, select, textarea, label, summary, [role="button"], .emby-button, .card, .listItem,
+.MuiButtonBase-root, .paper-icon-button-light, .navMenuOption, .emby-tab-button { touch-action: manipulation; }
+
+/* Header on phones: one 44px button size, slimmer pill padding, tighter inset */
+@media (max-width: 600px) {
+  :root { --gw-b: 44px; --gw-i: 22px; --gw-pp: 2px; --gw-inset: 8px; }
+}
+
+/* Library dock below the desktop breakpoint: the links never wrap, the dock
+   shrinks to the room it has and scrolls sideways without a scrollbar. */
+@media (max-width: 1099px) {
+  header .MuiToolbar-root > .MuiStack-root {
+    flex: 0 1 auto; min-width: 0; max-width: 100%;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    /* the scroller clips: leave room for the 3px ring + 6px halo of a focused link */
+    padding-top: 6px; padding-bottom: 6px; scroll-padding-left: 12px; scroll-padding-right: 12px; /* --gw-pp is never above 4px, so 6px is max(pp, 6px) */
+  }
+  header .MuiToolbar-root > .MuiStack-root::-webkit-scrollbar { display: none; }
+  /* Focus must be able to scroll the dock (live at 960 TV: focusing the last,
+     partly clipped link left scrollLeft at 0). Make the dock itself the
+     offsetParent of its links (Jellyfin's TV scrollManager focuses with
+     preventScroll and measures offsetLeft; without this the links measure from
+     the toolbar), start-aligned so overflow is never pushed off the
+     unreachable start side, and give it a real 12px end spacer: flex end
+     padding is not scrollable overflow in older Chromium, so the last link's
+     focus ring had nowhere to scroll to. So the side padding moves into two
+     spacer pseudo-elements (same look when nothing overflows); on TV they are
+     10px, room for the 3px ring + 6px halo at either end. Main header dock
+     only: the library toolbar's centre pill is absolutely positioned. */
+  header .MuiToolbar-root:first-child > .MuiStack-root { position: relative; justify-content: flex-start; padding-left: 0; padding-right: 0; }
+  header .MuiToolbar-root:first-child > .MuiStack-root::before,
+  header .MuiToolbar-root:first-child > .MuiStack-root::after { content: ""; flex: 0 0 var(--gw-pp); align-self: stretch; }
+  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root::before,
+  html.layout-tv header .MuiToolbar-root:first-child > .MuiStack-root::after { flex-basis: 10px; }
+  header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root { flex: 0 0 auto; white-space: nowrap; }
+}
+/* Very narrow phones: library links collapse to their icons (the active one stays
+   an ink disc); Jellyfin Enhanced's random, active-streams and SyncPlay buttons
+   leave the header. They stay reachable: random and streams from the Enhanced
+   launcher, SyncPlay from the player. */
+/* Without :has() (Chromium < 105) the links keep their labels and the dock
+   scrolls sideways (the <= 1099px rule above: min-width 0, max-width 100%,
+   overflow-x auto), so nothing overflows the viewport. */
+@media (max-width: 480px) {
+  header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child):has(.MuiButton-startIcon) {
+    width: var(--gw-b); padding: 0; font-size: 0; gap: 0; justify-content: center;
+  }
+  header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:not(:first-child):has(.MuiButton-startIcon) .MuiButton-startIcon { margin: 0; }
+  header .MuiToolbar-root > .MuiStack-root > a.MuiButton-root:first-child { padding-left: 10px; padding-right: 10px; }
+  /* Exact identifiers (checked live on 12.4), and only in the main header: the
+     player's own top bar keeps SyncPlay and streams. Cast and Search stay. */
+  html body header.MuiAppBar-root:not(.videoOsd-appBar) #randomItemButton,
+  html body header.MuiAppBar-root:not(.videoOsd-appBar) #je-active-streams,
+  html body header.MuiAppBar-root:not(.videoOsd-appBar) button[aria-label="SyncPlay"],
+  html body header.MuiAppBar-root:not(.videoOsd-appBar) .headerSyncButton { display: none !important; }
+}
+
+/* Touch-size controls ------------------------------------------------------- */
+/* Library toolbar: count chip, view button, Play All / shuffle / sort / filter */
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root { height: 32px; height: max(32px, var(--gw-tap)); }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root { height: 32px; min-height: 32px; height: max(32px, var(--gw-tap)); min-height: max(32px, var(--gw-tap)); }
+.MuiButtonGroup-root .MuiButtonGroup-grouped { height: 36px; height: max(36px, var(--gw-tap)); }
+.MuiButtonGroup-text .MuiButtonGroup-grouped,
+.MuiButtonGroup-contained .MuiButtonGroup-grouped:last-of-type:not(:first-of-type) { width: 36px; width: max(36px, var(--gw-tap)); }
+header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { min-height: 56px; min-height: max(56px, calc(var(--gw-tap) + 12px)); height: auto; }
+
+/* Menus and sheets */
+.MuiMenuItem-root, .actionSheetMenuItem,
+html body .actionSheetContent .actionSheetMenuItem,
+html body .MuiPopover-paper .MuiMenuItem-root { min-height: 40px; min-height: max(40px, var(--gw-tap)); }
+.navMenuOption, .MuiListItemButton-root { min-height: 40px; min-height: max(40px, var(--gw-tap)); }
+
+/* Card overlay buttons and the card title link */
+.cardOverlayButton { min-width: 38px; min-height: 38px; min-width: max(38px, var(--gw-tap)); min-height: max(38px, var(--gw-tap)); }
+/* Title links under posters are one text line (15-18px) tall. On touch each
+   link gets a 44px hit area from a transparent pseudo-element, without moving
+   the layout, split so neighbours never share a pixel:
+   - the title grows UP over the bottom of its own poster (same destination)
+     and 2px down; with no line under it, 13px down as well;
+   - the line under it (year, series name: often a different link) grows 2px
+     up and DOWN into the space under the card.
+   Overlaps that remain go to the later element in the DOM (the next row's
+   poster), which is what the user sees there. .cardText clips the text
+   sideways only (overflow-x: clip keeps the ellipsis), so the hit area can
+   leave it vertically; without overflow: clip it stays clipped to the line.
+   The options button on mobile cards stays above both. */
+@media (pointer: coarse) {
+  @supports (overflow-x: clip) { .cardText { overflow: visible; overflow-x: clip; overflow-y: visible; } }
+  .cardText a.textActionButton { position: relative; }
+  .cardText a.textActionButton::before { content: ""; position: absolute; top: -2px; right: -4px; bottom: -2px; left: -4px; }
+  .cardText-first a.textActionButton::before { top: -26px; }
+  .cardText-first:last-child a.textActionButton::before { bottom: -13px; }
+  .cardText-secondary a.textActionButton::before { bottom: -26px; }
+  .cardFooter .btnCardOptions { position: relative; z-index: 1; }
+  /* "Movies >" section links: a 44px tall target */
+  .sectionTitleTextButton { min-height: 44px; display: inline-flex; align-items: center; }
+}
+.layout-mobile .sectionTitleTextButton { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Safe areas: bottom bars and sheets keep clear of the home indicator */
+.layout-mobile .nowPlayingBar { padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+html body .actionSheet:not(.centeredDialog) { margin-bottom: env(safe-area-inset-bottom, 0px); }
+/* Phone / tablet only (layout-mobile): desktop has no insets, and an env()-only
+   padding there wiped Jellyfin's own padding on these two surfaces. */
+html.layout-mobile body .dialog-fullscreen { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; }
+
+/* Cards on touch: there is no hover, so the overlay (when Jellyfin shows it
+   after a tap or long-press) is in its final state at once, the play disc is a
+   solid white disc and a press gives a small, cheap scale. */
+@media (hover: none) {
+  html body .cardOverlayContainer { background: linear-gradient(to top, rgba(var(--gw-scrim), .7), rgba(var(--gw-scrim), .1) 60%), rgba(var(--gw-scrim), .3); }
+  html body .cardOverlayFab-primary { background: rgb(var(--gw-on-art)); color: rgb(var(--gw-scrim)); box-shadow: 0 2px 8px rgba(var(--gw-scrim), .35); }
+  html body .cardOverlayFab-primary .cardOverlayButtonIcon { color: rgb(var(--gw-scrim)); }
+  html body .cardOverlayButton-br .cardOverlayButton { color: rgb(var(--gw-on-art)); }
+  .card .cardBox { transition: transform 90ms linear; }
+  .card:active .cardBox { transform: scale(.97); }
+}
+
+/* Phone ---------------------------------------------------------------------- */
+@media (max-width: 600px) {
+  /* Section titles and rows */
+  .sectionTitle, .sectionTitle-cards { font-size: 18px; }
+  .sectionTitleTextButton .material-icons { font-size: 20px; }
+
+  /* Details: stacked poster / title, meta row wraps instead of clipping */
+  #itemDetailPage .detailPagePrimaryContainer { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  #itemDetailPage .detailRibbon { margin-top: 26vh; margin-top: 26svh; padding-left: var(--gw-gutter) !important; padding-right: var(--gw-gutter) !important; }
+  #itemDetailPage .itemName { font-size: 30px; font-size: clamp(26px, 8vw, 34px); }
+  #itemDetailPage .mainDetailButtons { flex-wrap: wrap; width: 100%; }
+  #itemDetailPage .detailButton { width: 48px; height: 48px; }
+  #itemDetailPage .btnPlay.detailButton { width: 56px; height: 56px; }
+  #itemDetailPage p.overview { font-size: 15px; line-height: 1.6; }
+  #itemDetailPage .detailsGroupItem .label { flex-basis: 88px; width: 88px; }
+  #itemDetailPage .trackSelections { flex-direction: column; }
+  #itemDetailPage .trackSelections .selectContainer { display: flex; width: 100%; }
+  #itemDetailPage .trackSelections .selectContainer select { min-height: var(--gw-tap); }
+
+  /* Cast and people: three portraits across, readable names */
+  #itemDetailPage #castContent .card.overflowPortraitCard { width: 30vw; max-width: 132px; }
+  #itemDetailPage #castContent .cardText { font-size: 12px; }
+
+  /* Library grid: reserve the A-Z rail so it never covers the third column.
+     Plain rule first (every engine; a library sorted by something other than
+     name, with no rail, just keeps a 30px right gutter), then the :has() and
+     sibling forms for pages outside .libraryPage. */
+  html.layout-mobile .libraryPage .itemsContainer.vertical-wrap { padding-right: 30px; box-sizing: border-box; }
+  .page:not(.hide):has(.alphaPicker-fixed-right) .itemsContainer.vertical-wrap { padding-inline-end: 30px; box-sizing: border-box; }
+  /* (same without :has(), where the rail comes before the grid in the DOM) */
+  .alphaPicker-fixed-right ~ .itemsContainer.vertical-wrap,
+  .alphaPicker-fixed-right ~ * .itemsContainer.vertical-wrap { padding-inline-end: 30px; box-sizing: border-box; }
+  .alphaPicker-fixed-right { right: 2px; right: max(2px, env(safe-area-inset-right, 0px)); }
+  /* A-Z rail. Jellyfin 12's React library view renders it as a MUI
+     ToggleButtonGroup (27 buttons, measured 19x20px), the legacy one as
+     .alphaPickerButton. Live, the rail sat UNDER the grid's cards, so the
+     wide hit areas never got the taps: it now stacks above them (z-index 5,
+     below the header). The rail runs from under the library toolbar to above
+     the now-playing bar, and the letters share that height (flex: 1 1 0,
+     at most 32px each, the rail capped to fit 27 of them), so each letter is
+     as tall as the screen allows (about 22-26px on a 390x844 phone; 27 x
+     32px does not fit any phone). The letters keep their small look; each
+     gets a 44px wide hit area reaching 22px into the grid's reserved gutter,
+     and the full pitch tall, so neighbours never overlap. */
+  .alphaPicker-fixed-right {
+    z-index: 5; overflow: visible; -webkit-transform: none; transform: none;
+    /* below both library toolbar lines (122px on phone since the stack wraps) */
+    top: calc(var(--gw-header) + 130px); top: calc(var(--gw-header) + 130px + env(safe-area-inset-top, 0px));
+    bottom: 72px; bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(27 * 32px + 14px);
+    display: flex; flex-direction: column; box-sizing: border-box;
+  }
+  /* Real 12.4 DOM: .alphaPicker-fixed-right > .MuiPaper-root >
+     .MuiToggleButtonGroup-root > button.MuiToggleButton-root. Every level
+     between the rail and the letters is a flex column that passes the height
+     down (batch 3 skipped the Paper: it stayed a 14px block and the letters
+     collapsed to 0px). The Paper does not clip (it was overflow: hidden and
+     cut the hit areas to the letter width) and draws nothing: the rail
+     itself is the visible pill (50-pages). Works with or without the Paper. */
+  .alphaPicker-fixed-right > .MuiPaper-root,
+  .alphaPicker-fixed-right .MuiToggleButtonGroup-root {
+    flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: visible;
+  }
+  .alphaPicker-fixed-right > .MuiPaper-root { background: transparent; box-shadow: none; border: 0; border-radius: 0; }
+  .alphaPicker-fixed-right .alphaPickerButton,
+  .alphaPicker-fixed-right .MuiToggleButton-root {
+    flex: 1 1 0; min-height: 0; max-height: 32px; padding: 0 5px; margin: 0; border: 0; overflow: visible;
+    font-size: 11px; line-height: 1; position: relative; pointer-events: auto;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .alphaPicker-fixed-right .alphaPickerButton::after,
+  .alphaPicker-fixed-right .MuiToggleButton-root::after { content: ""; position: absolute; top: 0; bottom: 0; left: -22px; right: -4px; pointer-events: auto; }
+
+  /* Library toolbar: title and view button on the first line, the centre
+     stack (chip, Play / shuffle, sort / filter) on its own full-width line.
+     No flex gap: the stack's items are spaced by margins (95-compat), the
+     lines by the stack's margin-top. The grid starts below both lines. */
+  header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { -webkit-flex-wrap: wrap; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+  /* The toolbar grows with the wrapped line (live: it stayed ~68px tall and
+     its box ended above the wrapped stack). */
+  html body header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) { height: auto; min-height: 56px; max-height: none; }
+  /* ...and the header grows with it. The app bar is a flex column with a
+     fixed height (20-surfaces), which squeezed row 2 back to its min-height
+     (live: 66-134 while the wrapped stack ran to 180). */
+  html body header.MuiAppBar-root { height: auto; min-height: var(--gw-header); min-height: calc(var(--gw-header) + env(safe-area-inset-top, 0px)); }
+
+  /* Drawer: live it was 180px wide on phone, too narrow for plugin rows.
+     280px, never more than 85% of the screen (plain values, no min()). */
+  html body .mainDrawer,
+  html body .MuiDrawer-paper { width: 280px; max-width: 85vw; box-sizing: border-box; }
+  header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root {
+    -webkit-flex: 0 0 100%; flex: 0 0 100%; max-width: 100%; margin: 6px 0 0 !important; justify-content: center; box-sizing: border-box;
+    -webkit-order: 1; order: 1; /* after the view button, so title + view share line 1 */
+  }
+  html.layout-mobile .libraryPage .itemsContainer.vertical-wrap { padding-top: 136px; }
+  body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 136px; }
+
+  /* Account and sort menus: comfortable rows, never taller than the screen */
+  html body .MuiPopover-paper { max-height: calc(100vh - var(--gw-header) - 24px); max-height: calc(100dvh - var(--gw-header) - 24px); }
+}
+
+/* Tablet (601-1099px): phone hit sizes, desktop-like density. Not on TV, which
+   has its own two-column details layout from 900px (80-tv.css). */
+@media (min-width: 601px) and (max-width: 1099px) {
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { padding-left: var(--gw-gutter) !important; padding-right: var(--gw-gutter) !important; }
+  html:not(.layout-tv) #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
+  html:not(.layout-tv) #itemDetailPage #castContent .card.overflowPortraitCard { width: 18vw; max-width: 150px; }
+}
+
+/* Details meta row, phone and tablet: the ribbon and info block never grow past
+   the viewport (live: .infoWrapper was 479px inside a 380px screen, so the
+   primary meta row stayed on one line and the rating tags were clipped). Every
+   box from the ribbon down can shrink, and the meta row wraps. */
+@media (max-width: 1099px) {
+  html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContainer,
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { max-width: 100%; min-width: 0; box-sizing: border-box; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { width: auto; flex-wrap: wrap; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon .infoWrapper,
+  html:not(.layout-tv) #itemDetailPage .detailRibbon .nameContainer { width: auto; max-width: 100%; min-width: 0; flex: 1 1 100%; box-sizing: border-box; }
+  html:not(.layout-tv) #itemDetailPage .itemMiscInfo,
+  html:not(.layout-tv) #itemDetailPage .itemMiscInfo-primary,
+  html:not(.layout-tv) #itemDetailPage .itemMiscInfo-secondary {
+    display: flex; flex-wrap: wrap; align-items: center; white-space: normal; overflow: visible;
+    width: auto; max-width: 100%; min-width: 0; row-gap: 6px;
+  }
+  html:not(.layout-tv) #itemDetailPage .itemMiscInfo > * { white-space: nowrap; max-width: 100%; flex: 0 0 auto; }
+}
+@media (max-width: 600px) {
+  html:not(.layout-tv) #itemDetailPage .itemMiscInfo { font-size: 13px; }
+}
+

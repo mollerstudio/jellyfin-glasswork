@@ -36,6 +36,8 @@ Add-ons live in `addons/` and are built to `dist/*.min.css`. Rules for writing o
 
 ## Performance model
 
-Blur budget: nav dock, drawer, dialogs/menus, details ribbon, login card, music bar. Everything else is a flat translucent fill with a hairline ring and an inner highlight. `src/90-adaptive.css` lowers or removes the blur by device tier using the `layout-mobile` / `layout-tv` class that Jellyfin 12 sets on `<html>`.
+Blur budget (full table in `DESIGN.md`): nav dock and actions pill, drawer, dialogs/menus/action sheets, login card, now-playing bar, and on desktop only the library toolbar pills. The details page is not blurred (its ribbon is transparent). Everything else is a flat translucent fill with a hairline ring and an inner highlight. `src/90-adaptive.css` lowers or removes the blur by device tier using the `layout-mobile` / `layout-tv` class that Jellyfin 12 sets on `<html>`.
 
-`--gw-backdrop` is the single switch: every blurred surface reads it, so the TV tier, the `prefers-reduced-transparency` query and the no-support fallback all work by changing one variable.
+`--gw-backdrop` is the single switch: every blurred surface reads it (or `--gw-backdrop-minor`, derived from it), so the TV tier, the `prefers-reduced-transparency` query, lite mode and the liquid-glass lens all follow one variable. No rule writes a literal `blur()`.
+
+Plugins can still ship their own `backdrop-filter` (Media Bar's buttons, for example). The add-ons strip those on phone and TV.

@@ -9,7 +9,9 @@
   border-radius: var(--gw-radius);
   overflow: hidden;
   background: var(--gw-fill-1);
-  box-shadow: 0 0 0 1px var(--gw-line), var(--gw-shadow-s);
+  /* Hundreds on screen: a hairline plus one small, cheap drop (desktop only;
+     phone and TV get the hairline alone, 90-adaptive.css). */
+  box-shadow: var(--gw-hairline), 0 2px 6px rgba(var(--gw-scrim), .22);
   isolation: isolate;
 }
 .cardImageContainer { border-radius: var(--gw-radius); }
@@ -17,15 +19,13 @@
 
 @media (hover: hover) {
   .card-hoverable:hover .cardBox { transform: translateY(-3px); }
-  /* Only the hovered card pays for blur (its badges; the overlay buttons get the lens in the add-on). */
-  .layout-desktop .card-hoverable:hover :is(.countIndicator, .playedIndicator) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-  .card-hoverable:hover .cardScalable { box-shadow: 0 0 0 1px var(--gw-line-strong), 0 10px 22px rgba(0, 0, 0, .35); }
+  .card-hoverable:hover .cardScalable { box-shadow: 0 0 0 1px var(--gw-line-strong), 0 8px 16px rgba(var(--gw-scrim), .3); }
 }
 
-/* Focus (keyboard / D-pad): ring instead of blue box */
-.card:focus .cardBox.visualCardBox,
-.card:focus .cardBox:not(.visualCardBox) .cardScalable {
-  box-shadow: 0 0 0 3px rgba(var(--gw-ink), .95), var(--gw-shadow);
+/* Focus (keyboard): ring instead of blue box. TV has its own in 80-tv.css. */
+html:not(.layout-tv) .card:focus .cardBox.visualCardBox,
+html:not(.layout-tv) .card:focus .cardBox:not(.visualCardBox) .cardScalable {
+  box-shadow: 0 0 0 3px rgba(var(--gw-ink), .95);
   background: var(--gw-fill-2);
 }
 
@@ -35,25 +35,21 @@
 .cardText-secondary { color: var(--gw-text-3); }
 
 /* Hover overlay + its buttons */
-.cardOverlayContainer { background: rgba(0, 0, 0, .5); }
-.cardOverlayFab-primary, .cardOverlayButton-br .cardOverlayFab-primary {
-  background: rgb(var(--gw-ink)); color: rgb(var(--gw-base));
-}
-.cardOverlayButton { color: #fff; }
+.cardOverlayContainer { background: rgba(var(--gw-scrim), .5); }
+.cardOverlayFab-primary { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
 
 /* Indicators: glass look without blur (hundreds can be on screen), so a tint,
    a bright top rim and a hairline instead of backdrop-filter. */
-.cardIndicators { gap: 4px; }
 .countIndicator, .fullSyncIndicator, .mediaSourceIndicator, .playedIndicator {
   background: linear-gradient(145deg, rgba(var(--gw-ink), .34), rgba(var(--gw-ink), .08)), rgba(var(--gw-base), .38);
   color: var(--gw-text); font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .38), inset 0 0 0 1px rgba(var(--gw-ink), .16), 0 2px 8px rgba(0, 0, 0, .35);
+  box-shadow: inset 0 1px 0 rgba(var(--gw-ink), .38), inset 0 0 0 1px rgba(var(--gw-ink), .16), 0 1px 3px rgba(var(--gw-scrim), .3);
 }
 .playedIndicator .check, .playedIndicator .material-icons, .playedIndicator svg { color: var(--gw-text); }
 
 /* Progress under the card */
-.itemProgressBar { background: rgba(255, 255, 255, .22); height: 3px; border-radius: 3px; overflow: hidden; }
-.itemProgressBarForeground { background: rgb(255, 255, 255); border-radius: 3px; }
+.itemProgressBar { background: rgba(var(--gw-on-art), .22); height: 3px; border-radius: 3px; overflow: hidden; }
+.itemProgressBarForeground { background: rgb(var(--gw-on-art)); border-radius: 3px; }
 
 /* Rows: keep the horizontal scrollers fast */
 .itemsContainer.scrollSlider { contain: layout style; }
@@ -84,18 +80,21 @@
    (play centred, quick actions bottom right, rating tags top left) and ease in with the fade.
    No blur and no lens here: the poster fills its own box, so there is nothing to refract. */
 html body .card-hoverable .cardOverlayContainer {
-  background: linear-gradient(to top, rgba(0, 0, 0, .62), rgba(0, 0, 0, 0) 55%), rgba(0, 0, 0, .28);
+  background: linear-gradient(to top, rgba(var(--gw-scrim), .62), rgba(var(--gw-scrim), 0) 55%), rgba(var(--gw-scrim), .28);
 }
 html body .card-hoverable .cardOverlayFab-primary {
-  background: rgba(0, 0, 0, .5); color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34), inset 0 1px 0 rgba(255, 255, 255, .45), 0 6px 20px rgba(0, 0, 0, .45);
+  background: rgba(var(--gw-scrim), .5); color: rgb(var(--gw-on-art));
+  box-shadow: inset 0 0 0 1px rgba(var(--gw-on-art), .34), inset 0 1px 0 rgba(var(--gw-on-art), .45), 0 4px 12px rgba(var(--gw-scrim), .4);
 }
-html body .card-hoverable .cardOverlayFab-primary .cardOverlayButtonIcon { color: #fff; }
-html body .card-hoverable .cardOverlayFab-primary:hover { background: rgb(var(--gw-ink)); box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
-html body .card-hoverable .cardOverlayFab-primary:hover .cardOverlayButtonIcon { color: rgb(var(--gw-base)); }
-html body .card-hoverable .cardOverlayButton-br .cardOverlayButton { color: rgba(255, 255, 255, .88); transition: color var(--gw-fast), background-color var(--gw-fast); }
-html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color: #fff; background: rgba(255, 255, 255, .16); }
-/* The watch progress bar stays visible above the overlay */
+html body .card-hoverable .cardOverlayFab-primary .cardOverlayButtonIcon { color: rgb(var(--gw-on-art)); }
+/* Over artwork the "ink" pill is always the white one (the poster is dark in both themes) */
+html body .card-hoverable .cardOverlayFab-primary:hover { background: rgb(var(--gw-on-art)); box-shadow: 0 4px 12px rgba(var(--gw-scrim), .4); }
+html body .card-hoverable .cardOverlayFab-primary:hover .cardOverlayButtonIcon { color: rgb(var(--gw-scrim)); }
+html body .card-hoverable .cardOverlayButton-br .cardOverlayButton { color: rgba(var(--gw-on-art), .88); transition: color var(--gw-fast), background-color var(--gw-fast); }
+html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color: rgb(var(--gw-on-art)); background: rgba(var(--gw-on-art), .16); }
+/* The watch progress bar stays visible above the overlay. No plain fallback
+   needed: .card-hoverable is only set where hover exists (desktop), never on
+   the old TV engines that lack :has(). */
 .card-hoverable .innerCardFooter:has(.itemProgressBar) { z-index: 3; }
 @media (hover: hover) {
   .card-hoverable .cardOverlayFab-primary { scale: .78; transition: scale var(--gw-med) var(--gw-ease), background-color var(--gw-fast), color var(--gw-fast); }
@@ -106,3 +105,40 @@ html body .card-hoverable .cardOverlayButton-br .cardOverlayButton:hover { color
 @media (prefers-reduced-motion: reduce) {
   .card-hoverable .cardOverlayFab-primary, .card-hoverable .cardOverlayButton-br { transition: none; scale: 1; translate: 0 0; }
 }
+
+/* ---------------------------------------------------------------------------
+   Coverage: indicators and placeholders
+   --------------------------------------------------------------------------- */
+/* Unaired / missing episode tags: quiet text chips (not status colours) */
+.unairedIndicator, .missingIndicator {
+  background: var(--gw-fill-3); color: var(--gw-text); border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--gw-line); font-weight: 600; letter-spacing: 0;
+}
+/* Watched toggle on details / list rows: ink, not Jellyfin blue */
+.playstatebutton-icon-played { color: rgb(var(--gw-ink)); }
+.playstatebutton-icon-unplayed { color: var(--gw-text-2); }
+/* Favourite heart keeps its meaning colour (DESIGN.md) */
+.ratingbutton-icon-withrating { color: rgb(var(--gw-err)); }
+/* Blurhash placeholder sits inside the rounded poster */
+.blurhash-canvas { border-radius: inherit; }
+/* Card multi-select checkbox (over artwork) */
+.multiSelectCheckboxOutline, .chkItemSelect + span + .checkboxOutline {
+  border-color: rgba(var(--gw-on-art), .8); background: rgba(var(--gw-scrim), .4);
+}
+.chkItemSelect:checked + span + .checkboxOutline { background: rgb(var(--gw-on-art)); border-color: rgb(var(--gw-on-art)); }
+.chkItemSelect:checked + span + .checkboxOutline .checkboxIcon-checked { color: rgb(var(--gw-scrim)); }
+
+/* Cast and people cards: round photos, two quiet text lines */
+#castContent .card .cardScalable, .peopleSection .card .cardScalable { border-radius: var(--gw-radius); }
+#castContent .cardText, .peopleSection .cardText { text-align: center; }
+#castContent .cardText-secondary, .peopleSection .cardText-secondary { font-size: .9em; }
+
+/* "My Media" tiles on home (small library buttons) */
+.homeLibraryButton {
+  background: var(--gw-sheen), var(--gw-fill-1) !important; color: var(--gw-text);
+  border-radius: var(--gw-radius) !important; box-shadow: var(--gw-rim-hi), var(--gw-hairline) !important;
+  min-height: 48px; min-height: max(48px, var(--gw-tap)); transition: background-color var(--gw-fast);
+}
+.homeLibraryButton:hover { background-color: var(--gw-fill-3) !important; }
+.homeLibraryIcon { color: var(--gw-text-2); }
+.homeLibraryText { color: var(--gw-text); font-weight: 500; }

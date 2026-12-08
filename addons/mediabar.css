@@ -26,7 +26,7 @@ html:root.sspure-marquee {
 /* Buttons: Play = solid ink pill, the rest = quiet glass discs */
 #slides-container .play-button {
   background: #fff; color: #0a0a0c; border-radius: 999px; font-weight: 600;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+  box-shadow: 0 4px 12px rgba(var(--gw-scrim), .35);
   transition: transform var(--gw-fast) var(--gw-ease), opacity var(--gw-fast);
 }
 #slides-container .play-button:hover { opacity: .92; }
@@ -57,11 +57,126 @@ html:root.sspure-marquee {
 
 /* Phone and TV: the plugin's slide card blurs the animated backdrop behind it (20px).
    That is the main source of jank on mobile GPUs and is invisible on TV, so use a
-   solid scrim instead and keep the meta line from wrapping over itself. */
+   scrim instead and keep the meta line from wrapping over itself.
+   No box at all: a background on .slide-content itself always ends in a hard
+   edge where the box ends (live: a dark rectangle on phone and TV). The scrim is
+   a pseudo-element much larger than the text block, a closest-side ellipse that
+   reaches zero before it reaches any edge of its own box, so no edge is ever
+   visible. Behind the text (z-index -1 inside the isolated block). */
 .layout-mobile #slides-container .slide-content,
 .layout-tv #slides-container .slide-content {
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  background: linear-gradient(to top, rgba(var(--gw-base), .86), rgba(var(--gw-base), .5)) !important;
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  overflow: visible !important; isolation: isolate;
 }
+.layout-mobile #slides-container .slide-content::before,
+.layout-tv #slides-container .slide-content::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  top: -45%; right: -40%; bottom: -35%; left: -35%;
+  background: radial-gradient(closest-side, rgba(var(--gw-scrim), .72), rgba(var(--gw-scrim), .5) 45%, rgba(var(--gw-scrim), .18) 75%, rgba(var(--gw-scrim), 0));
+}
+.layout-mobile #slides-container .slide-content::before { top: -40%; right: -25%; bottom: -30%; left: -25%; }
+.layout-tv #slides-container .slide-content { padding-left: var(--gw-tv-x, 5vw) !important; }
+.layout-mobile #slides-container .plot,
+.layout-mobile #slides-container .tagline,
+.layout-mobile #slides-container .spec-item,
+.layout-mobile #slides-container .spec-line { text-shadow: 0 1px 3px rgba(var(--gw-scrim), .6); }
+.layout-tv #slides-container .plot,
+.layout-tv #slides-container .tagline,
+.layout-tv #slides-container .spec-item,
+.layout-tv #slides-container .spec-line { text-shadow: 0 1px 3px rgba(var(--gw-scrim), .6); }
+.layout-tv #slides-container .plot { font-size: 20px; line-height: 1.5; }
+.layout-tv #slides-container .spec-item, .layout-tv #slides-container .spec-line { font-size: 18px; }
+/* TV controls: 52px, ring on focus (box-shadow only), no transitions */
+.layout-tv #slides-container .play-button,
+.layout-tv #slides-container .detail-button,
+.layout-tv #slides-container .favorite-button,
+.layout-tv #slides-container .arrow,
+.layout-tv #slides-container .ss-chrome { min-height: var(--gw-tap); transition: none; }
+.layout-tv #slides-container .detail-button,
+.layout-tv #slides-container .favorite-button,
+.layout-tv #slides-container .arrow,
+.layout-tv #slides-container .ss-chrome { min-width: var(--gw-tap); }
+.layout-tv #slides-container .play-button:focus,
+.layout-tv #slides-container .detail-button:focus,
+.layout-tv #slides-container .favorite-button:focus,
+.layout-tv #slides-container .arrow:focus,
+.layout-tv #slides-container .ss-chrome:focus,
+.layout-tv #slides-container .dot:focus {
+  outline: none; box-shadow: 0 0 0 3px rgb(var(--gw-scrim)), 0 0 0 6px rgb(var(--gw-on-art));
+}
+/* Dots: visible at 10 feet, 52px tall hit area, and the slideshow keeps clear of
+   the next section's heading. */
+.layout-tv #slides-container .dot { position: relative; height: 12px; min-width: 12px; transition: none; }
+.layout-tv #slides-container .dot.active { min-width: 32px; }
+.layout-tv #slides-container .dot::after { content: ""; position: absolute; top: -20px; right: -6px; bottom: -20px; left: -6px; }
+.layout-tv #slides-container { margin-bottom: 56px; }
 .layout-mobile #slides-container .spec-line { flex-wrap: wrap; row-gap: 4px; }
 .layout-mobile #slides-container .spec-item { white-space: nowrap; }
+
+/* Phone: a shorter slide, larger targets. Buttons are at least 44px (--gw-tap),
+   the plot is clamped to two lines, and the dots are bigger with a 44px tall hit
+   area that does not change their visual size. */
+@media (max-width: 600px) {
+  .layout-mobile #slides-container .slide-content { padding: 14px 16px 18px !important; gap: 8px; }
+  .layout-mobile #slides-container .plot { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.45; }
+  .layout-mobile #slides-container .tagline { display: none; }
+  .layout-mobile #slides-container .logo, .layout-mobile #slides-container .logo-container img { max-height: 64px; }
+}
+.layout-mobile #slides-container .play-button,
+.layout-mobile #slides-container .detail-button,
+.layout-mobile #slides-container .favorite-button { min-height: var(--gw-tap); }
+.layout-mobile #slides-container .detail-button,
+.layout-mobile #slides-container .favorite-button { min-width: var(--gw-tap); }
+.layout-mobile #slides-container .dot { position: relative; height: 8px; min-width: 8px; }
+.layout-mobile #slides-container .dot.active { min-width: 22px; }
+.layout-mobile #slides-container .dot::after { content: ""; position: absolute; top: -18px; right: -6px; bottom: -18px; left: -6px; }
+
+/* will-change: the plugin keeps a compositor layer on every slide. On phone and
+   TV only the visible slide may keep one. */
+.layout-mobile #slides-container .slide:not(.active),
+.layout-mobile #slides-container .slide:not(.active) *,
+.layout-tv #slides-container .slide:not(.active),
+.layout-tv #slides-container .slide:not(.active) *,
+.layout-mobile #slides-container .dot,
+.layout-tv #slides-container .dot { will-change: auto !important; }
+
+/* Performance: the plugin blurs its own buttons and arrows. They sit over the
+   playing slideshow, so the blur re-renders every frame (seen live: the hero
+   blurred behind the favourite, detail and arrow buttons). Flat glass instead,
+   on every tier. */
+html body #slides-container .play-button,
+html body #slides-container .detail-button,
+html body #slides-container .detailButton,
+html body #slides-container .favorite-button,
+html body #slides-container .arrow,
+html body #slides-container .ss-chrome,
+html body #slides-container .dot,
+html body #slides-container .slide-content .button {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+
+/* Button spacing on every engine: the plugin spaces Play / info / favourite
+   with flex gap (15px), which Chromium < 84 (Tizen 5.5, webOS 5) ignores, so
+   they touched. Margins instead (the dots already use margins). */
+html body #slides-container .button-container { gap: 0; }
+html body #slides-container .button-container > :not(.hide) ~ * { margin-left: 15px; }
+
+/* Light theme: the home rows start at --slideshow-content-top (65vh), over the
+   lower third of the slideshow image, so dark section titles ("Continue
+   Watching") sat on dark artwork. In light theme the image fades out to the
+   (light) page ABOVE that line instead of in the plugin's last 8%: opaque until
+   10vh above the rows, transparent where they start. The slide text and its
+   scrim sit higher and stay on artwork. The plugin masks its layers with
+   --slideshow-bottom-fade; a few layouts write the gradient literally, so the
+   main layers get it directly too. */
+html[data-theme="light"] #slides-container {
+  --gw-mb-rows: calc(var(--slideshow-height, 100vh) - var(--slideshow-content-top, 65vh));
+  --slideshow-bottom-fade: linear-gradient(to top, rgba(0, 0, 0, 0) var(--gw-mb-rows), #000 calc(var(--gw-mb-rows) + 10vh));
+}
+html[data-theme="light"] body #slides-container .backdrop-container,
+html[data-theme="light"] body #slides-container .backdrop:not(.with-video),
+html[data-theme="light"] body #slides-container .backdrop-overlay,
+html[data-theme="light"] body #slides-container .gradient-overlay {
+  -webkit-mask-image: var(--slideshow-bottom-fade); mask-image: var(--slideshow-bottom-fade);
+}

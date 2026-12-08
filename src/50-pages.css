@@ -7,19 +7,24 @@
    Poster pinned left, one content column right (layout idea borrowed from
    Abyss, built from cheap properties only: no blur, no filters, no scaling). */
 @media (min-width: 1100px) {
-  :root { --gw-poster: clamp(220px, 19vw, 340px); }
-  #itemDetailPage .detailPageWrapperContainer { padding: 18vh var(--gw-gutter) 64px calc(var(--gw-gutter) + var(--gw-poster) + 56px); position: relative; }
-  #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; height: 0; }
-  #itemDetailPage .detailImageContainer.hide-mobile .card { position: fixed; left: var(--gw-gutter); top: calc(var(--gw-header) + 12vh); width: var(--gw-poster); height: auto; }
-  #itemDetailPage .detailImageContainer .cardBox, #itemDetailPage .detailImageContainer .cardScalable { width: 100%; height: auto; aspect-ratio: 2 / 3; }
-  #itemDetailPage .detailPagePrimaryContainer, #itemDetailPage .detailPageSecondaryContainer { padding: 0; display: block; }
-  #itemDetailPage .detailRibbon { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: flex-start; gap: 22px; height: auto; }
-  #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 900px; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
-  #itemDetailPage .detailPagePrimaryContent, #itemDetailPage .detailPagePrimaryContent.padded-right,
-  #itemDetailPage .detailPageSecondaryContainer.padded-left, #itemDetailPage .detailPageSecondaryContainer .padded-right { padding: 0 !important; }
-  #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
-  #itemDetailPage .detailSection { padding: 0; margin: 0; width: auto; max-width: none; }
-  #itemDetailPage .detailLogo, #itemDetailPage .itemBackdrop { display: none; }
+  /* clamp(220px, 19vw, 340px) as media queries (no clamp() on old engines) */
+  :root { --gw-poster: 19vw; }
+}
+@media (min-width: 1100px) and (max-width: 1157px) { :root { --gw-poster: 220px; } }
+@media (min-width: 1790px) { :root { --gw-poster: 340px; } }
+@media (min-width: 1100px) {
+  html:not(.layout-tv) #itemDetailPage .detailPageWrapperContainer { padding: 18vh var(--gw-gutter) 64px calc(var(--gw-gutter) + var(--gw-poster) + 56px); position: relative; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer.hide-mobile { display: block !important; height: 0; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer.hide-mobile .card { position: fixed; left: var(--gw-gutter); top: calc(var(--gw-header) + 12vh); width: var(--gw-poster); height: auto; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardBox, html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardScalable { width: 100%; height: auto; aspect-ratio: 2 / 3; }
+  html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContainer, html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer { padding: 0; display: block; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0; padding: 0 !important; display: flex; flex-direction: column; align-items: flex-start; height: auto; }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon .infoWrapper { width: auto; max-width: 900px; padding: 0; margin: 0; text-align: left; align-items: flex-start; }
+  html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContent, html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContent.padded-right,
+  html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer.padded-left, html:not(.layout-tv) #itemDetailPage .detailPageSecondaryContainer .padded-right { padding: 0 !important; }
+  html:not(.layout-tv) #itemDetailPage .detailPagePrimaryContent { margin-top: 28px; }
+  html:not(.layout-tv) #itemDetailPage .detailSection { padding: 0; margin: 0; width: auto; max-width: none; }
+  html:not(.layout-tv) #itemDetailPage .detailLogo, html:not(.layout-tv) #itemDetailPage .itemBackdrop { display: none; }
 }
 /* Hero: the shared .backdropImage is faded by one vertical mask and one flat dim,
    then fades out entirely as the page scrolls (scroll-driven; harmless where unsupported). */
@@ -32,42 +37,38 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 }
 /* Phones and tablets: transparent ribbon over the hero, everything left-aligned */
 @media (max-width: 1099px) {
-  #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; }
-  #itemDetailPage .infoWrapper, #itemDetailPage .nameContainer, #itemDetailPage .itemMiscInfo, #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
-  #itemDetailPage .itemName { font-size: clamp(26px, 7vw, 36px); text-align: left; }
-  #itemDetailPage .detailLogo { display: none; }
-  #itemDetailPage .itemBackdrop { display: none; }
-  #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius); }
+  html:not(.layout-tv) #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; margin-top: 18svh; }
+  html:not(.layout-tv) #itemDetailPage .infoWrapper, html:not(.layout-tv) #itemDetailPage .nameContainer, html:not(.layout-tv) #itemDetailPage .itemMiscInfo, html:not(.layout-tv) #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
+  html:not(.layout-tv) #itemDetailPage .itemName { font-size: 30px; font-size: clamp(26px, 7vw, 36px); text-align: left; }
+  html:not(.layout-tv) #itemDetailPage .detailLogo { display: none; }
+  html:not(.layout-tv) #itemDetailPage .itemBackdrop { display: none; }
+  html:not(.layout-tv) #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius); }
 }
 #itemDetailPage .detailPageWrapperContainer { background: none !important; }
 #itemDetailPage .detailImageContainer .cardScalable { border-radius: var(--gw-radius-l); box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow); }
-#itemDetailPage .itemName { font-size: clamp(32px, 3.6vw, 54px); font-weight: 650; letter-spacing: -.025em; line-height: 1.05; margin: 0 0 10px; color: var(--gw-text); text-shadow: 0 2px 24px rgba(0,0,0,.45); }
+#itemDetailPage .itemName { font-size: 44px; font-size: clamp(32px, 3.6vw, 54px); font-weight: 650; letter-spacing: -.025em; line-height: 1.05; margin: 0 0 10px; color: var(--gw-text); text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
 :root[data-theme="light"] #itemDetailPage .itemName { text-shadow: none; }
-#itemDetailPage .itemMiscInfo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; font-size: 14px; color: var(--gw-text-2); justify-content: flex-start; }
+#itemDetailPage .itemMiscInfo { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; margin: 0; font-size: 14px; color: var(--gw-text-2); justify-content: flex-start; }
 #itemDetailPage .itemMiscInfo .mediaInfoItem { margin: 0; padding: 0; background: none; border: 0; color: inherit; }
 #itemDetailPage .mediaInfoOfficialRating { border: 1px solid var(--gw-line-strong) !important; border-radius: 6px; padding: 1px 7px !important; font-size: 12px; }
-#itemDetailPage .mainDetailButtons { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; justify-content: flex-start; }
+#itemDetailPage .mainDetailButtons { display: flex; align-items: center; margin: 0; padding: 0; justify-content: flex-start; }
 #itemDetailPage .detailButton { width: 44px; height: 44px; min-width: 0; margin: 0; padding: 0; border-radius: 50%; background: var(--gw-glass); box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); display: inline-flex; align-items: center; justify-content: center; font-size: inherit; transition: background-color var(--gw-fast); }
 #itemDetailPage .detailButton:hover { background: var(--gw-fill-3); }
 #itemDetailPage .detailButton .detailButton-content { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
-#itemDetailPage .btnPlay.detailButton { width: 56px; height: 56px; background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+#itemDetailPage .btnPlay.detailButton { width: 56px; height: 56px; background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); box-shadow: var(--gw-shadow-s); }
 #itemDetailPage .btnPlay.detailButton:hover { background: rgba(var(--gw-ink), .88); }
 #itemDetailPage .btnPlay.detailButton .detailButton-content { width: 26px; height: 26px; }
 #itemDetailPage p.overview { font-size: 16px; line-height: 1.65; color: var(--gw-text-2); max-width: 68ch; margin: 20px 0 0; }
-#itemDetailPage .trackSelections { display: flex; gap: 10px 28px; flex-wrap: wrap; margin: 0 0 8px; }
-#itemDetailPage .trackSelections .selectContainer { width: auto; min-width: 0; margin: 0; display: inline-flex; gap: 10px; align-items: center; }
+#itemDetailPage .trackSelections { display: flex; flex-wrap: wrap; margin: 0 0 8px; }
+#itemDetailPage .trackSelections .selectContainer { width: auto; min-width: 0; margin: 0; display: inline-flex; align-items: center; }
 #itemDetailPage .trackSelections .selectLabel { color: var(--gw-text-3); width: auto; margin: 0; }
-#itemDetailPage .itemTags, #itemDetailPage .itemExternalLinks { margin: 16px 0 0; font-size: 13px; color: var(--gw-text-3); }
-#itemDetailPage .itemTags, #itemDetailPage .itemExternalLinks { max-width: 80ch; }
+#itemDetailPage .itemTags, #itemDetailPage .itemExternalLinks { margin: 16px 0 0; max-width: 80ch; font-size: 13px; color: var(--gw-text-3); }
 #itemDetailPage .itemDetailsGroup { margin-top: 28px; max-width: 860px; display: grid; gap: 12px; }
 #itemDetailPage .itemDetailsGroup > div { display: block; }
-#itemDetailPage .detailsGroupItem { display: flex; gap: 16px; align-items: baseline; font-size: 14px; line-height: 1.55; }
+#itemDetailPage .detailsGroupItem { display: flex; align-items: baseline; font-size: 14px; line-height: 1.55; }
 #itemDetailPage .detailsGroupItem .label { flex: 0 0 104px; width: 104px; margin: 0; color: var(--gw-text-3); }
 #itemDetailPage .detailsGroupItem > div { flex: 1 1 auto; min-width: 0; display: block; }
 #itemDetailPage .detailsGroupItem a, #itemDetailPage .detailsGroupItem span { display: inline; color: var(--gw-text); }
-/* Jellyfin Enhanced review buttons: monochrome, not its own green */
-.je-review-btn, .je-review-write-btn { color: var(--gw-text) !important; border-color: var(--gw-line-strong) !important; background: var(--gw-fill-1) !important; }
-.je-review-btn:hover { background: var(--gw-fill-3) !important; }
 .detailSectionHeader, .detailSection h2 { color: var(--gw-text); }
 .chapterCard .cardScalable, .cardImageContainer.chapterCard { border-radius: var(--gw-radius-s); }
 
@@ -104,24 +105,24 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 .MuiChip-root { background: var(--gw-fill-2); color: var(--gw-text); border-radius: 999px; }
 
 /* Settings menu: one calm panel, rounded rows, no divider lines ---------------- */
-.userPreferencesPage .readOnlyContent { max-width: 640px; margin-inline: auto; padding: 8px; border-radius: var(--gw-radius-l); background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); }
+.userPreferencesPage .readOnlyContent { max-width: 640px; margin-left: auto; margin-right: auto; padding: 8px; border-radius: var(--gw-radius-l); background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); }
 .userPreferencesPage .readOnlyContent .verticalSection { margin: 0; padding: 8px 8px 4px; }
 .userPreferencesPage .readOnlyContent .sectionTitle { font-size: 22px; font-weight: 650; letter-spacing: -.02em; margin: 6px 12px 10px; }
 .userPreferencesPage .readOnlyContent a.listItem-border { display: block; border: 0; border-radius: var(--gw-radius); margin: 2px 0; transition: background-color var(--gw-fast); }
 .userPreferencesPage .readOnlyContent .listItem { padding: 13px 14px; min-height: 0; align-items: center; height: auto; }
-.userPreferencesPage .readOnlyContent .listItemBody { padding: 0; min-height: 0; display: flex; align-items: center; }
-.userPreferencesPage .readOnlyContent .listItemBody { align-items: flex-start; justify-content: center; text-align: start; padding-inline-start: 16px; }
+.userPreferencesPage .readOnlyContent .listItemBody { padding: 0; padding-inline-start: 16px; min-height: 0; display: flex; align-items: flex-start; justify-content: center; text-align: start; }
 .userPreferencesPage .readOnlyContent .listItemBodyText { margin: 0; line-height: 1.3; text-align: start; }
-.userPreferencesPage .readOnlyContent a.listItem-border:hover, .userPreferencesPage .readOnlyContent a.listItem-border:focus-visible { background: var(--gw-fill-2); }
+.userPreferencesPage .readOnlyContent a.listItem-border:hover { background: var(--gw-fill-2); }
+.userPreferencesPage .readOnlyContent a.listItem-border:focus-visible { background: var(--gw-fill-2); }
 .userPreferencesPage .readOnlyContent .listItemIcon { color: var(--gw-text-2); }
-@media (max-width: 1099px) { .userPreferencesPage .readOnlyContent { margin-inline: 0; max-width: none; } .userPreferencesPage .readOnlyContent .listItem { padding-block: 16px; } }
+@media (max-width: 1099px) { .userPreferencesPage .readOnlyContent { margin-left: 0; margin-right: 0; max-width: none; } .userPreferencesPage .readOnlyContent .listItem { padding-top: 16px; padding-bottom: 16px; } }
 
 /* Details, wide screens: story on the left, facts on the right ------------------- */
 @media (min-width: 1100px) {
   #itemDetailPage .detailPagePrimaryContent .detailSection { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); column-gap: 64px; align-items: start; max-width: 1280px; }
   #itemDetailPage .detailSection > :not(.trackSelections):not(.detailSectionContent):not(.itemDetailsGroup) { grid-column: 1 / -1; }
   #itemDetailPage .detailSection > .detailSectionContent { grid-column: 1; grid-row: 1 / span 6; }
-  #itemDetailPage .detailSection > .trackSelections { grid-column: 2; grid-row: 1; flex-direction: column; flex-wrap: nowrap; gap: 10px; margin: 0; }
+  #itemDetailPage .detailSection > .trackSelections { grid-column: 2; grid-row: 1; flex-direction: column; flex-wrap: nowrap; margin: 0; }
   #itemDetailPage .detailSection > .trackSelections .selectContainer { width: 100%; display: flex; }
   #itemDetailPage .detailSection > .trackSelections .selectLabel { flex: 0 0 104px; width: 104px; font-size: 14px; }
   #itemDetailPage .detailSection > .itemDetailsGroup { grid-column: 2; grid-row: 2; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--gw-line); max-width: none; }
@@ -131,19 +132,20 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 #itemDetailPage .itemName, #itemDetailPage .nameContainer { white-space: normal; overflow: visible; text-overflow: clip; max-width: 100%; }
 
 /* Standalone forms on preference-style pages (Quick Connect etc.): centred column, matches Display settings */
-.userPreferencesPage > .padded-bottom-page > form { max-width: 656px; margin-inline: auto; }
-.userPreferencesPage > .padded-bottom-page > form .verticalSection { margin-inline: 0; }
+.userPreferencesPage > .padded-bottom-page > form { max-width: 656px; margin-left: auto; margin-right: auto; }
+.userPreferencesPage > .padded-bottom-page > form .verticalSection { margin-left: 0; margin-right: 0; }
 
 /* Search: pill field, suggestions as soft chips */
-.searchFieldsInner { max-width: 720px; margin: 8px auto 0; gap: 12px; }
+.searchFieldsInner { max-width: 720px; margin: 8px auto 0; }
 .searchFieldsInner .searchfields-icon { color: var(--gw-text-2); }
 .searchfields-txtSearch.emby-input { height: 48px; padding: 0 20px; border: 0 !important; border-radius: 999px; background: var(--gw-fill-2); box-shadow: inset 0 0 0 1px var(--gw-line); font-size: 16px; transition: box-shadow var(--gw-fast), background-color var(--gw-fast); }
 .searchfields-txtSearch.emby-input:focus { background: var(--gw-fill-3); box-shadow: inset 0 0 0 1px var(--gw-line-strong); outline: 0; }
 .searchSuggestions .sectionTitle { text-align: center; color: var(--gw-text-2); font-size: 14px; font-weight: 600; margin: 28px 0 14px; }
-.searchSuggestionsList { max-width: 880px; margin-inline: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.searchSuggestionsList { max-width: 880px; margin-left: auto; margin-right: auto; display: flex; flex-wrap: wrap; justify-content: center; }
 .searchSuggestionsList > div { margin: 0 !important; padding: 0 !important; }
 .searchSuggestionsList .emby-button.button-link { display: block; padding: 8px 16px; margin: 0; border-radius: 999px; background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); color: var(--gw-text); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color var(--gw-fast); }
-.searchSuggestionsList .emby-button.button-link:hover, .searchSuggestionsList .emby-button.button-link:focus-visible { background: var(--gw-fill-3); }
+.searchSuggestionsList .emby-button.button-link:hover { background: var(--gw-fill-3); }
+.searchSuggestionsList .emby-button.button-link:focus-visible { background: var(--gw-fill-3); }
 
 /* Episode/season titles: no inherited indent, aligned with the series link above */
 .nameContainer .itemName, .nameContainer h3.itemName { padding-left: 0 !important; margin-left: 0 !important; text-indent: 0; }
@@ -152,11 +154,14 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 
 /* Login: one primary (ink pill), secondary pills, centred wordmark */
 html body #loginPage .button-submit { height: 46px; margin-top: 8px; border-radius: 999px !important; background: rgb(var(--gw-ink)) !important; color: rgb(var(--gw-base)) !important; font-weight: 650; border: 0 !important; box-shadow: none !important; }
-html body #loginPage .button-submit:hover, #loginPage .button-submit:focus-visible { background: rgba(var(--gw-ink), .88); }
+html body #loginPage .button-submit:hover { background: rgba(var(--gw-ink), .88); }
+#loginPage .button-submit:focus-visible { background: rgba(var(--gw-ink), .88); }
 html body #loginPage .btnQuick { height: 44px; border-radius: 999px !important; background: var(--gw-fill-2) !important; color: var(--gw-text); border: 0 !important; box-shadow: none !important; }
-html body #loginPage .btnQuick:hover, #loginPage .btnQuick:focus-visible { background: var(--gw-fill-3); }
+html body #loginPage .btnQuick:hover { background: var(--gw-fill-3); }
+#loginPage .btnQuick:focus-visible { background: var(--gw-fill-3); }
 html body #loginPage .btnForgotPassword { height: 40px; border-radius: 999px !important; background: transparent !important; color: var(--gw-text-2); border: 0 !important; box-shadow: none !important; }
-html body #loginPage .btnForgotPassword:hover, #loginPage .btnForgotPassword:focus-visible { background: var(--gw-fill-1); color: var(--gw-text); }
+html body #loginPage .btnForgotPassword:hover { background: var(--gw-fill-1); color: var(--gw-text); }
+#loginPage .btnForgotPassword:focus-visible { background: var(--gw-fill-1); color: var(--gw-text); }
 #loginPage .checkboxContainer { margin: 4px 0 12px; }
 body:has(#loginPage:not(.hide)) .skinHeader .headerTop { justify-content: center; }
 body:has(#loginPage:not(.hide)) .skinHeader .headerLeft { margin: 0 auto; }
@@ -168,10 +173,15 @@ html body .sectionTitleTextButton:focus,
 html body .sectionTitleTextButton:active,
 html body .sectionTitleTextButton * { background: transparent !important; box-shadow: none; }
 .sectionTitleTextButton { color: rgba(var(--gw-ink), .84); border-radius: var(--gw-radius-s); transition: color var(--gw-fast); }
-.sectionTitleTextButton:hover, .sectionTitleTextButton:focus-visible { color: rgb(var(--gw-ink)); }
+.sectionTitleTextButton:hover { color: rgb(var(--gw-ink)); }
+.sectionTitleTextButton:focus-visible { color: rgb(var(--gw-ink)); }
 .sectionTitleTextButton .material-icons { transition: transform var(--gw-fast); }
-.sectionTitleTextButton:hover .material-icons, .sectionTitleTextButton:focus-visible .material-icons { transform: translateX(3px); }
+.sectionTitleTextButton:hover .material-icons { transform: translateX(3px); }
+.sectionTitleTextButton:focus-visible .material-icons { transform: translateX(3px); }
 .sectionTitleTextButton:focus-visible { outline: 2px solid rgba(var(--gw-ink), .9); outline-offset: 4px; }
+/* Light theme: section titles at the top of home sit over the dark backdrop art.
+   --gw-title-halo is a soft base-coloured glow there, and none in dark theme. */
+.sectionTitle, .sectionTitle-cards, .sectionTitleTextButton { text-shadow: var(--gw-title-halo); }
 
 /* Login: a calm, slow glow behind the glass cards. Two soft radial lights drift on
    transform only (compositor work, no repaint, no filters). Off for reduced motion
@@ -179,7 +189,7 @@ html body .sectionTitleTextButton * { background: transparent !important; box-sh
 body:has(#loginPage:not(.hide))::before,
 body:has(#loginPage:not(.hide))::after {
   content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 50%;
-  width: 80vmax; height: 80vmax; will-change: transform;
+  width: 80vmax; height: 80vmax;
   background: radial-gradient(closest-side, rgba(var(--gw-ink), .26), rgba(var(--gw-ink), .09) 55%, transparent);
 }
 body:has(#loginPage:not(.hide))::before { top: -35vmax; left: -25vmax; animation: gw-drift-a 52s ease-in-out infinite alternate; }
@@ -189,4 +199,153 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
 @media (prefers-reduced-motion: reduce) {
   body:has(#loginPage:not(.hide))::before, body:has(#loginPage:not(.hide))::after { animation: none; }
 }
-.layout-tv body:has(#loginPage:not(.hide))::before, .layout-tv body:has(#loginPage:not(.hide))::after { animation: none; }
+
+/* ---------------------------------------------------------------------------
+   Coverage: detail-page extras, library chrome, settings, Live TV
+   --------------------------------------------------------------------------- */
+
+/* Season / episode / album / artist / person / playlist / collection details */
+#itemDetailPage .parentName, #itemDetailPage .parentNameLast { color: var(--gw-text-2); font-weight: 500; }
+#itemDetailPage .parentName a:hover, #itemDetailPage a.parentName:hover { color: var(--gw-text); }
+#itemDetailPage .btnReplay,
+#itemDetailPage .btnPlayTrailer,
+#itemDetailPage .btnDownload,
+#itemDetailPage .btnSplitVersions,
+#itemDetailPage .btnMoreCommands { color: var(--gw-text); }
+.moreFromSeasonSection .sectionTitle, .moreFromArtistSection .sectionTitle { font-size: 1.15em; }
+#itemDetailPage .itemOverview, #itemDetailPage .overview-controls { color: var(--gw-text-2); }
+#itemDetailPage .childrenItemsContainer .listItem { border-radius: var(--gw-radius); }
+#itemDetailPage .seriesRecordingEditor, #itemDetailPage .programGuideSection { color: var(--gw-text); }
+
+/* Tables (media info, track lists, plugin pages) */
+.detailTable { border-collapse: collapse; width: 100%; font-size: 14px; }
+.detailTable th,
+.detailTable .detailTableHeaderCell { color: var(--gw-text-3); font-weight: 600; text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--gw-line-strong); }
+.detailTable td,
+.detailTable .detailTableBodyCell { color: var(--gw-text); padding: 8px 12px; border-bottom: 1px solid var(--gw-line); }
+.detailTable tr:last-child td,
+.detailTable tr:last-child .detailTableBodyCell { border-bottom: 0; }
+.mediaInfoContent, .mediaInfoStreamType { color: var(--gw-text); }
+.mediaInfoLabel { color: var(--gw-text-3); }
+
+/* Empty states and paging */
+.noItemsMessage { color: var(--gw-text-2); text-align: center; padding: 48px 16px; font-size: 15px; }
+.noItemsMessage h1 { color: var(--gw-text); font-size: 20px; font-weight: 600; }
+.paging, .listPaging { color: var(--gw-text-2); font-variant-numeric: tabular-nums; font-size: 13px; }
+.paging .paper-icon-button-light, .listPaging .paper-icon-button-light, .btnPreviousPage, .btnNextPage {
+  border-radius: 50%; background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line);
+  min-width: 36px; min-height: 36px; min-width: max(36px, var(--gw-tap)); min-height: max(36px, var(--gw-tap));
+}
+.paging .paper-icon-button-light:disabled, .btnPreviousPage:disabled, .btnNextPage:disabled { opacity: .35; }
+
+/* A-Z rail: one faux-glass pill (never blurred: it floats over posters) */
+.alphaPicker-fixed-right, .alphaPicker-vertical.alphaPicker-fixed {
+  background: var(--gw-sheen), var(--gw-glass-strong); border: 1px solid var(--gw-line);
+  border-radius: 999px; padding: 6px 2px; box-shadow: var(--gw-rim-hi), var(--gw-shadow-s);
+}
+.alphaPicker-fixed-right .alphaPickerButton { border-radius: 999px; }
+/* 12.4 DOM: rail > .MuiPaper-root > .MuiToggleButtonGroup-root > buttons. At
+   every layout each level is a flex column that fits the rail and does not
+   clip (live at 1920x1080 the Paper was a 679px overflow: hidden block for
+   705px of letters: the last letter was cut). Letters may shrink to share
+   the height. The rail itself is the visible pill, so the Paper draws
+   nothing. Phone (70-touch) and TV (80-tv) refine this. */
+.alphaPicker-fixed-right { display: flex; flex-direction: column; }
+/* jellyfin-web: .alphaPicker { align-self: center }. Current Chromium aligns
+   fixed boxes too, so a rail taller than its top..bottom space was centred
+   over it and ran off the top of the screen. Back to plain top anchoring. */
+.alphaPicker.alphaPicker-fixed-right, .alphaPicker-fixed-right { -webkit-align-self: auto; align-self: auto; justify-self: auto; }
+.alphaPicker-fixed-right > .MuiPaper-root,
+.alphaPicker-fixed-right .MuiToggleButtonGroup-root { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: visible; }
+.alphaPicker-fixed-right > .MuiPaper-root { background: transparent; box-shadow: none; border: 0; border-radius: 0; }
+.alphaPicker-fixed-right .MuiToggleButton-root { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-height: 0; }
+
+/* Settings pages: one calm panel per section, same rhythm as the settings menu */
+#homeScreenPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#displayPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#languagePreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#subtitlesPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#playbackPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#controlsPreferencesPage .verticalSection:not(.verticalSection .verticalSection),
+#userProfilePage .verticalSection:not(.verticalSection .verticalSection),
+#quickConnectPreferencesPage .verticalSection:not(.verticalSection .verticalSection) {
+  background: var(--gw-fill-1); box-shadow: inset 0 0 0 1px var(--gw-line); border-radius: var(--gw-radius-l);
+  padding: 16px 18px 6px; margin-bottom: 16px;
+}
+#homeScreenPreferencesPage .sectionTitle,
+#displayPreferencesPage .sectionTitle,
+#languagePreferencesPage .sectionTitle,
+#subtitlesPreferencesPage .sectionTitle,
+#playbackPreferencesPage .sectionTitle,
+#controlsPreferencesPage .sectionTitle,
+#userProfilePage .sectionTitle { font-size: 17px; font-weight: 650; margin-top: 4px; }
+.homeScreenSettingsContainer .selectContainer, .perLibrarySettings .selectContainer { margin-bottom: 14px; }
+.perLibrarySettings .verticalSection { background: transparent; box-shadow: none; padding-left: 0; padding-right: 0; border-top: 1px solid var(--gw-line); border-radius: 0; }
+.perLibrarySettings h3, .perLibrarySettings .sectionTitle { color: var(--gw-text-2); font-size: 14px; font-weight: 600; }
+/* Profile avatar */
+#userProfilePage #image, #userProfilePage .userProfileImage { border-radius: 50%; box-shadow: 0 0 0 1px var(--gw-line-strong), var(--gw-shadow-s); background-color: var(--gw-fill-2); }
+#userProfilePage #btnAddImage,
+#userProfilePage #btnDeleteImage { border-radius: 999px; }
+/* Quick Connect code: big, centred, monospaced digits */
+#txtQuickConnectCode {
+  font-size: 28px; font-weight: 650; letter-spacing: .32em; text-align: center; font-variant-numeric: tabular-nums;
+  min-height: 60px; border-radius: var(--gw-radius);
+}
+/* Subtitle appearance preview */
+.subtitleappearance-preview { border-radius: var(--gw-radius-l); overflow: hidden; box-shadow: var(--gw-hairline); }
+.subtitleappearance-preview .subtitleappearance-fullpreview { border-radius: inherit; }
+
+/* Live TV: guide, programs, recordings, timers ------------------------------
+   Jellyfin colours the guide blue and categories by hue: all monochrome here.
+   Recording dots use the error red (a recording is a live status). */
+.tvGuideHeader, .guide-headerTimeslots, .guideHeaderDateSelection { background: rgb(var(--gw-base)); color: var(--gw-text); }
+.timeslotHeader, .guide-headerTimeslot { color: var(--gw-text-2); border-color: var(--gw-line); font-variant-numeric: tabular-nums; }
+.channelHeaderCell,
+.guide-channelHeaderCell { background: var(--gw-fill-1); border-color: rgb(var(--gw-base)) !important; color: var(--gw-text); }
+.guideChannelNumber { color: var(--gw-text-2); font-variant-numeric: tabular-nums; }
+.guideChannelImage { filter: none; }
+html body .programCell {
+  background: var(--gw-fill-1); color: var(--gw-text); border-color: rgb(var(--gw-base)) !important;
+  border-radius: var(--gw-radius-s); transition: background-color var(--gw-fast);
+}
+html body .programCell:hover { background: var(--gw-fill-2); }
+html body .programCell:focus, html body .programCell.show-focus:focus { background: var(--gw-fill-3); box-shadow: inset 0 0 0 3px rgba(var(--gw-ink), .95); outline: none; }
+html body .programCell-active, html body .programCell.programCell-active { background: var(--gw-fill-2); }
+.guideProgramName, .guide-programNameCaret, .programIcon { color: inherit; }
+.guideProgramSecondaryInfo { color: var(--gw-text-2); }
+html body .programAccent,
+html body .sportsAccent,
+html body .newsAccent,
+html body .movieAccent,
+html body .childAccent,
+html body .programAccent-sports,
+html body .programAccent-news,
+html body .programAccent-movie,
+html body .programAccent-kids { background-color: var(--gw-line-strong) !important; }
+html body .newTvProgram,
+html body .liveTvProgram,
+html body .premiereTvProgram,
+html body .repeatTvProgram {
+  background: transparent !important; color: var(--gw-text) !important;
+  border: 1px solid var(--gw-line-strong); border-radius: 6px; padding: 0 6px; font-weight: 600;
+}
+html body .guide-currentTimeIndicatorDot,
+html body .currentTimeIndicatorDot { background: rgb(var(--gw-ink)) !important; border-color: rgb(var(--gw-ink)) !important; }
+html body .currentTimeIndicatorBar,
+html body .guide-currentTimeIndicator,
+html body .guideCurrentTimeIndicator { background: rgb(var(--gw-ink)) !important; }
+html body .timerIndicator,
+html body .seriesTimerIndicator,
+html body .timerIndicator-inactive { color: rgb(var(--gw-err)); }
+html body .timerIndicator-inactive { color: var(--gw-text-3); }
+.guide-date-tab-button { border-radius: 999px; }
+.guide-date-tab-button.emby-tab-button-active { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
+.recordingIndicator, .itemRecordingIndicator { color: rgb(var(--gw-err)); }
+
+/* Plugin configuration pages inherit Custom CSS: no Jellyfin blue there either */
+.pluginConfigurationPage a,
+.pluginConfigurationPage .button-link,
+[data-role="page"][class*="Config"] a,
+[data-role="page"][class*="Config"] .button-link { color: var(--gw-text); }
+.pluginConfigurationPage .emby-button.raised.button-submit,
+[data-role="page"][class*="Config"] .emby-button.raised.button-submit { background: rgb(var(--gw-ink)); color: rgb(var(--gw-base)); }
