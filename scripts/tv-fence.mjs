@@ -12,14 +12,18 @@
 // Rules that target layout-tv (80-tv.css, 90-adaptive.css) are left as they
 // are, so the source is the only place TV styling is written.
 //
-// The fence adds exactly (0,2,0) to every fenced selector, so layout rules
-// keep their order against each other:
+// The fence adds NO specificity: it is written inside :where(), so on every
+// engine that runs it, every rule keeps its exact cascade against Jellyfin's
+// CSS and the theme's own (checked live: an earlier :not()-only fence raised
+// specificity and revived theme rules that Jellyfin's CSS used to beat).
 //   html-level first compound (html, :root, .layout-*, [data-theme]):
-//     html.layout-mobile .x  ->  html.layout-mobile:not(.layout-tv):not(.layout-tv) .x
+//     html.layout-mobile .x  ->  html.layout-mobile:where(:not(.layout-tv)) .x
 //   anything else:
-//     .x                     ->  :root:not(.layout-tv) .x
+//     .x                     ->  :where(html:not(.layout-tv)) .x
 //   (a leading * or ::pseudo gets both forms, since it also matched <html>)
-// :not() with one simple selector works on every engine the theme supports.
+// Engines older than Chromium 88 drop a rule with :where(). That is the point
+// on TV (Tizen 5.5 / webOS 5 are Chromium 68/69) and harmless elsewhere: such
+// an engine gets Jellyfin's own layout with Glasswork's paint, like TV.
 
 const LAYOUT = new RegExp("^(?:-(?:webkit|moz|ms)-)?(?:" + [
   "padding", "margin", "width", "height", "min-width", "min-height", "max-width", "max-height",
@@ -62,7 +66,6 @@ function splitTop(s, ch) {
   return out;
 }
 
-const F = ":not(.layout-tv)";
 function fence(sel) {
   sel = sel.trim();
   // end of the first compound selector
@@ -74,13 +77,14 @@ function fence(sel) {
     else if (depth === 0 && /[\s>+~]/.test(c)) { end = i; break; }
   }
   const first = sel.slice(0, end), rest = sel.slice(end);
+  const W = ":where(:not(.layout-tv))", H = ":where(html:not(.layout-tv))";
   if (/^(html|:root)(?![\w-])/.test(first) || /^\.layout-/.test(first) || /^\[data-theme/.test(first)) {
     const pe = first.indexOf("::");
-    if (pe >= 0) return [first.slice(0, pe) + F + F + first.slice(pe) + rest];
-    return [first + F + F + rest];
+    if (pe >= 0) return [first.slice(0, pe) + W + first.slice(pe) + rest];
+    return [first + W + rest];
   }
-  if (/^(\*|::)/.test(first)) return [":root" + F + F + sel.replace(/^\*/, ""), ":root" + F + " " + sel];
-  return [":root" + F + " " + sel];
+  if (/^(\*|::)/.test(first)) return [H + sel.replace(/^\*/, ""), H + " " + sel];
+  return [H + " " + sel];
 }
 
 // Parse a block's contents into items; rewrite style rules; recurse into

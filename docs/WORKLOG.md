@@ -987,8 +987,11 @@ then fought them, on an engine (Chromium 69) we could only simulate.
 - `scripts/tv-fence.mjs`, run by `build.mjs` on the core and every add-on:
   each rule that does not target layout-tv is split into its paint
   declarations (unchanged) and its layout declarations, which move to a copy
-  fenced with `:not(.layout-tv)` (+(0,2,0) on every fenced selector, so their
-  relative order holds). Border shorthands split into width + style (layout)
+  fenced with `:where(html:not(.layout-tv))`, which adds no specificity.
+  (First version used a bare `:not()` fence, +(0,2,0): the live check found it
+  revived theme rules Jellyfin used to beat, e.g. details track selects grew
+  50px. `:where()` keeps every cascade exact; Chromium < 88 drops the fenced
+  rules, which on TV is the intent.) Border shorthands split into width + style (layout)
   and colour (paint). `verify-minify.cjs` fences add-on sources the same way;
   `perf-count.cjs` no longer treats the fence as a TV rule.
 - `src/80-tv.css`: 354 → 85 lines, paint only: ring tokens, focus ring
@@ -1010,7 +1013,7 @@ then fought them, on an engine (Chromium 69) we could only simulate.
   the Media Bar button spacing above and widths / heights that follow from
   the theme's font (Inter / system font instead of Jellyfin's).
 - build, verify-minify identical, baseline-check 0 failures, perf-count 0 failures.
-- Not yet checked live: needs the real server (see re-verify).
+- Live (Daniel's server, 12.4, desktop, old build vs new swapped in place): see below.
 
 ### Re-verify (live, real TV layout via localStorage.layout, and on the Frame)
 1. TV home, library, details, player, menus, settings look like stock

@@ -44,9 +44,10 @@ const path = require("path");
       const w = st.getPropertyValue("will-change"); if (w && w.trim() !== "auto") { wc++; errors.push("will-change: " + w + ": " + where(r, ctx, file)); }
       const tp = st.getPropertyValue("transition-property"), t = st.getPropertyValue("transition");
       if (/(^|[\s,])all([\s,]|$)/.test(tp) || /(^|,)\s*all(\s|,|$)/.test(t)) errors.push("transition: all: " + where(r, ctx, file));
-      // the build's TV fence (:not(.layout-tv), scripts/tv-fence.mjs) does not make a rule a TV rule
-      const tsel = sel.replace(/:not\(\.layout-tv\)/g, "");
-      if (/layout-(tv|mobile)/.test(tsel) && /:(is|where)\(/.test(sel)) errors.push(":is()/:where() in a TV/phone rule: " + where(r, ctx, file));
+      // the build's TV fence (:where(html:not(.layout-tv)), scripts/tv-fence.mjs) does not make a rule a TV rule
+      // (it is written in :where() on purpose: old engines drop the fenced layout rules)
+      const tsel = sel.replace(/:where\((?:html)?:not\(\.layout-tv\)\)/g, "");
+      if (/layout-(tv|mobile)/.test(tsel) && /:(is|where)\(/.test(tsel)) errors.push(":is()/:where() in a TV/phone rule: " + where(r, ctx, file));
       if (/layout-tv/.test(tsel) && /:has\(/.test(sel)) warnings.push(":has() in a TV rule (needs a fallback): " + where(r, ctx, file));
     }
     return { bf, heavy, shadows, wc, bfList, heavyList, errors, warnings };
