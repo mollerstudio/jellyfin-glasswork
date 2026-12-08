@@ -1013,7 +1013,18 @@ then fought them, on an engine (Chromium 69) we could only simulate.
   the Media Bar button spacing above and widths / heights that follow from
   the theme's font (Inter / system font instead of Jellyfin's).
 - build, verify-minify identical, baseline-check 0 failures, perf-count 0 failures.
-- Live (Daniel's server, 12.4, desktop, old build vs new swapped in place): see below.
+- Live, Daniel's server (12.4), old build (7ed69f2) vs new swapped in place,
+  every visible element's box and colours compared:
+  - desktop home, library, details: 0 differences (apart from the Media Bar's
+    animated backdrop);
+  - phone (layout-mobile, 500px) home, library, details: 0 differences.
+- Live, real TV layout (localStorage.layout = tv, 967px), no theme vs new:
+  same structure; boxes differ only by font metrics (narrower section titles,
+  one title no longer wrapping). Found and fixed by eye: header transparent
+  and the tab row a full-width pill (now opaque page-colour header, plain
+  tabs), and no visible card focus on 12.4 (the .card takes focus and only
+  Jellyfin's 7% scale showed; the poster now carries the ring). Checked:
+  home, card focus, details, action sheet, movies library.
 
 ### Re-verify (live, real TV layout via localStorage.layout, and on the Frame)
 1. TV home, library, details, player, menus, settings look like stock

@@ -64,13 +64,12 @@ html.layout-tv .MuiListItemButton-root:focus,
 html.layout-tv .listItem:focus,
 html.layout-tv .navMenuOption:focus { outline: none; background: var(--gw-fill-3); box-shadow: inset 0 0 0 3px rgba(var(--gw-ink), .95); }
 
-/* Cards: Jellyfin's own focus (its scale and its border on the card box) stays;
-   only the border's blue becomes ink. Border COLOUR only: its width is
-   Jellyfin's and never changes, so nothing moves. */
-html.layout-tv .card:focus .cardBox.visualCardBox,
-html.layout-tv .card:focus .cardBox:not(.visualCardBox) .cardScalable,
-html.layout-tv .card:focus-within .cardBox.visualCardBox,
-html.layout-tv .card:focus-within .cardBox:not(.visualCardBox) .cardScalable { border-color: rgba(var(--gw-ink), .95); }
+/* Cards: Jellyfin's own focus scale (the .cardBox grows 7%) stays; the poster
+   adds the ring, a box-shadow that scales with it. Nothing moves. On 12.4 TV
+   the .card itself takes focus (.show-focus); :focus-within covers builds
+   where an inner link does. */
+html.layout-tv .card:focus .cardScalable,
+html.layout-tv .card:focus-within .cardScalable { box-shadow: var(--gw-ring), var(--gw-ring-halo); }
 html.layout-tv .card:focus .cardText-first,
 html.layout-tv .card:focus-within .cardText-first,
 html.layout-tv .card:focus .cardText-first a,
@@ -78,3 +77,16 @@ html.layout-tv .card:focus-within .cardText-first a { color: rgb(var(--gw-ink));
 /* The focused element inside a card draws nothing of its own */
 html.layout-tv .card .cardImageContainer:focus,
 html.layout-tv .card .itemAction:focus { outline: none; box-shadow: none; }
+
+/* Header and tabs --------------------------------------------------------------
+   The shared layers make the header transparent and the tab row a centred
+   glass pill. On TV the header keeps Jellyfin's shape, so that paint read
+   wrong (live: the Media Bar showed through the header and the tab row became
+   a full-width pill over the title). Jellyfin's TV look instead: an opaque
+   header in the page colour, plain tabs, the active one in ink text. */
+html.layout-tv .skinHeader,
+html.layout-tv .skinHeader.skinHeader-withBackground,
+html.layout-tv .skinHeader.skinHeader-blurred { background: rgb(var(--gw-base)); }
+html.layout-tv .emby-tabs-slider { background: none; border-color: transparent; box-shadow: none; }
+html.layout-tv .emby-tab-button-active,
+html.layout-tv .emby-tab-button-active:hover { background: transparent; color: rgb(var(--gw-ink)); }
