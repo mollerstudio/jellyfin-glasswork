@@ -34,22 +34,22 @@
     backdrop-filter: var(--gw-lens) blur(2px) saturate(1.4);
   }
   /* Menus, popovers, action sheets, login cards, streams panel: the thin-rim lens.
-     A displacement is only visible if the pixels it moves are sharp, so the blur is tiny
-     (1px) and the tint carries legibility (75% raise) instead of the blur. Was 60%:
-     text behind the user menu and the Media Bar title read through it. The frosted
+     Legibility first: at 75% tint and 1px blur, titles and posters behind the user menu,
+     sort menu and "more" sheet still read as text between the rows. 84% and 6px keep the
+     bright, bent rim and turn whatever is behind the rows into plain colour. The frosted
      fallback stays 90% tint with the full --gw-backdrop (22px). */
   .layout-desktop :is(.MuiMenu-paper, .MuiPopover-paper, .MuiAutocomplete-paper, .actionSheetContent),
   html.layout-desktop body .je-as-panel-open,
   html.layout-desktop body:has(#loginPage:not(.hide)) :is(.manualLoginForm, #loginPage .readOnlyContent) {
-    background: var(--gw-sheen), rgba(var(--gw-raise), .75) !important;
-    -webkit-backdrop-filter: var(--gw-lens-card) blur(1px) saturate(1.3) !important;
-    backdrop-filter: var(--gw-lens-card) blur(1px) saturate(1.3) !important;
+    background: var(--gw-sheen), rgba(var(--gw-raise), .84) !important;
+    -webkit-backdrop-filter: var(--gw-lens-card) blur(6px) saturate(1.3) !important;
+    backdrop-filter: var(--gw-lens-card) blur(6px) saturate(1.3) !important;
   }
   /* Light theme: white glass at 60-75% let bright artwork (the Media Bar title) read
      through the user menu. 85% keeps a visible lens rim and legible rows. */
   html[data-theme="light"].layout-desktop :is(.MuiMenu-paper, .MuiPopover-paper, .MuiAutocomplete-paper, .actionSheetContent),
   html[data-theme="light"].layout-desktop body .je-as-panel-open {
-    background: var(--gw-sheen), rgba(var(--gw-raise), .85) !important;
+    background: var(--gw-sheen), rgba(var(--gw-raise), .88) !important;
   }
   /* Never a lens or a blur over the playing video: in the player these panels
      dock over the picture (60-player.css does the same for the frost). */

@@ -76,8 +76,11 @@ html body #itemDetailPage .trackSelections,
 html body #itemDetailPage .trackSelections .selectContainer,
 html body #itemDetailPage .detailsGroupItem { gap: 0; }
 html body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 14px; }
-html body #itemDetailPage .mainDetailButtons.mainDetailButtons > :not(.hide) ~ * { margin-left: 10px; }
-html body #itemDetailPage .trackSelections .selectContainer.selectContainer { margin: 0 28px 10px 0; }
+/* !important: jellyfin-web 12.4 has `.detailButton { margin: 0 !important }` and
+   `.trackSelections .selectContainer { margin: ... !important }`, which left the
+   buttons touching and "Audio" glued to the video value. */
+html body #itemDetailPage .mainDetailButtons.mainDetailButtons > :not(.hide) ~ * { margin-left: 10px !important; }
+html body #itemDetailPage .trackSelections .selectContainer.selectContainer { margin: 0 28px 10px 0 !important; }
 html body #itemDetailPage .trackSelections .selectContainer > :not(.hide) ~ * { margin-left: 10px; }
 html body #itemDetailPage .detailsGroupItem .label.label { margin-right: 16px; }
 /* The ribbon is a column (title, meta, buttons) on desktop */

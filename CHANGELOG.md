@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased (polish/mobile-tv)
+## 0.2.0
+Everything under "Also in 0.2.0", plus the fixes from a full audit on Jellyfin 12.4 with Media Bar and Jellyfin Enhanced (desktop, tablet, phone, TV; dark and light).
+- Fix: horizontal rows scroll again. `contain: layout` on the row slider left arrows, wheel and swipe with nothing to scroll.
+- Fix: coming back to the home page from a library no longer pulls the rows up over the Media Bar.
+- Fix: tablet details pages: the poster covered the title and the Play button. Poster left, title and buttons right.
+- Fix: details and Media Bar buttons no longer touch; "Audio" no longer runs into the video value.
+- Fix: phone library had a 120px hole above the first row. Phone and tablet details show the artwork again instead of empty black.
+- Fix: menus and "more" sheets really blur what is behind them, so page text no longer reads through.
+- Fix: the A–Z rail starts below the library toolbar ("#" and "A" could not be tapped).
+- Fix: library progress bars, and Live TV sports / news / movie / kids cells, are monochrome.
+- Fix: movie and series titles use the primary text colour; runtime and "Ends at" in episode lists lose their boxes; the search icon is centred on its field; the phone player keeps its controls on one line; library pills stay readable over posters.
+
+### Also in 0.2.0
 - **One blur switch.** Every blurred surface reads `--gw-backdrop`; lite mode (`:root { --gw-backdrop: none }`) now also turns off the liquid-glass lens. Library toolbar pills and the tab slider blur on desktop only. Badges never blur.
 - **Phone and tablet.** 44px touch targets everywhere (`--gw-tap`), a header that fits at 390px (icon dock that scrolls, fewer plugin buttons below 480px), safe areas for notches and the home indicator, `dvh`/`svh` units, a stacked details page whose meta row wraps, the A–Z rail no longer covers posters, rating tags clear the watched check, no white hairline on the drawer, a shorter Media Bar slide with tappable dots.
 - **TV.** Jellyfin's own TV layout, untouched: Glasswork only recolours it (monochrome, opaque glass with no blur, one white focus ring on buttons, rows and cards). The custom TV layout (header, sizes, library toolbar, A–Z rail, details page) is gone; the build keeps every layout rule off TV (`scripts/tv-fence.mjs`). The Media Bar has no box behind its text on TV.

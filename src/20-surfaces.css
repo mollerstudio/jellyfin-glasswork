@@ -226,7 +226,7 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
 .navMenuOption { color: var(--gw-text-2); border-radius: var(--gw-radius-s); transition: background-color var(--gw-fast), color var(--gw-fast); }
 .navMenuOption:hover { background: var(--gw-fill-2); color: var(--gw-text); }
 .navMenuOption-selected, .navMenuOption-selected:hover { background: var(--gw-fill-3); color: var(--gw-text); }
-.navMenuDivider, .actionSheetDivider { border-color: var(--gw-line); background: var(--gw-line); }
+.navMenuDivider, .actionsheetDivider { border-color: var(--gw-line); background: var(--gw-line); }
 .sidebarHeader, .adminDrawerLogo { color: var(--gw-text-3); }
 /* Every row in the drawer is an inset pill, wherever it sits. Plugins add
    their own sections straight into the drawer paper, outside .drawerContent
@@ -343,7 +343,10 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-ro
 
 /* Action sheets (item "more" menu, legacy): one glass panel, same rhythm as MUI menus.
    Specificity is raised because the legacy sheet ships rules with em-based padding/radius. */
-html body .dialog.actionSheet { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
+/* jellyfin-web leaves `will-change: transform, opacity` and a filled opacity
+   animation on the open sheet. Either one makes it a backdrop root, so the panel
+   inside had nothing to blur and the page text stayed sharp behind the rows. */
+html body .dialog.actionSheet { overflow: visible; /* or the panel shadow is cut into square corners */ will-change: auto !important; animation-fill-mode: none !important; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
 html body .actionSheetContent { border-radius: var(--gw-radius-l); padding: 0; min-width: 220px; background-color: rgba(var(--gw-raise), .9); }
 /* The scroller's padding must not widen it past the panel (it did, clipping the right edge) */
 html body .actionSheetScroller { padding: 8px; box-sizing: border-box; width: 100%; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px - env(safe-area-inset-bottom, 0px)); }
@@ -352,7 +355,7 @@ html body .actionSheetContent .actionSheetMenuItem .actionsheetMenuItemIcon { wi
 html body .actionSheetContent .actionSheetMenuItem .listItemBody { padding: 0 !important; margin: 0 !important; }
 html body .actionSheetContent .actionSheetMenuItem .listItemBodyText { padding: 0 !important; font-weight: 500; }
 html body .actionSheetContent .actionSheetMenuItem[data-id="delete"], html body .actionSheetContent .actionSheetMenuItem[data-id="delete"] .actionsheetMenuItemIcon { color: rgb(var(--gw-err)); }
-html body .actionSheetContent .actionSheetDivider { margin: 6px 8px; height: 1px; border: 0; }
+html body .actionSheetContent .actionsheetDivider { margin: 6px 8px; height: 1px; border: 0; }
 
 /* Form dialogs: one clipped glass panel; header and footer are quiet bands, not slabs */
 html body .dialog { overflow: hidden; }

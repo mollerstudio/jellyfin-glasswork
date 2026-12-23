@@ -92,6 +92,7 @@ for (const f of files) {
         if (p.startsWith("--")) { if (!inSupports) errors.push(`custom property with min/max/clamp/dvh outside @supports: ${where}`); }
         else if (!seen.has(p)) errors.push(`no plain fallback before: ${where}`);
       }
+      if (p === "contain" && /scrollSlider/.test(r.prelude) && v !== "none") errors.push(`contain on a row slider stops horizontal scrolling: ${where}`);
       if (p === "inset") errors.push(`inset (Chromium 87): ${where}`);
       const phys = physical(p);
       if (phys && !phys.some((q) => seen.has(q) || seen.has(q.split("-")[0])) && !/^(scroll-)/.test(p)) errors.push(`logical property without a physical fallback: ${where}`);
