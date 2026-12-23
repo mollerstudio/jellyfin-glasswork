@@ -39,3 +39,7 @@
 - Live testing and server changes need the user's computer (their Chrome, logged in to their Jellyfin). Attach it through Remote Control (list_computer_folders / request_computer_folder). If that's unavailable, say what is blocked; never fake a live check.
 - Sub-sessions are fine for large fix batches. Brief them fully, because they start cold.
 - Do not merge, tag or release without the user's go-ahead.
+
+## Update 2026-12-23: audit and 0.2.0
+- Daniel removed the theme from the server: rows did not scroll sideways and the home rows covered the Media Bar after visiting a library. Both reproduced and fixed, with the rest of the audit list in CHANGELOG 0.2.0.
+- Test rig that found them: the `jellyfin/jellyfin:12.4` container with generated media, the Media Bar script injected in index.html, the Jellyfin Enhanced release dll in /config/plugins, and Playwright. Mocks had missed both: always test scrolling by scrolling, and pages by navigating between them.

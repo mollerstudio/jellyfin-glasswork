@@ -1,4 +1,4 @@
-/*! Glasswork v0.1.8 — monochrome glass theme for Jellyfin 12+ · MIT */
+/*! Glasswork v0.2.0 — monochrome glass theme for Jellyfin 12+ · MIT */
 /* ---- src/00-tokens.css ---- */
 /* ==========================================================================
    Glasswork — 00 tokens
@@ -512,7 +512,7 @@ header .MuiToolbar-root > .MuiBox-root:last-child:not(.je-header-actions-host) .
 :where(html:not(.layout-tv)) .navMenuOption { transition: background-color var(--gw-fast), color var(--gw-fast); }
 .navMenuOption:hover { background: var(--gw-fill-2); color: var(--gw-text); }
 .navMenuOption-selected, .navMenuOption-selected:hover { background: var(--gw-fill-3); color: var(--gw-text); }
-.navMenuDivider, .actionSheetDivider { border-color: var(--gw-line); background: var(--gw-line); }
+.navMenuDivider, .actionsheetDivider { border-color: var(--gw-line); background: var(--gw-line); }
 .sidebarHeader, .adminDrawerLogo { color: var(--gw-text-3); }
 /* Every row in the drawer is an inset pill, wherever it sits. Plugins add
    their own sections straight into the drawer paper, outside .drawerContent
@@ -613,8 +613,11 @@ header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-ro
 
 /* Action sheets (item "more" menu, legacy): one glass panel, same rhythm as MUI menus.
    Specificity is raised because the legacy sheet ships rules with em-based padding/radius. */
-html body .dialog.actionSheet { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
-html:where(:not(.layout-tv)) body .dialog.actionSheet { border-width: 0; border-style: none; }
+/* jellyfin-web leaves `will-change: transform, opacity` and a filled opacity
+   animation on the open sheet. Either one makes it a backdrop root, so the panel
+   inside had nothing to blur and the page text stayed sharp behind the rows. */
+html body .dialog.actionSheet { will-change: auto !important; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
+html:where(:not(.layout-tv)) body .dialog.actionSheet { overflow: visible; animation-fill-mode: none !important; border-width: 0; border-style: none; }
 html body .actionSheetContent { border-radius: var(--gw-radius-l); background-color: rgba(var(--gw-raise), .9); }
 html:where(:not(.layout-tv)) body .actionSheetContent { padding: 0; min-width: 220px; }
 /* The scroller's padding must not widen it past the panel (it did, clipping the right edge) */
@@ -630,7 +633,7 @@ html body .actionSheetContent .actionSheetMenuItem .listItemBodyText { font-weig
 html:where(:not(.layout-tv)) body .actionSheetContent .actionSheetMenuItem .listItemBodyText { padding: 0 !important; }
 html body .actionSheetContent .actionSheetMenuItem[data-id="delete"], html body .actionSheetContent .actionSheetMenuItem[data-id="delete"] .actionsheetMenuItemIcon { color: rgb(var(--gw-err)); }
 
-html:where(:not(.layout-tv)) body .actionSheetContent .actionSheetDivider { margin: 6px 8px; height: 1px; border-width: 0; border-style: none; }
+html:where(:not(.layout-tv)) body .actionSheetContent .actionsheetDivider { margin: 6px 8px; height: 1px; border-width: 0; border-style: none; }
 
 /* Form dialogs: one clipped glass panel; header and footer are quiet bands, not slabs */
 
@@ -975,10 +978,15 @@ html:not(.layout-tv) .card:focus .cardBox:not(.visualCardBox) .cardScalable {
 .itemProgressBar { background: rgba(var(--gw-on-art), .22); border-radius: 3px; }
 :where(html:not(.layout-tv)) .itemProgressBar { height: 3px; overflow: hidden; }
 .itemProgressBarForeground { background: rgb(var(--gw-on-art)); border-radius: 3px; }
+/* 12.4's React library grid draws the same bar as a MUI LinearProgress (Jellyfin blue) */
+html body .itemLinearProgress { background-color: rgba(var(--gw-on-art), .22); border-radius: 3px; }
+html:where(:not(.layout-tv)) body .itemLinearProgress { height: 3px; }
+html body .itemLinearProgress .MuiLinearProgress-bar { background-color: rgb(var(--gw-on-art)); border-radius: 3px; }
 
-/* Rows: keep the horizontal scrollers fast */
-
-:where(html:not(.layout-tv)) .itemsContainer.scrollSlider { contain: layout style; }
+/* Rows: never put `contain: layout` (or paint / content / strict) on
+   .scrollSlider. Its cards overflow it on purpose; layout containment turns that
+   into ink overflow, so the scroller around it measures nothing to scroll and
+   arrows, wheel and swipe all go dead. */
 .emby-scrollbuttons .emby-scrollbutton, .emby-scrollbutton {
   background: var(--gw-fill-2); color: var(--gw-text); border-radius: 50%;
   box-shadow: inset 0 0 0 1px var(--gw-line);
@@ -989,8 +997,9 @@ html:not(.layout-tv) .card:focus .cardBox:not(.visualCardBox) .cardScalable {
 /* Rating chips */
 .starIcon, .mediaInfoIcon.starIcon { color: rgb(var(--gw-ink)); }
 .mediaInfoItem, .mediaInfoText { color: var(--gw-text-2); }
-.mediaInfoItem { border-color: var(--gw-line-strong); border-radius: 6px; background: var(--gw-fill-1); }
-:where(html:not(.layout-tv)) .mediaInfoItem { border-width: 1px; border-style: solid; }
+/* Only the age rating is a chip; runtime, year and "Ends at" are plain text */
+.mediaInfoItem.mediaInfoOfficialRating { border-color: var(--gw-line-strong); border-radius: 6px; background: var(--gw-fill-1); }
+:where(html:not(.layout-tv)) .mediaInfoItem.mediaInfoOfficialRating { border-width: 1px; border-style: solid; }
 
 /* Watched check: inset from the rounded corner so it is never clipped */
 
@@ -1145,6 +1154,8 @@ html:not(.layout-tv):where(:not(.layout-tv)) #itemDetailPage .nameContainer,
 html:not(.layout-tv):where(:not(.layout-tv)) #itemDetailPage .itemMiscInfo,
 html:not(.layout-tv):where(:not(.layout-tv)) #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
   
+html:not(.layout-tv):where(:not(.layout-tv)) body #itemDetailPage .mainDetailButtons { align-items: center; }
+  
 html:not(.layout-tv):where(:not(.layout-tv)) #itemDetailPage .itemName { font-size: 30px; font-size: clamp(26px, 7vw, 36px); text-align: left; }
   
 html:not(.layout-tv):where(:not(.layout-tv)) #itemDetailPage .detailLogo { display: none; }
@@ -1284,7 +1295,13 @@ html:not(.layout-tv):where(:not(.layout-tv)) #itemDetailPage .itemBackdrop { dis
 /* Search: pill field, suggestions as soft chips */
 
 :where(html:not(.layout-tv)) .searchFieldsInner { max-width: 720px; margin: 8px auto 0; }
+
+:where(html:not(.layout-tv)) .searchFieldsInner { align-items: center; }
+/* An empty label sat above the field and pushed it 10px off the icon's centre line */
+
+:where(html:not(.layout-tv)) .searchFieldsInner .inputLabel:empty { display: none; }
 .searchFieldsInner .searchfields-icon { color: var(--gw-text-2); }
+:where(html:not(.layout-tv)) .searchFieldsInner .searchfields-icon { margin-bottom: 0; align-self: center; }
 .searchfields-txtSearch.emby-input { border-radius: 999px; background: var(--gw-fill-2); box-shadow: inset 0 0 0 1px var(--gw-line); }
 :where(html:not(.layout-tv)) .searchfields-txtSearch.emby-input { height: 48px; padding: 0 20px; border-width: 0 !important; border-style: none !important; font-size: 16px; transition: box-shadow var(--gw-fast), background-color var(--gw-fast); }
 .searchfields-txtSearch.emby-input:focus { background: var(--gw-fill-3); box-shadow: inset 0 0 0 1px var(--gw-line-strong); outline: 0; }
@@ -1374,7 +1391,10 @@ body:has(#loginPage:not(.hide))::after { border-radius: 50%; background: radial-
    --------------------------------------------------------------------------- */
 
 /* Season / episode / album / artist / person / playlist / collection details */
-#itemDetailPage .parentName, #itemDetailPage .parentNameLast { color: var(--gw-text-2); font-weight: 500; }
+/* .parentNameLast is the item's own title when it has no parent (a movie, a
+   series); with a parent (season, episode) it is the series name above it */
+#itemDetailPage .parentName { color: var(--gw-text-2); font-weight: 500; }
+#itemDetailPage .parentNameLast:not(:last-child) { color: var(--gw-text-2); font-weight: 500; }
 #itemDetailPage .parentName a:hover, #itemDetailPage a.parentName:hover { color: var(--gw-text); }
 #itemDetailPage .btnReplay,
 #itemDetailPage .btnPlayTrailer,
@@ -1425,6 +1445,10 @@ body:has(#loginPage:not(.hide))::after { border-radius: 50%; background: radial-
 :where(html:not(.layout-tv)) .alphaPicker-fixed-right,
 :where(html:not(.layout-tv)) .alphaPicker-vertical.alphaPicker-fixed { border-width: 1px; border-style: solid; padding: 6px 2px; }
 .alphaPicker-fixed-right .alphaPickerButton { border-radius: 999px; }
+/* The rail starts below the library toolbar (header + 56px row); it started
+   beside it and the toolbar took the taps meant for "#" and "A". */
+
+:where(html:not(.layout-tv)) .alphaPicker-fixed-right { top: calc(var(--gw-header) + 64px); bottom: 20px; }
 /* 12.4 DOM: rail > .MuiPaper-root > .MuiToggleButtonGroup-root > buttons. At
    every layout each level is a flex column that fits the rail and does not
    clip (live at 1920x1080 the Paper was a 679px overflow: hidden block for
@@ -1526,6 +1550,9 @@ html body .programAccent-sports,
 html body .programAccent-news,
 html body .programAccent-movie,
 html body .programAccent-kids { background-color: var(--gw-line-strong) !important; }
+/* 12.4's own category classes (the accents above are older names) */
+html body .programCell-sports, html body .programCell-news,
+html body .programCell-movie, html body .programCell-kids { background: var(--gw-fill-2) !important; color: var(--gw-text) !important; }
 html body .newTvProgram,
 html body .liveTvProgram,
 html body .premiereTvProgram,
@@ -1929,6 +1956,9 @@ html.layout-mobile:where(:not(.layout-tv)) body .dialog-fullscreen { padding: en
   /* Details: stacked poster / title, meta row wraps instead of clipping */
   
 :where(html:not(.layout-tv)) #itemDetailPage .detailPagePrimaryContainer { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  /* The poster hangs beside the title, bottom-aligned with it: keep the buttons clear of it */
+  
+html:where(:not(.layout-tv)) body #itemDetailPage .mainDetailButtons.mainDetailButtons { margin-top: 16px; }
   
 :where(html:not(.layout-tv)) #itemDetailPage .detailRibbon { margin-top: 26vh; margin-top: 26svh; padding-left: var(--gw-gutter) !important; padding-right: var(--gw-gutter) !important; }
   
@@ -2025,10 +2055,13 @@ html:where(:not(.layout-tv)) body .mainDrawer,
 html:where(:not(.layout-tv)) body .MuiDrawer-paper { width: 280px; max-width: 85vw; box-sizing: border-box; }
   
 :where(html:not(.layout-tv)) header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root { -webkit-flex: 0 0 100%; flex: 0 0 100%; max-width: 100%; margin: 6px 0 0 !important; justify-content: center; box-sizing: border-box; -webkit-order: 1; order: 1; }
+  /* The header is in charge here: it grows with both toolbar lines and Jellyfin
+     starts the page below it, so the grid only needs a small gap (136px on top
+     of that left a 120px hole above the first row). */
   
-html.layout-mobile:where(:not(.layout-tv)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 136px; }
+html.layout-mobile:where(:not(.layout-tv)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 10px; }
   
-:where(html:not(.layout-tv)) body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 136px; }
+:where(html:not(.layout-tv)) body:has(header.MuiAppBar-root > .MuiToolbar-root:not(:first-child)) .libraryPage .itemsContainer.vertical-wrap { padding-top: 10px; }
 
   /* Account and sort menus: comfortable rows, never taller than the screen */
   
@@ -2042,6 +2075,19 @@ html:where(:not(.layout-tv)) body .MuiPopover-paper { max-height: calc(100vh - v
 html:not(.layout-tv):where(:not(.layout-tv)) #itemDetailPage .detailRibbon { padding-left: var(--gw-gutter) !important; padding-right: var(--gw-gutter) !important; }
   
 html:not(.layout-tv):where(:not(.layout-tv)) #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
+  /* Poster left, title and buttons right. Jellyfin hangs the poster over the
+     ribbon and leaves room for it with percentages that only suit its own
+     centred layout: with left-aligned content the poster covered the title and
+     the Play button (they could not be tapped). One width drives both here. */
+  :root { --gw-poster: 21vw; }
+  
+html:not(.layout-tv):where(:not(.layout-tv)) body #itemDetailPage .detailImageContainer .card { position: absolute; top: 0; left: var(--gw-gutter); width: var(--gw-poster); max-width: none; margin: 0 !important; }
+  
+html:not(.layout-tv):where(:not(.layout-tv)) body #itemDetailPage .detailRibbon { min-height: calc(var(--gw-poster) * 1.5 + 24px); box-sizing: border-box; padding-left: calc(var(--gw-gutter) + var(--gw-poster) + 28px) !important; }
+  
+html:not(.layout-tv):where(:not(.layout-tv)) body #itemDetailPage .detailRibbon .infoWrapper { padding-left: 0; padding-right: 0; }
+  
+html:not(.layout-tv):where(:not(.layout-tv)) body #itemDetailPage .mainDetailButtons.mainDetailButtons { margin-top: 18px; }
   
 html:not(.layout-tv):where(:not(.layout-tv)) #itemDetailPage #castContent .card.overflowPortraitCard { width: 18vw; max-width: 150px; }
 }
@@ -2071,6 +2117,21 @@ html:not(.layout-tv):where(:not(.layout-tv)) #itemDetailPage .itemMiscInfo > * {
 html:not(.layout-tv):where(:not(.layout-tv)) #itemDetailPage .itemMiscInfo { font-size: 13px; }
 }
 
+/* Details hero on phone and tablet. The mobile layout has no .backdropContainer
+   image: it draws the artwork in .itemBackdrop, which the theme used to hide, so
+   the page opened on a third of a screen of empty black. A static gradient fades
+   it into the page (no mask, no blur, nothing animated). */
+html.layout-mobile body #itemDetailPage .itemBackdrop { background-size: cover; background-position: center top; }
+html.layout-mobile:where(:not(.layout-tv)) body #itemDetailPage .itemBackdrop { display: block; position: absolute; top: calc(-1 * var(--gw-header)); left: 0; right: 0; width: auto; margin: 0 !important; height: 56vh; height: 56svh; pointer-events: none; }
+html.layout-mobile body #itemDetailPage .itemBackdrop::after { background: linear-gradient(to bottom, rgba(var(--gw-base), .3), rgba(var(--gw-base), .62) 45%, rgb(var(--gw-base))); }
+html.layout-mobile:where(:not(.layout-tv)) body #itemDetailPage .itemBackdrop::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+
+/* Library toolbar over the scrolling grid: these pills have no blur on touch
+   (blur budget), so a light tint left "Movies" and the count unreadable over a
+   poster. The strong tint carries them instead. */
+html.layout-mobile header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > .MuiStack-root,
+html.layout-mobile header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) > button.MuiButton-root,
+html.layout-mobile header.MuiAppBar-root > .MuiToolbar-root:not(:first-child) .MuiChip-root { background: var(--gw-sheen), rgba(var(--gw-raise), .9); }
 
 /* ---- src/80-tv.css ---- */
 /* ==========================================================================
@@ -2419,10 +2480,13 @@ html:where(:not(.layout-tv)) body #itemDetailPage .trackSelections .selectContai
 html:where(:not(.layout-tv)) body #itemDetailPage .detailsGroupItem { gap: 0; }
 
 html:where(:not(.layout-tv)) body #itemDetailPage .itemMiscInfo.itemMiscInfo > * { margin-right: 14px; }
+/* !important: jellyfin-web 12.4 has `.detailButton { margin: 0 !important }` and
+   `.trackSelections .selectContainer { margin: ... !important }`, which left the
+   buttons touching and "Audio" glued to the video value. */
 
-html:where(:not(.layout-tv)) body #itemDetailPage .mainDetailButtons.mainDetailButtons > :not(.hide) ~ * { margin-left: 10px; }
+html:where(:not(.layout-tv)) body #itemDetailPage .mainDetailButtons.mainDetailButtons > :not(.hide) ~ * { margin-left: 10px !important; }
 
-html:where(:not(.layout-tv)) body #itemDetailPage .trackSelections .selectContainer.selectContainer { margin: 0 28px 10px 0; }
+html:where(:not(.layout-tv)) body #itemDetailPage .trackSelections .selectContainer.selectContainer { margin: 0 28px 10px 0 !important; }
 
 html:where(:not(.layout-tv)) body #itemDetailPage .trackSelections .selectContainer > :not(.hide) ~ * { margin-left: 10px; }
 

@@ -39,6 +39,7 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 @media (max-width: 1099px) {
   html:not(.layout-tv) #itemDetailPage .detailRibbon { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 18vh; margin-top: 18svh; }
   html:not(.layout-tv) #itemDetailPage .infoWrapper, html:not(.layout-tv) #itemDetailPage .nameContainer, html:not(.layout-tv) #itemDetailPage .itemMiscInfo, html:not(.layout-tv) #itemDetailPage .mainDetailButtons { text-align: left; justify-content: flex-start; align-items: flex-start; }
+  html:not(.layout-tv) body #itemDetailPage .mainDetailButtons { align-items: center; }
   html:not(.layout-tv) #itemDetailPage .itemName { font-size: 30px; font-size: clamp(26px, 7vw, 36px); text-align: left; }
   html:not(.layout-tv) #itemDetailPage .detailLogo { display: none; }
   html:not(.layout-tv) #itemDetailPage .itemBackdrop { display: none; }
@@ -137,7 +138,10 @@ body:has(#itemDetailPage:not(.hide)) .backdropImage { opacity: 1; }
 
 /* Search: pill field, suggestions as soft chips */
 .searchFieldsInner { max-width: 720px; margin: 8px auto 0; }
-.searchFieldsInner .searchfields-icon { color: var(--gw-text-2); }
+.searchFieldsInner { align-items: center; }
+/* An empty label sat above the field and pushed it 10px off the icon's centre line */
+.searchFieldsInner .inputLabel:empty { display: none; }
+.searchFieldsInner .searchfields-icon { color: var(--gw-text-2); margin-bottom: 0; align-self: center; }
 .searchfields-txtSearch.emby-input { height: 48px; padding: 0 20px; border: 0 !important; border-radius: 999px; background: var(--gw-fill-2); box-shadow: inset 0 0 0 1px var(--gw-line); font-size: 16px; transition: box-shadow var(--gw-fast), background-color var(--gw-fast); }
 .searchfields-txtSearch.emby-input:focus { background: var(--gw-fill-3); box-shadow: inset 0 0 0 1px var(--gw-line-strong); outline: 0; }
 .searchSuggestions .sectionTitle { text-align: center; color: var(--gw-text-2); font-size: 14px; font-weight: 600; margin: 28px 0 14px; }
@@ -205,7 +209,10 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
    --------------------------------------------------------------------------- */
 
 /* Season / episode / album / artist / person / playlist / collection details */
-#itemDetailPage .parentName, #itemDetailPage .parentNameLast { color: var(--gw-text-2); font-weight: 500; }
+/* .parentNameLast is the item's own title when it has no parent (a movie, a
+   series); with a parent (season, episode) it is the series name above it */
+#itemDetailPage .parentName { color: var(--gw-text-2); font-weight: 500; }
+#itemDetailPage .parentNameLast:not(:last-child) { color: var(--gw-text-2); font-weight: 500; }
 #itemDetailPage .parentName a:hover, #itemDetailPage a.parentName:hover { color: var(--gw-text); }
 #itemDetailPage .btnReplay,
 #itemDetailPage .btnPlayTrailer,
@@ -244,6 +251,9 @@ body:has(#loginPage:not(.hide))::after { bottom: -40vmax; right: -30vmax; animat
   border-radius: 999px; padding: 6px 2px; box-shadow: var(--gw-rim-hi), var(--gw-shadow-s);
 }
 .alphaPicker-fixed-right .alphaPickerButton { border-radius: 999px; }
+/* The rail starts below the library toolbar (header + 56px row); it started
+   beside it and the toolbar took the taps meant for "#" and "A". */
+.alphaPicker-fixed-right { top: calc(var(--gw-header) + 64px); bottom: 20px; }
 /* 12.4 DOM: rail > .MuiPaper-root > .MuiToggleButtonGroup-root > buttons. At
    every layout each level is a flex column that fits the rail and does not
    clip (live at 1920x1080 the Paper was a 679px overflow: hidden block for
@@ -322,6 +332,9 @@ html body .programAccent-sports,
 html body .programAccent-news,
 html body .programAccent-movie,
 html body .programAccent-kids { background-color: var(--gw-line-strong) !important; }
+/* 12.4's own category classes (the accents above are older names) */
+html body .programCell-sports, html body .programCell-news,
+html body .programCell-movie, html body .programCell-kids { background: var(--gw-fill-2) !important; color: var(--gw-text) !important; }
 html body .newTvProgram,
 html body .liveTvProgram,
 html body .premiereTvProgram,

@@ -105,3 +105,10 @@ html body .jellyfinEnhancedSection .navMenuOption {
 html body .jellyfinEnhancedSection .sidebarHeader {
   margin: 16px 8px 6px !important; padding: 0 16px !important; /* live: native "Libraries" text at x 24, Enhanced at 22 */ font-size: 13px !important; font-weight: 600 !important; color: var(--gw-text-3) !important;
 }
+
+/* Phone player: the plugin's rating chips take 123px of a 350px control row, so
+   the full screen button wrapped onto a line of its own. The ratings are on the
+   details page; the controls win here. */
+@media (max-width: 600px) {
+  html.layout-mobile body .videoOsdBottom #je-osd-rating-container { display: none !important; }
+}

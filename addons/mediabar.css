@@ -10,6 +10,19 @@ html:root.sspure-marquee {
   --slideshow-font: var(--gw-font);
 }
 
+/* Home rows start at --slideshow-content-top minus the page's offset from the
+   top. The plugin measures that offset on every hash change, while the page you
+   are LEAVING is still showing: coming home from a library (taller header) it
+   stored 186px instead of 66px on phone, and the rows sat 120px too high, over
+   the Play button. The offset at home is always the header height, so state it.
+   TV keeps the plugin's own value (Jellyfin's legacy header, no app bar). */
+html:root:not(.layout-tv) {
+  --slideshow-page-offset: var(--gw-header) !important;
+  --slideshow-page-offset: calc(var(--gw-header) + env(safe-area-inset-top, 0px)) !important;
+  /* measured from the same stale layout; it sizes the slide's text block */
+  --slideshow-rows-top: var(--slideshow-content-top) !important;
+}
+
 /* Text */
 #slides-container .tagline,
 #slides-container .plot { color: rgba(255, 255, 255, .82); }
@@ -151,13 +164,14 @@ html body #slides-container .slide-content .button {
 
 /* Button spacing on every engine: the plugin spaces Play / info / favourite
    with flex gap (15px), which Chromium < 84 (Tizen 5.5, webOS 5) ignores, so
-   they touched. Margins instead (the dots already use margins). */
+   they touched. Margins instead (the dots already use margins). !important:
+   jellyfin-web has `.detailButton { margin: 0 !important }`. */
 html body #slides-container .button-container { gap: 0; }
-html body #slides-container .button-container > :not(.hide) ~ * { margin-left: 15px; }
+html body #slides-container .button-container > :not(.hide) ~ * { margin-left: 15px !important; }
 /* The build keeps layout rules off TV (scripts/tv-fence.mjs), so TV states
    this one fix itself: it restores the plugin's own spacing, nothing more. */
 html.layout-tv body #slides-container .button-container { gap: 0; }
-html.layout-tv body #slides-container .button-container > :not(.hide) ~ * { margin-left: 15px; }
+html.layout-tv body #slides-container .button-container > :not(.hide) ~ * { margin-left: 15px !important; }
 
 /* Light theme: the home rows start at --slideshow-content-top (65vh), over the
    lower third of the slideshow image, so dark section titles ("Continue
